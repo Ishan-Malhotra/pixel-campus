@@ -48,7 +48,10 @@ AREAS = {
 DRIVE_CLEAR = 7               # tiles kept clear round the two ends of the front garden's drive
 LAWN_CELLS_PER_TREE = 260     # one full-size lawn tree per this many open lawn cells
 LAWN_TREE_SPACING = 9         # tiles between lawn trees
-FOOTPATH = 3                  # tiles of pavers on each side, not counting the kerb
+FOOTPATH = 2                  # tiles of pavers on each side, not counting the kerb
+ROAD_EXTRA = 1                # tiles added on each side of every carriageway, taken from the footpath (the hedge stays put)
+ZEBRA_ALONG = 2               # tiles of stripes along the road (6 m). One tile read as a thin stripe.
+ZEBRA_GAP = 52                # tiles between crossings. The view is 800 px (50 tiles) wide, so a screen shows one.
 STRETCH = 20                  # tiles of road per set of street details (2 lamps, 1 bin, 1 bench or rack, maybe more)
 TREE_GAP = (3, 5)             # tiles between street trees, jittered (user 2026-11-17: dense, as on the real roads)
 TREE_SKIP = 0.05              # chance to leave a tree spot empty
@@ -402,8 +405,86 @@ def wmedian(vals, weights):
     return float(v[np.searchsorted(np.cumsum(w), w.sum() / 2)])
 
 
+def space_crossings(crossings, gap):
+    """Keep one-tile crossings an even gap apart, far enough that the game view holds one."""
+    recs = []
+    for axis, cells_ in crossings:
+        if axis == 'v':
+            along = cells_[0][1]
+            cross = round(sum(c for c, _ in cells_) / len(cells_))
+            pt = (sum(c for c, _ in cells_) / len(cells_), float(along))
+        else:
+            along = cells_[0][0]
+            cross = round(sum(r for _, r in cells_) / len(cells_))
+            pt = (float(along), sum(r for _, r in cells_) / len(cells_))
+        recs.append({'axis': axis, 'cross': cross, 'along': along, 'pt': pt, 'cells': cells_})
+    groups = {}
+    for rec in recs:
+        groups.setdefault((rec['axis'], rec['cross']), []).append(rec)
+    picked = []
+    for group in groups.values():
+        group.sort(key=lambda rec: rec['along'])
+        span = group[-1]['along'] - group[0]['along']
+        if span < gap:
+            mid = (group[0]['along'] + group[-1]['along']) / 2
+            picked.append(min(group, key=lambda rec: (abs(rec['along'] - mid), rec['along'])))
+            continue
+        n_gaps = int(span // gap)
+        pad = (span - n_gaps * gap) / 2
+        ideals = [group[0]['along'] + pad + i * gap for i in range(n_gaps + 1)]
+        used = set()
+        for ideal in ideals:
+            best = None
+            for i, rec in enumerate(group):
+                if i in used or any(abs(rec['along'] - group[j]['along']) < gap for j in used):
+                    continue
+                d = abs(rec['along'] - ideal)
+                if best is None or d < best[0]:
+                    best = (d, i)
+            if best is not None:
+                used.add(best[1])
+                picked.append(group[best[1]])
+
+    def cheb(a, b):
+        return max(abs(a['pt'][0] - b['pt'][0]), abs(a['pt'][1] - b['pt'][1]))
+
+    def isolation(k, other):
+        ds = [cheb(picked[k], picked[t]) for t in range(len(picked)) if t not in (k, other)]
+        return min(ds) if ds else 999
+
+    def on_road(k):
+        key = (picked[k]['axis'], picked[k]['cross'])
+        return sum(1 for rec in picked if (rec['axis'], rec['cross']) == key)
+
+    while True:
+        pair = None
+        for i in range(len(picked)):
+            for j in range(i + 1, len(picked)):
+                d = cheb(picked[i], picked[j])
+                if d < gap and (pair is None or d < pair[0]):
+                    pair = (d, i, j)
+        if pair is None:
+            break
+        _, i, j = pair
+        if on_road(i) != on_road(j):
+            drop = i if on_road(i) > on_road(j) else j
+        else:
+            drop = j if isolation(i, j) >= isolation(j, i) else i
+        picked.pop(drop)
+    have = {(rec['axis'], rec['cross']) for rec in picked}
+    for key, group in groups.items():
+        if key in have:
+            continue
+        mid = (min(rec['along'] for rec in group) + max(rec['along'] for rec in group)) / 2
+        for rec in sorted(group, key=lambda rec: abs(rec['along'] - mid)):
+            if all(cheb(rec, other) >= gap for other in picked):
+                picked.append(rec)
+                break
+    return [(rec['axis'], rec['cells']) for rec in picked]
+
+
 def layout_network(area, aname, M, prev):
-    """the roads around the hostels (AREAS[aname]['slots']), laid out the way the approved test area was"""
+    """every straight road on the map, laid out the way the approved hostel streets were"""
     A = AREAS[aname]
     MW, MH = M['width'], M['height']
     W, H = MW * T, MH * T
@@ -450,11 +531,9 @@ def layout_network(area, aname, M, prev):
             if 0 <= r < MH and 0 <= c < MW and TREES <= (above[r * MW + c] & 0x1FFFFFFF) < TREES + len(trees_ts):
                 above[r * MW + c] = 0
 
-    # ---- the region: the hostels and REGION_MARGIN tiles round them
-    hostels = [s_ for s_ in slots if s_['name'] in A['slots'] and s_['type'].startswith('stamp:')]
-    m = A['margin']
-    rc0, rr0 = max(0, min(s_['x'] for s_ in hostels) - m), max(0, min(s_['y'] for s_ in hostels) - m)
-    rc1, rr1 = min(MW - 1, max(s_['x'] + s_['w'] for s_ in hostels) + m), min(MH - 1, max(s_['y'] + s_['h'] for s_ in hostels) + m)
+    # ---- the region is the whole map. A road keeps the same kerb, footpath and hedge where it
+    # leaves the hostels, so the streets connect. The front garden's drive is still left alone (DRIVE_CLEAR).
+    rc0, rr0, rc1, rr1 = 0, 0, MW - 1, MH - 1
     inreg = lambda c, r: rc0 <= c <= rc1 and rr0 <= r <= rr1
 
     # ---- what may not be built on
@@ -462,7 +541,10 @@ def layout_network(area, aname, M, prev):
     bts = json.load(open('tiled/tilesets/buildings.tsj')); BFIRST = first_of('buildings.tsj')
     for o in L['buildings']['objects']:
         if 'gid' in o:
-            al = stamp_alpha(bts['tiles'][(o['gid'] & 0x1FFFFFFF) - BFIRST]['image'])
+            local = (o['gid'] & 0x1FFFFFFF) - BFIRST
+            if not 0 <= local < len(bts['tiles']):
+                continue                               # statue islands live on this layer; roundabout.py owns them
+            al = stamp_alpha(bts['tiles'][local]['image'])
             x, y = int(o['x']), int(o['y'] - o['height'])
             sub = bpx[max(0, y):y + al.shape[0], max(0, x):x + al.shape[1]]
             sub |= al[max(0, -y):max(0, -y) + sub.shape[0], max(0, -x):max(0, -x) + sub.shape[1]]
@@ -526,9 +608,10 @@ def layout_network(area, aname, M, prev):
             r_lo, r_hi = (rr0, rr1) if k == 'v' else (rc0, rc1)
             u_lo, u_hi = (rc0, rc1) if k == 'v' else (rr0, rr1)
             v0c, v1c = max(v0, r_lo, 0), min(v1, r_hi, lim)
-            if v1c - v0c < 3 or not (u_lo - 2 <= a0 + aw // 2 <= u_hi + 2):
+            across_lim = MH if k == 'h' else MW
+            if v1c - v0c < 3 or not (0 <= a0 + aw // 2 < across_lim):
                 continue
-            pieces.append(dict(axis=k, a0=a0, aw=aw, v0=v0c, v1=v1c, way=w_['id'], name=w_['name'], clipped=(v0c > v0, v1c < v1)))
+            pieces.append(dict(axis=k, a0=a0 - ROAD_EXTRA, aw=aw + 2 * ROAD_EXTRA, v0=v0c, v1=v1c, way=w_['id'], name=w_['name'], clipped=(v0c > v0, v1c < v1)))
 
     def cell(pc, u, v):
         return (u, v) if pc['axis'] == 'v' else (v, u)
@@ -612,23 +695,25 @@ def layout_network(area, aname, M, prev):
     ok = ~blocked & ~excluded
     for r in range(MH):
         for c in range(MW):
-            if is_road(c, r) and not asp[r, c] and dist[r, c] > 2:
-                ok[r, c] = False                       # somebody else's road
+            # The ground road is wider than the carriageway, so footpath tiles sit on its shoulder.
+            # Pave the whole footpath anyway. A road past the footpath is still left alone.
+            if is_road(c, r) and not asp[r, c] and dist[r, c] > FOOTPATH + 1:
+                ok[r, c] = False                       # somebody else's road, past our footpath
     out = {}
     R = rng(7, zlib.crc32(aname.encode()) & 0xFFFF)
     for r in range(MH):
         for c in range(MW):
-            if not ok[r, c] or (dist[r, c] > 6 and not asp[r, c]):
+            if not ok[r, c] or (dist[r, c] > FOOTPATH + 3 and not asp[r, c]):
                 continue
             d = dist[r, c]
             if d == 1: out[(c, r)] = 'kerb'
-            elif 2 <= d <= 4: out[(c, r)] = f'paver_{int(R.integers(0, 4))}'
-            elif d == 5:
-                out[(c, r)] = 'gap' if (is_path(c, r) or any(is_path(c + dx, r + dy) and dist[r + dy, c + dx] == 6
+            elif 2 <= d <= FOOTPATH + 1: out[(c, r)] = f'paver_{int(R.integers(0, 4))}'
+            elif d == FOOTPATH + 2:
+                out[(c, r)] = 'gap' if (is_path(c, r) or any(is_path(c + dx, r + dy) and dist[r + dy, c + dx] == FOOTPATH + 3
                                                           for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
                                                           if 0 <= c + dx < MW and 0 <= r + dy < MH)) else ('hedge' if is_grass(c, r) or is_path(c, r) else 'gap')
 
-    # ---- gaps where paths come in: 3 wide, paved; a zebra crossing across the road in front of each
+    # ---- gaps where paths come in: 3 wide, paved; a one-tile zebra across the road in front of each
     gaps = {k for k, v in out.items() if v == 'gap'}
     wide = set(gaps)
     for c, r in gaps:
@@ -666,6 +751,8 @@ def layout_network(area, aname, M, prev):
                     if not (0 <= n_[0] < MW and 0 <= n_[1] < MH) or dist[n_[1], n_[0]] > FOOTPATH + 2: break
                     no_go.add(n_)
             lines = sorted({rr for _, rr in comp} if axis == 'v' else {cc for cc, _ in comp})
+            start = max(0, (len(lines) - ZEBRA_ALONG) // 2)
+            lines = lines[start:start + ZEBRA_ALONG]   # two tiles along the road; the gap stays the full opening
             cells_ = []
             for ln in lines:
                 c_, r_ = (hit[0], ln) if axis == 'v' else (ln, hit[1])
@@ -687,6 +774,7 @@ def layout_network(area, aname, M, prev):
                             n_ = (cc + sgn * e, rr) if axis == 'v' else (cc, rr + sgn * e)
                             if n_ in out: no_go.add(n_)
             break
+    crossings = space_crossings(crossings, ZEBRA_GAP)
     zebra = {}
     for axis, cells_ in crossings:
         for cc, rr in cells_:
@@ -716,9 +804,9 @@ def layout_network(area, aname, M, prev):
     # ---- road surface
     centre = {}
     for i, pc in enumerate(pieces):
-        if pc['aw'] == 3:
+        if pc['aw'] % 2 == 1:                      # a centre tile: the old 3-tile roads (now 5); the 2-tile service roads stay even
             for v in range(pc['v0'], pc['v1'] + 1):
-                centre[cell(pc, pc['a0'] + 1, v)] = pc['axis']
+                centre[cell(pc, pc['a0'] + pc['aw'] // 2, v)] = pc['axis']
     for r in range(MH):
         for c in range(MW):
             if not asp[r, c] or excluded[r, c] or blocked[r, c]: continue
@@ -773,7 +861,10 @@ def layout_network(area, aname, M, prev):
         trunk = tree_tile[f'{n}_trunk']; cellt = tree_tile[f'{n}_canopy_cell']
         g_t, g_c = TREES + trunk['id'], TREES + cellt['id']
         if flip: g_t |= FLIP_H; g_c |= FLIP_H
-        objs.append(dict(gid=g_t, x=(c - wt // 2) * T, y=(r + 1) * T, width=trunk['imagewidth'], height=trunk['imageheight']))
+        tx0, ty0 = (c - wt // 2) * T, (r + 1) * T
+        if (int((tx0 + trunk['imagewidth'] / 2) // T), int((ty0 - 3) // T)) in no_go:
+            return False
+        objs.append(dict(gid=g_t, x=tx0, y=ty0, width=trunk['imagewidth'], height=trunk['imageheight']))
         above[anchor[1] * MW + anchor[0]] = g_c; above_cells.append(list(anchor)); above_cells_set.add(anchor)
         cpx = info['canopy_px']; tx = c * T + T // 2
         shadows.append((tx + 6 - cpx // 2, (r + 1) * T - 7, cpx, max(8, cpx // 2), 0.25))
@@ -792,7 +883,7 @@ def layout_network(area, aname, M, prev):
             while v <= pc['v1'] - 1:
                 c, r = cell(pc, u_out, v)
                 along = [cell(pc, u_out, v + dv) for dv in (-1, 1)]
-                okc = (out.get((c, r), '').startswith('paver_') and (c, r) not in no_go and (c, r) not in taken
+                okc = (0 <= c < MW and 0 <= r < MH and out.get((c, r), '').startswith('paver_') and (c, r) not in no_go and (c, r) not in taken
                        and all(out.get(a_, '').startswith(('paver_', 'hedge')) for a_ in along) and dist[r, c] == FOOTPATH + 1)
                 placed = False
                 if okc and R.random() >= TREE_SKIP:
@@ -809,7 +900,7 @@ def layout_network(area, aname, M, prev):
     # ---- street details along each piece: per 20 tiles 2 lamps (kerb side, alternating), a bin, a bench or a bike
     # rack beside a building, now and then a barricade by the kerb
     def free(c, r):
-        return (out.get((c, r), '').startswith('paver_') and not out[(c, r)].startswith('paver_end') and (c, r) not in no_go
+        return (0 <= c < MW and 0 <= r < MH and out.get((c, r), '').startswith('paver_') and not out[(c, r)].startswith('paver_end') and (c, r) not in no_go
                 and (c, r) not in taken and (c, r) not in under_crown)
     placed_at = {}
     SPACING = {'street_lamp': 4, 'dustbin': 6, 'bench': 6, 'bike_rack': 6, 'bench_h': 6, 'barricade': 12}
@@ -822,7 +913,11 @@ def layout_network(area, aname, M, prev):
             x, y = c * T + T - t['imagewidth'] // 2, (r + 1) * T - 1
         else:
             x, y = c * T + T // 2 - t['imagewidth'] // 2, (r + rows) * T - 1 - (1 if rows > 1 else 0)
+        if (int((x + t['imagewidth'] / 2) // T), int((y - 3) // T)) in no_go:
+            placed_at[name].pop()
+            return False
         objs.append(dict(gid=(SOBJ + t['id']) | (FLIP_H if flip else 0), x=x, y=y, width=t['imagewidth'], height=t['imageheight']))
+        return True
     details = []
     for pc in pieces:
         n_st = max(1, (pc['v1'] - pc['v0'] + 1) // STRETCH)
@@ -833,13 +928,13 @@ def layout_network(area, aname, M, prev):
                 u = pc['a1'] + 2 if side > 0 else pc['a0'] - 2
                 for dv in (0, 1, -1, 2, -2, 3):
                     c, r = cell(pc, u, st + off + dv)
-                    if st <= st + off + dv <= en and free(c, r) and spaced('street_lamp', c, r):
-                        place('street_lamp', c, r); taken.add((c, r)); details.append('street_lamp'); break
+                    if st <= st + off + dv <= en and free(c, r) and spaced('street_lamp', c, r) and place('street_lamp', c, r):
+                        taken.add((c, r)); details.append('street_lamp'); break
             for v in R.permutation(range(st, en + 1)):
                 side = (+1, -1)[int(R.integers(0, 2))]
                 c, r = cell(pc, pc['a1'] + FOOTPATH + 1 if side > 0 else pc['a0'] - FOOTPATH - 1, int(v))
-                if free(c, r) and spaced('dustbin', c, r):
-                    place('dustbin', c, r); taken.add((c, r)); details.append('dustbin'); break
+                if free(c, r) and spaced('dustbin', c, r) and place('dustbin', c, r):
+                    taken.add((c, r)); details.append('dustbin'); break
             for v in R.permutation(range(st, en)):     # bench or rack, on the side with a building close behind the hedge
                 v = int(v); done = False
                 for side in (+1, -1):
@@ -849,16 +944,17 @@ def layout_network(area, aname, M, prev):
                     if near_b and free(c1, r1_) and free(c2, r2) and spaced('bench', c1, r1_) and spaced('bike_rack', c1, r1_) and spaced('bench_h', c1, r1_):
                         if pc['axis'] == 'v':
                             what = 'bench' if R.random() < .5 else 'bike_rack'
-                            place(what, c1, r1_, flip=(side < 0), rows=2)
+                            ok_p = place(what, c1, r1_, flip=(side < 0), rows=2)
                         else:
-                            what = 'bench_h'; place(what, c1, r1_, horizontal=True)
-                        taken |= {(c1, r1_), (c2, r2)}; details.append(what); done = True; break
+                            what = 'bench_h'; ok_p = place(what, c1, r1_, horizontal=True)
+                        if ok_p:
+                            taken |= {(c1, r1_), (c2, r2)}; details.append(what); done = True; break
                 if done: break
             if R.random() < .3:
                 for v in R.permutation(range(st, en + 1)):
                     c, r = cell(pc, pc['a0'] if R.random() < .5 else pc['a1'], int(v))
-                    if asp_edge[r, c] and not junction[r, c] and all(abs(c - a) + abs(r - b) > 4 for a, b in zebra) and spaced('barricade', c, r):
-                        place('barricade', c, r); details.append('barricade'); break
+                    if 0 <= c < MW and 0 <= r < MH and asp_edge[r, c] and not junction[r, c] and all(abs(c - a) + abs(r - b) > 4 for a, b in zebra) and spaced('barricade', c, r) and place('barricade', c, r):
+                        details.append('barricade'); break
     from collections import Counter
     report['details'] = dict(Counter(details))
 
@@ -877,15 +973,18 @@ def layout_network(area, aname, M, prev):
                 if len(cl) >= 2:
                     for c, r in cl:
                         n = sh_names[int(R.integers(0, len(sh_names)))]; t = tree_tile[n]
-                        objs.append(dict(gid=(TREES + t['id']) | (FLIP_H if R.random() < .5 else 0), x=c * T + int(R.integers(-2, 3)),
-                                         y=(r + 1) * T + int(R.integers(-3, 1)), width=t['imagewidth'], height=t['imageheight']))
+                        sx, sy = c * T + int(R.integers(-2, 3)), (r + 1) * T + int(R.integers(-3, 1))
+                        if (int((sx + t['imagewidth'] / 2) // T), int((sy - 3) // T)) in no_go:
+                            continue
+                        objs.append(dict(gid=(TREES + t['id']) | (FLIP_H if R.random() < .5 else 0), x=sx, y=sy,
+                                         width=t['imagewidth'], height=t['imageheight']))
                         out[(c, r)] = f'grass_{int(R.integers(0, 3))}'; n_shrubs += 1
                 v += size + int(R.integers(2, 6))
     report['shrubs'] = n_shrubs
 
     # ---- lawn trees: the full-size umbrella, twin and round trees on open lawns of the region
     lawn = [(c, r) for r in range(rr0, rr1 + 1) for c in range(rc0, rc1 + 1)
-            if ok[r, c] and is_grass(c, r) and (c, r) not in out and dist[r, c] >= 8]
+            if ok[r, c] and is_grass(c, r) and (c, r) not in out and dist[r, c] >= FOOTPATH + 5]
     n_lawn_max = len(lawn) // LAWN_CELLS_PER_TREE
     lawn_trees = []
     for i in R.permutation(len(lawn)):
@@ -982,13 +1081,8 @@ def layout_network(area, aname, M, prev):
 
 
 def region_box(area, aname):
-    A = AREAS[aname]
-    slots = json.load(open(f'data/{area}_slots.json'))
-    hs = [s_ for s_ in slots if s_['name'] in A['slots']]
-    m = A['margin'] + FOOTPATH + 4
     M = json.load(open(f'tiled/maps/{area}.tmj'))
-    return [max(0, min(s_['x'] for s_ in hs) - m), max(0, min(s_['y'] for s_ in hs) - m),
-            min(M['width'] - 1, max(s_['x'] + s_['w'] for s_ in hs) + m), min(M['height'] - 1, max(s_['y'] + s_['h'] for s_ in hs) + m)]
+    return [0, 0, M['width'] - 1, M['height'] - 1]
 
 
 if __name__ == '__main__':

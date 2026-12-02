@@ -20,3 +20,15 @@ export interface MapMeta {
   zones: Zone[];
   spawn: { x: number; y: number };
 }
+
+/** One wearable student, drawn by tools/draw_player.py. */
+export interface Look { id: string; name: string; file: string }
+
+/** A straight patrol on open ground. Coordinates are map pixels. */
+export interface NpcRoute {
+  id: string;
+  look: string;
+  x0: number; y0: number; x1: number; y1: number;
+  speed: number;
+  fromEnd?: boolean;
+}

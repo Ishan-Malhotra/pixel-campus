@@ -929,9 +929,358 @@ Added `game/vercel.json` (Vite build → `dist`, SPA rewrite). Deployment waits 
 **Note:** Vercel Hobby is free; flag if anything paid appears.
 **Left:** finish login, create project `pilani-pixxel-map` from `game/`, deploy, update HANDOFF.
 
+## 2026-12-02 · GTA-style circular radar while playing
+**Asked:** "convert the map to a gta style circle when the user plays it."
+**Did:** Replaced the rectangular full-campus minimap with a circular radar in the bottom-left. It shows about 52 tiles (156 m) around the player, taken from `maps/minimap.png`. The map rotates so the way you are facing stays at the top (it eases, and diagonals follow the keys). A white arrow stays fixed in the centre. **N** sits on the rim and moves as you turn. **M** still hides it. The control hint moved to the bottom-right so it does not sit under the circle.
+**Files:** `game/src/scenes/WorldScene.ts`, `game/src/style.css`, `HANDOFF.md`.
+**Commands:** `npx tsc --noEmit -p .` from `game/` (clean).
+**Checked:** In the browser at http://127.0.0.1:5179/, world scene loaded. At the Clock Tower porch, facing north, the circle is centred on the porch with the tower above the arrow and the Rotunda below, **N** at the top. Set facing to east: the map turned 90° (`rotate(-1.5708rad)`), **N** moved to the left rim (13 px, 90 px on a 180 px disc), tower on the left, Rotunda on the right, arrow still pointing up. Held Right for ~0.45 s: player moved +28 px east and the radar stayed facing that way. **M** hid the radar and showed it again.
+**Left:** zoom of the circle (52 tiles across) is a guess until the user says it is too close or too far. Nothing committed. The earlier Vercel login is still unfinished.
+
 ## 2026-12-02 12:05 · Pushed everything to GitHub
 **Asked:** "push everything to github".
 **Did:** Committed the uncommitted roundabout hedge-wrap fix, regenerated map/game assets, `game/vercel.json`
 (from the unfinished Vercel deploy attempt), and HANDOFF/WORKLOG updates on `garden-3m-scale`, then pushed to
 `origin/garden-3m-scale`.
 **Left:** Vercel deploy still waiting on login (see previous entry).
+
+## 2026-12-02 12:12 · Merged garden-3m-scale into main
+**Asked:** "merge the second branch to main".
+**Did:** Stashed two uncommitted WIP files (`WorldScene.ts`, `style.css`), fast-forwarded `main` to
+`garden-3m-scale` (`a1ccad9`), pushed `origin/main`, checked out `garden-3m-scale` again and restored the stash.
+`main` and `garden-3m-scale` now point at the same commit.
+**Left:** the two WIP files are still uncommitted on the working tree.
+
+## 2026-12-02 · Map stays north-up; click to expand and fly
+**Asked:** remove the rotation from the circle (Game Boy: don't spin the map on the arrow keys). Clicking the circle should expand it to the whole screen, and a button should fly/teleport the player to a spot they pick.
+**Did:** The circle no longer rotates. North stays at the top. Only the arrow turns, to show the way you are facing. Clicking the small circle opens the whole campus in a big circle over a dimmed screen (walking is paused). Click a spot to drop a yellow pin — if the click is inside a building, the pin moves to the nearest open ground within 24 tiles. **Fly** sets the player there and closes the map. **Close**, Escape, or a click on the dimmed area puts the small circle back. **M** closes the big map, or hides the small one. The control hint moved to the top-right so the circle does not cover it.
+**Files:** `game/src/scenes/WorldScene.ts`, `game/src/style.css`, `HANDOFF.md`.
+**Commands:** `npx tsc --noEmit -p .` from `game/` (clean).
+**Checked:** In the browser at http://127.0.0.1:5179/. Facing east, the map stayed north-up (tower above, Rotunda below, **N** at the top) and the arrow turned 90°. Clicking the circle opened the full campus. Clicking the lawn south-west of the Rotunda enabled **Fly** ("Fly here") with a yellow pin. Fly moved the player about 988 px from the porch onto ground they can stand on, and the small circle came back centred there. A click on the Clock Tower roof resolves to a standable spot beside it, not inside the building.
+**Left:** nothing committed. The circle fills the screen as far as a circle can (on a tall narrow window the sides are full and the buttons sit underneath).
+
+## 2026-12-02 12:20 · Road showing through the footpath
+**Asked:** the footpath looked wrong: "some part of the road is coming on top of the footpath" (screenshot of a hostel
+street, a grey band through the paving and the same thing along the side street).
+**Did:** The ground road is wider than the carriageway `beautify.py` draws, so its tiles cover the shoulder. Beautify
+refused to pave any road tile more than 2 steps from the carriageway (`dist > 2`), which skipped the outer footpath
+row. That row stayed bare road, a stripe through the paving. It now paves the whole footpath (`dist` up to 4, kerb
+plus 3 paver rows) even when the cell is still a ground road. A road past the footpath is still left alone.
+Beautify also crashed on the statue stamps (they sit on the buildings layer, outside `buildings.tsj`); those objects
+are skipped. The island collision rectangles still block the circle, and `roundabout.py` redraws it afterwards.
+**Files:** `tools/v4/beautify.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1205-footpath.tmj` (the map
+before this), regenerated game assets (`game/public/*`, `data/debug/game_render.png`, `game_collision.png`),
+`HANDOFF.md`.
+**Commands:**
+```
+cp -p tiled/maps/phase1.tmj tiled/maps/phase1.backup-1205-footpath.tmj
+python3 tools/v4/beautify.py phase1 hostels
+python3 tools/v4/roundabout.py
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+The first beautify run failed on the statue gids before writing the map; the skip above is what let the second run finish.
+**Checked:** The gap row in front of the hostels (row 95, the north paving) is pavers now, where it was empty road.
+In the hostel band, no paver cell still contains road-coloured pixels. Crops of `data/debug/game_render.png` at the
+junction (north paving, south paving, the side street) show herringbone from the hedge to the kerb, with no grey
+stripe. Roundabouts rebuilt (Gandhi 528 cells, Patel 503). 56 ground-road cells at distance 3 are still empty; they
+sit on the row just outside the styled streets (around row 90), not in the paving.
+**Left:** nothing committed. Refresh the game to see it (the dev server serves the new files).
+
+## 2026-12-02 · Research: full-campus GBA map, image sources, pilani.space
+**Asked:** Research how to turn this into a whole-campus GBA map that can actually be built. Bugs and accuracy.
+Find image and lore sources. The senior built https://pilani.space/ from SF; find where his images came from.
+**Did:** Read the live site (boot copy, JS bundle `assets/index-DJ1uFrNe.js`, public `data/world.json`). No game
+files changed. Nothing from that site was copied into the repo. Added §14 to `HANDOFF.md`.
+**Found:**
+- pilani.space is Three.js. Buildings are extruded from map data ("Carving the Clock Tower"), with hand-written
+  landmark modules (clock tower, rotunda, NAB, hostels, C'not, temple, Shiv Ganga, and so on). It is not a photo
+  mesh and not a Gaussian splat of the campus.
+- Credits inside the About page, from `world.json` `meta.sources`: "© OpenStreetMap contributors (ODbL)" and
+  "Ground cover & trees derived from Esri World Imagery (Vantor, 2024-11-20)". Origin lat 28.3640405, lon
+  75.5869438 (Clock Tower). Campus box in his metres: x −600..900, z −520..1560. Counts: 763 buildings (420
+  residence, 36 hostel, 19 academic, 8 mess, 77 named, 32 flagged landmark), 517 roads, 87 POIs, 31,342 trees,
+  104 places with blurbs. He could do this from SF because the geometry is OSM and the pictures were a measuring
+  layer, not textures.
+- Esri's own terms: do not download or self-host World Imagery tiles. A derived tree/ground classification is what
+  he shipped; the pixels stay theirs. Google screenshots stay local reference, same rule this repo already has.
+  Bhuvan free downloads (LISS-III ~23 m, AWiFS ~56 m) are too coarse for facades. Wikimedia Commons category
+  "Birla Institute of Technology and Science" is the usable free photo set (2014 RC-club aerial, clock tower,
+  library, museum, Saraswati temple), CC BY-SA, so attribution is required if a stamp is traced from one.
+- Lore that is public and not his writing: English Press Club campus guide and BITSian dictionary
+  (https://epcbits.com/comprehensive-campus-guide/, https://epcbits.com/the-bitsian-dictionary/), eateries article,
+  bits-pilani.ac.in student facilities / picture gallery, conference map
+  https://web.bits-pilani.ac.in/IAGRG33/doc/Campus_map_1.pdf, Hafeez Contractor's NAB note (rotunda ~50 m, axis
+  from clock tower to the mandir). His 104 blurbs are his text; do not paste them in.
+- This map is 561 × 690 m (`phase1_frame.json`). The student campus in his place list runs roughly from Sky and
+  the museum (west) to the pool and main gate (east), and from SR / the library (north) to Shiv Ganga and C'not
+  (south): on the order of 1 km × 1.2 km. One beautified 3 m map of that, plus faculty housing, is how the bugs
+  multiply. Connected maps and repeated stamps are the buildable version. Boys' hostels named by the 2024 campus
+  guide: Shankar, Vyas, Gandhi, Krishna, Ram, Budh, Malviya, VK, Bhagirath, SR, Ashok, RP, CVR, plus MSA; Meera
+  for girls. Occupancy changes (the simulator's notes already disagree with older guides).
+**Commands:** `curl` of https://pilani.space/ and https://pilani.space/data/world.json (saved under `/tmp`, not in
+the repo). Web searches for the campus guide, Wikimedia category, Esri terms, Bhuvan resolution.
+**Left:** No new map, no new art, no Overpass extract. Next build step is still the missing satellite screenshots
+and `mess.png` / `nab.png` / `library.png`, then a second map south to the mandir rather than one giant map.
+
+## 2026-12-02 12:31 · Wider roads, narrower footpaths
+**Asked:** "decrease the width of the footpaths and increase the widths of the roads".
+**Did:** Each hostel carriageway grew by one tile on each side, and that tile came off the footpath, so the hedge
+stays where it was. Pavers went from 3 tiles to 2. The old 3-tile roads (Ram Marg, Krishna Marg, Gandhi Marg,
+Bhagirath Marg) are 5 tiles with the dashed centre line; the service roads are 4 tiles, still with no centre line.
+The two roundabouts match: the ring is 5 tiles instead of 4, the arms use the new widths, and the ring footpath is
+2 tiles. The outer hedge of the ring is in the same place, so the buildings still sit outside it.
+**Files:** `tools/v4/beautify.py` (`FOOTPATH = 2`, `ROAD_EXTRA = 1`; the paver and hedge rings follow `FOOTPATH`),
+`tools/v4/roundabout.py` (`RING_R`, `PAVER_TO`, hedge band, arm half-widths), `tiled/maps/phase1.tmj`,
+`tiled/maps/phase1.backup-1231-wider-roads.tmj`, regenerated game assets, `HANDOFF.md`.
+**Commands:**
+```
+cp -p tiled/maps/phase1.tmj tiled/maps/phase1.backup-1231-wider-roads.tmj
+python3 tools/v4/beautify.py phase1 hostels
+python3 tools/v4/roundabout.py
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+**Checked:** A cross-section of Ram Marg at row 140 is hedge, 2 pavers, kerb, 5 asphalt (dash in the middle), kerb,
+2 pavers, hedge. Gandhi Marg at col 80 is the same. A service road at col 45 is 4 asphalt and 2 pavers, no dash.
+Crops of `data/debug/game_render.png`: the hostel crossing the user was looking at, and the Gandhi roundabout. The
+sidewalk is the narrower band; the carriageway is the wide one; the roundabout hedge still curves around the
+building corner. 257 footpath lines are narrower than 2 tiles where a building is close.
+**Left:** Roads outside the hostel district are still the plain terrain width. Nothing committed. Refresh the game.
+
+## 2026-12-02 12:16 · Loading screen gif
+**Asked:** a loading screen gif for the map, shown while the map loads, with "pixel pilani by ishan" and a loading bar. The picture was the wide pixel view of the Clock Tower and Rotunda.
+**Did:** The splash is a 4-frame gif. The picture is the one they sent, flattened to flat colours (the file was a JPEG). Only the foreground grass rustles, one pixel, so clouds, the palm, and the rider stay still. Under the picture, in a pixel font: **PIXEL PILANI** and **by ishan**. The bar is not baked into the gif. It is a real bar on the page, and it fills as the map files download (about three quarters for the tilemap, meta, tiles and player, the rest for the prop strips). The card is on screen from the first paint and fades once the world scene has built the map.
+**Files:** `art/loading/title.jpg` (their picture, copied, not edited), `tools/v4/loading_gif.py`, `game/public/ui/loading.gif`, `game/index.html`, `game/src/style.css`, `game/src/scenes/BootScene.ts`, `game/src/scenes/WorldScene.ts`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/loading_gif.py`; `npx tsc --noEmit -p .` from `game/` (clean).
+**Checked:** In the browser at http://127.0.0.1:5179/, with the cache off and the download slowed. The card showed the Clock Tower picture, the two lines of text, and an empty bar. Mid-download the bar was partly filled (aria 18, then a cream fill across the left of the track). When the files finished, the card left and the world was at the Clock Tower, with the circle map and the control hint. The title card node was gone.
+**Left:** nothing committed. Rebuild the gif with `python3 tools/v4/loading_gif.py` if the splash picture changes.
+
+## 2026-12-02 12:40 · Enter button after the title card
+**Asked:** keep the card on screen for 2 seconds, and add a button to enter the game. The map should start only when that button is clicked, and the button should appear only after loading finishes.
+**Did:** The title card no longer opens the world on its own. The files still download behind it and the bar still fills. **Enter** stays hidden until both are true: the bar is full, and the card has been up for two seconds. Clicking it, or pressing Enter or Space, starts the world scene. The card then fades as before.
+**Files:** `game/index.html`, `game/src/style.css`, `game/src/scenes/BootScene.ts`, `HANDOFF.md`.
+**Commands:** `npx tsc --noEmit -p .` from `game/`.
+**Checked:** in the browser (see the same entry if a follow-up was needed).
+**Left:** nothing committed.
+
+## 2026-12-02 12:32 · Label FD 2 and FD 3 on the map
+**Asked:** "fd2 and fd3 havent been labelled correctly. label them correctly in the map".
+**Did:** The main block was one banner, "Main Building", for both wings. OSM puts FD 3 on the west wing
+(node n4511598613) and FD 2 on the east wing (node n3176488445), with the clock tower between them. The zone is
+now three rectangles split on the tower (the part of the stamp that rises above the wing roofs): west **FD 3**,
+centre **Main Building**, east **FD 2**. `blueprint.py` does the same split on the next full rebuild, so a
+`--force` run keeps the names. FD 1 was already its own building and was left as "FD 1".
+**Files:** `tools/v4/blueprint.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1232-fd-labels.tmj` (the map
+before the zone edit), `game/public/maps/main.meta.json` (from the export), `HANDOFF.md`.
+**Commands:**
+```
+cp -p tiled/maps/phase1.tmj tiled/maps/phase1.backup-1232-fd-labels.tmj
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+Did not run `blueprint.py --force` (it would wipe the hostel streets). The zone objects were edited in the map.
+**Checked:** Points on each wing resolve to the right name (FD 3 at the west OSM node and the west door lawn,
+FD 2 at the east node and the east door lawn, Main Building at the porch and the tower). An overlay of the three
+rectangles on `data/debug/game_render.png` puts the cuts on either side of the clock tower, with each quad inside
+its wing. In the browser at http://127.0.0.1:5179/ the loaded map has 28 zones. Standing on the west lawn the
+banner is "FD 3", on the east lawn "FD 2", at the porch "Main Building". A click on each roof in the big map
+lands in that same zone.
+**Left:** nothing committed. Refresh the game to see it.
+
+## 2026-12-02 · Narrower zebra crossings
+**Asked:** "decrease the width of the zebra crossings as well. looks unnaturally big".
+**Did:** Each crossing was a band of stripes as deep as the path gap plus the hedge cells next to it, 5 tiles (15 m) along the road, and the roundabout crossings were 2 tiles. The painted zebra is now the centre tile of that gap only, still kerb to kerb. The paved opening through the hedge stays the full gap. Roundabout arms use the same one-tile band, the first straight tile past the fillet.
+The working `phase1.tmj` had been replaced by a 236×422 blueprint with no street tiles (same bytes as `phase1.backup-1202-south.tmj`). The game still showed the 187×230 streets. Restored the street map from `phase1.backup-1232-fd-labels.tmj` and put the FD 2 / FD 3 / Main Building zones back from the exported meta, because that backup was taken before the wing labels.
+**Files:** `tools/v4/beautify.py`, `tools/v4/roundabout.py`, `tiled/maps/phase1.tmj`.
+**Commands:**
+```
+cp -p tiled/maps/phase1.backup-1232-fd-labels.tmj tiled/maps/phase1.tmj
+python3 tools/v4/beautify.py phase1 hostels
+python3 tools/v4/roundabout.py
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+Not `blueprint.py --force`. The FD wing rectangles were copied from `game/public/maps/main.meta.json` onto the restored map before beautify.
+**Checked:** 19 crossings on the map, 17 of them 1×5 tiles and 2 of them 1×4 (the service roads). None deeper than one tile. Crops of `data/debug/game_render.png` at Ram Marg (rows 116 and 122) and the Gandhi roundabout north arm (row 188): the stripes reach both kerbs, the ramps sit on the kerb, and the band is one tile along the road. Export is 187×230, 28 zones, spawn (1382, 1122). Beautify reported 11 crossings, 246 street trees, 228 shrubs.
+**Left:** The 236×422 blueprint is only in `phase1.backup-1202-south.tmj`. Nothing committed. Refresh the game.
+
+## 2026-12-02 · Sharper circle map, zoomed in when opened
+**Asked:** "the map sucks. beautify it. and when i expand it, zoom it in more."
+**Did:** The circle is now in the same cream-and-ink frame as the other boxes, with a gold arrow for you and a round **N** badge. Opening it no longer crams the whole campus into the disc (that was a speck in a green field, drawn from an 8×-shrunk picture). It opens on where you are, about 40 tiles across, from a half-size picture `maps/radar.png` so the roofs and paths stay readable. Drag moves the view. **+** / **−** and the scroll wheel zoom between 22 and 150 tiles. A click still drops the pin, and **Fly** still lands you on open ground. The button row wraps so it stays on a narrow window.
+**Files:** `game/src/scenes/WorldScene.ts`, `game/src/style.css`, `game/public/maps/radar.png` (built from the current tilemap; mean difference from `minimap.png` scaled the same way was 0.54, so it is the same picture), `tools/v4/tiled_to_game.py` (the next export writes `radar.png` at half size as well as `minimap.png`), `HANDOFF.md`.
+**Commands:** a Python blit of `game/public/maps/main.json` + `tiles/campus.png` down to half size with a box filter; `npx tsc --noEmit -p .` from `game/` (clean). Did not rerun the full `tiled_to_game.py`.
+**Checked:** In the browser at http://127.0.0.1:5179/, after the title card. The corner circle at the Clock Tower shows the tower and the Rotunda, north up, gold arrow, **N** badge. Opening it centred that same stretch, about 40 tiles across, from `radar.png`. **+** brought it to 29 tiles. Shifting the view 400 px south showed the Rotunda floor and the path below it, with the button row (zoom, Fly, Close) wrapped and readable.
+**Left:** nothing committed. On a very narrow window the circle is limited by the width; on a normal window it fills the screen.
+
+## 2026-12-02 12:58 · Master audit of parallel agents (no map edits)
+**Asked:** "act as a master agent and check all the work of the other agents, so as they dont overlap and ruin things for me".
+**Did:** Read HANDOFF + latest WORKLOG, listed today's agent transcripts, checked git, map/game sizes, backups, tsc,
+and which choke-point files each agent touched. Did **not** change `phase1.tmj`, beautify, roundabout, or WorldScene
+(streets + NPC agents look mid-flight). Wrote **HANDOFF §0** (ownership lanes, near-miss, true map size 236×422)
+and corrected §2 / §13 where they still said 187×230 / commit-only-on-garden branch.
+**Findings:**
+- 7+ agents today shared `WorldScene.ts`, `HANDOFF.md`, `WORKLOG.md`; streets agents also shared `phase1.tmj` /
+  beautify / roundabout with a south-expand that briefly wiped streets (restored, then 236×422 with streets returned).
+- GitHub is clean at `a1ccad9`; all of today's feature work is local/uncommitted.
+- tsc clean; no conflict markers. Vite may still be on :5179. Vercel login abandoned.
+- Active unfinished: zebra spacing follow-up; NPC/avatar placement.
+**Left:** User should serialize agents by §0 lanes. Optional: commit a checkpoint once streets + NPC settle. No
+restore of 187×230 unless the user asks — live game is the taller map.
+
+## 2026-12-02 13:00 · New splash, cyclist rides
+**Asked:** use the new Clock Tower picture as the loading screen. Before that: the cyclist was not moving, and should move.
+**Did:** Replaced `art/loading/title.jpg` with the new 1024×576 picture and rebuilt `game/public/ui/loading.gif`. The cyclist is cut out of the path and rides left toward the Rotunda, then back, with a one-pixel pedal bob. The gap they leave is filled with the wall and path colour beside them. The pole stays. Grass still rustles. The card layout (title, bar, Enter) is unchanged; the image box is now 1024×682 so the page scales to that.
+**Files:** `art/loading/title.jpg`, `tools/v4/loading_gif.py`, `game/public/ui/loading.gif`, `game/index.html`, `game/src/style.css`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/loading_gif.py` (wrote 1024×682, 10 frames, about 2.3 MB).
+**Checked:** Frame 0 shows the cyclist in their original spot, in front of the steps, and the credit reads PIXEL PILANI / by ishan. The furthest frame shows them about 80 px to the left on the path, with the wall and path filled in behind them. The pole has a small notch where their head crossed it.
+**Left:** nothing committed. Hard-refresh the page; the old gif may be cached. The gif is 2.3 MB, so the card itself takes a moment to appear.
+
+## 2026-12-02 · Zebra crossings spaced so a screen shows one
+**Asked:** "some of them are still too big. and keep them equally spaced from one another. no repeats on a screen at once." The screenshot was Gandhi Marg between the two statues: three crossings in one view, the middle one about two and a half times as wide as the side ones.
+**Did:** Every painted crossing stays one tile (3 m) along the road and still runs kerb to kerb, so they are the same size. The path gap is still paved at every gate. The stripes are then kept on an even gap of at least 52 tiles. The game view is 800 px (50 tiles) wide, so two crossings cannot share it. A roundabout no longer paints a crossing on every arm; an arm is painted only when it is 52 tiles from every crossing already on the map. On this run every arm was too close, so both circles have none, and the one crossing on Gandhi Marg sits between them.
+The live map was already the 236×422 street map (10 tilesets). Beautify ran on that file, not on the old 187×230 snapshot.
+**Files:** `tools/v4/beautify.py` (`ZEBRA_GAP`, `space_crossings`), `tools/v4/roundabout.py` (arm filter), `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:**
+```
+python3 tools/v4/beautify.py phase1 hostels
+python3 tools/v4/roundabout.py
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+Not `blueprint.py --force`.
+**Checked:** 4 crossings, each one tile along the road: (64, 122), (142, 178), (85, 201), (86, 280). Closest pair is 57 tiles (912 px). No pair fits in a 50-tile window. A crop of Gandhi Marg shows a single narrow crossing between the statues. A crop of Ram Marg at row 122 shows that crossing kerb to kerb with ramps. Export is 236×422, 41 zones, FD 3 / Main Building / FD 2 still set, spawn (1382, 1122). Beautify reported 4 crossings, 373 street trees, 417 shrubs.
+**Left:** Nothing committed. Refresh the game. The gaps between the four crossings are 57 to 80 tiles for the near pairs, not a single repeated step, because they snap to the path openings.
+
+## 2026-12-02 13:11 · Use the user's gif on the title card
+**Asked:** "how about this? use loading screen/video.gif".
+**Did:** The card now plays that file as-is. Copied it byte-for-byte to `game/public/ui/video.gif` (1280×720, 240 frames, 40 ms, 17.6 MB). Did not quantize, crop, or redraw the cyclist. The page points at `/ui/video.gif`. PIXEL PILANI / by ishan, the bar, and Enter stay under the picture.
+**Files:** `game/public/ui/video.gif`, `game/index.html`, `game/src/style.css`, `HANDOFF.md`.
+**Commands:** `cp "loading screen/video.gif" game/public/ui/video.gif`. Frame 0 and frame 30 differ across the picture, so the gif is animated.
+**Checked:** file header is GIF, 240 frames, copy is the same size as the source (17604129 bytes).
+**Left:** nothing committed. Hard-refresh. The gif is 17.6 MB, so the card can take a while to appear the first time. The generated `game/public/ui/loading.gif` is unused.
+
+## 2026-12-02 13:05 · Back to the small loading gif
+**Asked:** "looks horribe. use the earlier smaller gif only."
+**Did:** Took the 1024×682 cyclist ride off the title card. Restored `art/loading/title.jpg` from the first 640×360 splash and rebuilt `game/public/ui/loading.gif` the way it was before that picture: 640×428, 4 frames, grass only, cyclist still. The page scales to 640×428 again. Enter, the bar, and the two-second hold are unchanged.
+**Files:** `art/loading/title.jpg`, `tools/v4/loading_gif.py`, `game/public/ui/loading.gif`, `game/index.html`, `game/src/style.css`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/loading_gif.py` (wrote 640×428, 4 frames, 317862 bytes, the same size as the earlier small gif).
+**Checked:** The rebuilt frame is the small Clock Tower card with PIXEL PILANI / by ishan and the cyclist standing still on the right.
+**Left:** nothing committed. Hard-refresh so the browser drops the big gif.
+
+## 2026-12-02 · Zebra crossings back to two tiles wide
+**Asked:** "width is too thin now. this width was okay", with a screenshot of a crossing about two tiles along the road.
+**Did:** The painted band went from one tile back to two (6 m) along the road, still kerb to kerb, still at least 52 tiles apart. Roundabout arms use the same two tiles when one is far enough to paint; on this run none were. A first rebuild stopped before writing the map: a prop whose sprite centre sat on the extra stripe tile tripped the crossing check. Trees, lamps, bins, benches and shrubs now skip a spot when that centre would land on a crossing.
+**Files:** `tools/v4/beautify.py` (`ZEBRA_ALONG = 2`, the centre check), `tools/v4/roundabout.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:**
+```
+python3 tools/v4/beautify.py phase1 hostels
+python3 tools/v4/roundabout.py
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+The first beautify exited on the prop check and did not write the map. Not `blueprint.py --force`.
+**Checked:** 4 crossings, each 2 tiles along the road: centres (64, 121.5), (142, 177.5), (84.5, 201), (85.5, 280.5). No pair fits in a 50-tile window. A crop of the Gandhi Marg crossing matches the two-tile width in the screenshot and still meets both kerbs. Export 236×422, spawn (1382, 1122).
+**Left:** Nothing committed. Refresh the game.
+
+## 2026-12-02 · Streets connected across the whole map
+**Asked:** "connect the roads consistent across the entire campus i.e. the whole map".
+**Did:** Beautify only dressed roads inside the hostel box, so a street changed back to plain terrain where it left that box. The styled region is now the whole map. Every straight OSM road gets the same kerb, two-tile footpath, hedge and carriageway, and the join at the ends runs on while the ground is still road. The front garden's drive is still kept clear. Diagonal bends are still left as drawn (nine of them). A road centred off the map is skipped, and lamp, bin and barricade placement checks the cell is on the map: the first full-map run died on a barricade at row 423 and did not write the map.
+**Files:** `tools/v4/beautify.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1317-campus-roads.tmj` (the map before this), game export, `HANDOFF.md`.
+**Commands:**
+```
+cp -p tiled/maps/phase1.tmj tiled/maps/phase1.backup-1317-campus-roads.tmj
+python3 tools/v4/beautify.py phase1 hostels
+python3 tools/v4/roundabout.py
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+Not `blueprint.py --force`.
+**Checked:** Beautify box is [0, 0, 235, 421]. Bhagirath Marg now runs from row 0, and a crop through its old stopping line (rows 70–110) is one continuous junction with kerbs and footpaths on every arm. The curved drive and the Rotunda are unchanged, and the footpaths meet that drive at the sides. Rana Pratap Marg, north of the Main Building, has the same street. 7 crossings, each 2 tiles along the road, none sharing a 50-tile window. Export 236×422, spawn (1382, 1122). 845 street trees, 1133 shrubs.
+**Left:** Nothing committed. Refresh the game. The nine diagonal bends still fade to the plain road.
+
+## 2026-12-02 13:20 · Loading card from part of the user's gif
+**Asked:** use frames from `loading screen/video (1).gif`. Do not have to use the entire file; use some parts of it so the card stays consistent.
+**Did:** The card no longer plays the 11.6 MB, 240-frame gif. `tools/v4/loading_gif.py` keeps the first frame as the plate (tower, walls, poles, plaza) and copies only the open sky and the foreground plants from every 16th frame. Those 15 samples play forward then back, so the loop meets itself. The page points at `/ui/card.gif`. A first cut let window-blue pixels flicker; the sky fill now starts at the top of the frame and stops at the walls. PIXEL PILANI / by ishan, the bar, and Enter are unchanged.
+**Files:** `tools/v4/loading_gif.py`, `game/public/ui/card.gif`, `game/index.html`, `game/src/style.css`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/loading_gif.py` (wrote 1280×720, 28 frames, 1395491 bytes).
+**Checked:** Frame 14's sky differs from frame 0 (mean difference 22). From y 360 to 540, no pixel changes. The tower and the plaza match the plate.
+**Left:** nothing committed. Hard-refresh. `game/public/ui/video.gif` is the earlier full copy and is not shown.
+
+
+
+
+## 2026-12-02 13:22 · Story mode research (Quora / Reddit) — outline only
+**Asked:** "research across quora and reddit and frame a story mode for the game, that we can make once the map is
+complete. keep in mind the limitations, and the story should be adaptable to this map".
+**Did:** Searched r/BITSPilani and Quora for fresher / hostel / Rotunda / mess / Oasis loops; cross-checked EPC
+Dictionary + Roots of BITS; listed current `main.meta.json` zones. Wrote `docs/story-mode.md` (pitch *Lite Le:
+First Sem*, five outdoor chapters unlocking with map completeness). Linked from HANDOFF §12b. No game or map code.
+**Left:** Implementation waits on map polish + dialogue/quest scaffolding. Fest chapter optional.
+
+## 2026-12-02 12:30 · Original students as avatars, and walkers on the paths
+**Asked:** after official Pokémon sheets were refused, "do that. add npcs as well" — original students in the existing
+player's pixel style, wearable, and others walking the map.
+**Did:**
+- `tools/draw_player.py` now draws six students on the same 32×32 sheet (walk row, bike row, feet at y=30). The `red`
+  sheet is checked against the old `player.png` and is not written if a pixel differs (this run matched). The other
+  five only change colours and the haircut: ponytail (mustard), cap (white shirt, navy cap), bun (teal), cropped hair
+  (deeper skin, blue shirt), long hair (maroon). Contact sheet: `data/debug/cast_3x.png`.
+- `game/public/sprites/cast.json` lists them. `BootScene` loads each sheet. The faces sit under the control hint.
+  Click one, or press **C**, to wear it. The choice is stored as `campus-look`. Bike uses that same sheet.
+- Eight walkers in `game/public/sprites/npcs.json`, on lines that were clear in the collision grid: the porch, the
+  terrace in front of the Rotunda, both front lawns, and the light paving beside the Ram and Krishna carriageways.
+  They ping-pong, pause at each end, and turn around if the next step is blocked. They do not block the player.
+  Depth and the screen-pixel snap match the player, so canopies still draw over them.
+**Files:** `tools/draw_player.py`, `game/public/sprites/{player.png,ava_*.png,cast.json,npcs.json}`,
+`game/src/scenes/{BootScene,WorldScene}.ts`, `game/src/types.ts`, `game/src/style.css`, `data/debug/cast_3x.png`,
+`HANDOFF.md`.
+**Commands:** `python3 tools/draw_player.py` (red sheet matched). `npx tsc --noEmit -p .` from `game/` (clean).
+A later `npx tsc` from the repo root pulled the wrong `tsc` package; ignored. Rechecked all 8 routes against the
+current 3776×6752 collision: 0 blocked steps.
+**Checked:** In the browser at http://127.0.0.1:5179/. After Enter, the six faces were under the hint and Red was
+selected. All 8 walkers were moving (porch cap, terrace ponytail, both lawns, both Krishna paving lines, both Ram
+paving lines). Clicking Ponytail set the player texture to `pony` and saved it. Calling the cycle wore the cap;
+the bike frame on that sheet was frame 21 (up, seated). A screenshot at the porch shows the player in the white
+shirt and blue cap, the cap face highlighted, and the mustard-shirt student on the drive. The **C** key from the
+browser tool did not reach Phaser (it needs a real keyCode); the listener is registered (`listenerCount` 1) and the
+handler itself cycles.
+**Left:** nothing committed. Walkers are not solid. Adding another student is a new entry in `STYLES` and a rerun
+of `draw_player.py`. If a later map rebuild covers a route, that walker turns at the wall until `npcs.json` is
+moved.
+
+## 2026-12-02 · South of the map: C'not, temple, Shiv Ganga
+**Asked:** extend the map on the south side to add places like C'not, and build the area so buildings and roads can be placed there later.
+**Did:** Grew phase 1 south without moving the existing campus. `blueprint.py` keeps the old frame (`PIN`: rotation −8.75°, origin unchanged) and adds a second OSM box, (740, 1185) to (1230, 1710) metres. The map is **236 × 422** tiles (was 187 × 230). New slots, all placeholders sized to the OSM footprint except Vyas, which uses the hostel stamp: two **C'not** rows (the shop row and the restaurant row), **Med-C**, **Saraswati Temple**, **Akshay**, **Shankar Vyas Mess**, **Birla Education Trust**, **Vyas Bhawan**, plus smaller footprints in that box. **Shiv Ganga** is a zone on the garden; the paths around it are the OSM footways. Unnamed south footprints take the name of a place that sits on them. Roads on the new land are kept only inside that south box, so the extra columns (needed so C'not is not cut off) do not fill with the library. The old 187 × 230 ground is left as it was (10 cells differ, where a road now continues past the old edge). Meera Bhawan is west of the pinned origin and is not on the map.
+**Failed:** The first mask deleted any road pixel outside the OSM rectangles, which nibbled roads along the old map's edges (383 ground cells). Replaced it with "keep the old rectangle, and the south box." A parallel session restored the 187 × 230 map over the first export (`phase1.backup-1246-fd-labels.tmj`); the full chain was run again so the FD 3 / FD 2 zones and the streets came back on the tall map.
+**Files:** `tools/v4/blueprint.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1202-south.tmj`, `tiled/maps/phase1.backup-1202-south-final.tmj`, `tiled/maps/phase1.backup-1246-fd-labels.tmj`, `data/phase1_slots.json`, `data/phase1_frame.json`, game outputs from `tiled_to_game.py`, `HANDOFF.md`.
+**Commands:**
+```
+cp -p tiled/maps/phase1.tmj tiled/maps/phase1.backup-1246-fd-labels.tmj
+python3 tools/v4/blueprint.py phase1 --force
+python3 tools/v4/exterior.py phase1 --approved
+python3 tools/v4/beautify.py phase1 hostels
+python3 tools/v4/roundabout.py
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+**Checked:** Spawn still (1382, 1122). Krishna Bhawan still tile (115, 104), Main Building still (35, 48). Porch crop of `data/debug/game_render.png` unchanged in look. Flood from the porch on the new collision grid reaches the C'not road, the Shiv Ganga paths, and the Vyas gate. In the game at http://127.0.0.1:5179/ the world is 3776 × 6752. Standing on the road north of C'not, the shop row is just south; the zone name at the building is C'not, at the garden Shiv Ganga, at the temple Saraswati Temple. Those buildings block walking, the road does not.
+**Left:** No art yet for C'not, the temple, Med-C, Akshay, or Shiv Ganga (placeholders and paths only). Meera and the staff quarters past the south edge are not on the map. Nothing committed. Refresh the game; the title card has to finish loading the larger tilesheet before Enter.
+
+## 2026-12-02 · Extend the map to the pilani.space campus box
+**Asked:** Browse https://pilani.space/ and fill the blanks that were not built yet. Place buildings and objects to match. Do not replace existing builds. The map should be as big as pilani.space.
+**Did:** Added `tools/v4/extend_campus.py` and ran it once. It grows the canvas to the rotated bounding box of his campus (OSM metres 129.18, 199.07 to 1629.18, 2279.07, plus a 6-tile margin) and copies the existing map to tile (197, 146). Pixel shift (3152, 2336). New size **612 × 774** (was 236 × 422). Spawn moved with the porch to **(4534, 3458)**. Frame origin is now about (−870.8, −782.6). Roads and paths were painted only on blank grass outside the old 187 × 230 core, and on the new land. Three hostel stamps were added where the name was missing and the footprint fit: Malviya-B, Rana Pratap Bhawan, Ashok bhawan (mirrored stamp). 486 other footprints became placeholders. A follow-up placed six more that the core check had skipped even though the tiles were empty: Birla Museum, Birla Balika Vidyapeeth, Malviya Mess, RP mess, BITS Library, Boys Canteen. Paradise Cafe was left out (it sits inside the SR stamp). 22 tree props whose bases sat on a building were removed. Walker routes in `npcs.json` were shifted by the same pixels so they stay on the porch and the hostel paths. `blueprint.py --force` now refuses if the live map is larger than the blueprint. `roundabout.py` centres were updated to the shifted tiles and the script was not run.
+**Failed:** The first extend died on `OverflowError` (Tiled flip flags do not fit in int32) and did not write the map. Arrays are int64 now. The second run finished in 2.7 s.
+**Files:** `tools/v4/extend_campus.py`, `tools/v4/blueprint.py`, `tools/v4/roundabout.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-extend-campus.tmj` (the 236 × 422 map), `tiled/campus.world`, `data/phase1_frame.json`, `data/phase1_roads.json`, `data/phase1_slots.json`, `data/phase1_beautify.json`, `data/phase1_roundabout.json`, `game/public/sprites/npcs.json`, game export (`game/public/maps/`, `data/debug/game_render.png`), `HANDOFF.md`.
+**Commands:**
+```
+python3 tools/v4/extend_campus.py
+python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj
+```
+The export was run again after the 22 trees were removed. Not `blueprint.py --force`, not `beautify.py`, not `roundabout.py`. Do not run `extend_campus.py` again.
+**Checked:** Inside the shifted 187 × 230 core, ground and decor differ by 0 cells from the backup. Decor over the whole old rectangle differs by 0. 302 ground cells in the old rectangle changed, all of them plain grass that received a road. In the game at http://127.0.0.1:5179/ the world is 9792 × 12384. After Enter the view is the Clock Tower porch, banner "Main Building", garden and Rotunda intact. Standing on the library footprint the banner is "BITS Library" and the tile blocks walking. Meera Bhawan, Birla Museum and Ashok bhawan resolve the same way. The new blocks are flat placeholders; the street beside the library is still the styled road.
+**Left:** Nothing committed. Tree rows on the new land are dense. Malviya Mess overlaps the new Malviya-B stamp, and Boys Canteen overlaps a Boys Hostel placeholder. A small yellow patch sits on the grass west of the library. The new roads are plain terrain, not the hostel street style. Unique art for the library, museum, Meera, temple and the rest is still the user's to draw.
+
+## 2026-12-02 14:13 · Clouds one way, avatar menu on the title card
+**Asked:** Make the clouds run only in one direction. Put avatar selection on the loading screen. Add a menu button that brings that screen back, with the avatar list, in the style of a Pokémon menu.
+**Doing:** Dropping the reverse half of `card.gif`. Moving the six faces off the corner HUD onto the title card. A Menu button (and Enter / C) opens that card again over the game without reloading the map. `WorldScene.ts` is a shared file; this edit is the menu and the title-card dismiss only.
+
+## 2026-12-02 14:19 · Push current work to GitHub
+**Asked:** "push the current changes to github".
+**Did:** Committed local work since `a1ccad9` on `garden-3m-scale` (taller campus map, road/zebra work, radar,
+loading card, avatars/NPCs, story-mode doc, tools, HANDOFF/WORKLOG) and pushed to `origin/garden-3m-scale`.
+Left out raw dumps: `loading screen/` (~34 MB duplicates) and unused `game/public/ui/video.gif` (~17 MB); the live
+title card is `game/public/ui/card.gif`.
+**Left:** `main` still at `a1ccad9` until the user asks to merge again.

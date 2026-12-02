@@ -1,0 +1,78 @@
+[
+  {
+    "id": "porch",
+    "look": "cap",
+    "x0": 4448,
+    "y0": 3456,
+    "x1": 4616,
+    "y1": 3456,
+    "speed": 34
+  },
+  {
+    "id": "terrace",
+    "look": "pony",
+    "x0": 4416,
+    "y0": 3536,
+    "x1": 4656,
+    "y1": 3536,
+    "speed": 30,
+    "fromEnd": true
+  },
+  {
+    "id": "west-lawn",
+    "look": "bun",
+    "x0": 4224,
+    "y0": 3440,
+    "x1": 4344,
+    "y1": 3440,
+    "speed": 26
+  },
+  {
+    "id": "east-lawn",
+    "look": "short",
+    "x0": 4704,
+    "y0": 3408,
+    "x1": 4840,
+    "y1": 3408,
+    "speed": 32,
+    "fromEnd": true
+  },
+  {
+    "id": "krishna-west",
+    "look": "long",
+    "x0": 4840,
+    "y0": 4176,
+    "x1": 4840,
+    "y1": 4656,
+    "speed": 36
+  },
+  {
+    "id": "krishna-east",
+    "look": "red",
+    "x0": 4936,
+    "y0": 4236,
+    "x1": 4936,
+    "y1": 4616,
+    "speed": 28,
+    "fromEnd": true
+  },
+  {
+    "id": "ram-west",
+    "look": "cap",
+    "x0": 3620,
+    "y0": 4376,
+    "x1": 3620,
+    "y1": 4696,
+    "speed": 32
+  },
+  {
+    "id": "ram-east",
+    "look": "bun",
+    "x0": 3708,
+    "y0": 4136,
+    "x1": 3708,
+    "y1": 4416,
+    "speed": 30,
+    "fromEnd": true
+  }
+]

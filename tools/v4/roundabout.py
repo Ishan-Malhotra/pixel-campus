@@ -42,10 +42,11 @@ MAP = 'tiled/maps/phase1.tmj'
 GEN = 'tiled/generated/roundabout'
 T = 16
 ISLAND_R = 80                           # the stamp's kerb circle
-RING_R = ISLAND_R + 4 * T               # outer edge of the ring's asphalt (plan A: ring 4 tiles)
+RING_R = ISLAND_R + 5 * T               # outer edge of the ring's asphalt (4 tiles, plus 1 taken from the footpath)
 FILLET = 40                             # px: how far the arm-ring joins are rounded
-KERB_W, SHADE_AT, PAVER_TO = 4, 4, 64   # bands from the asphalt edge (px), as beautify.py (kerb tile + 3 paver tiles)
-HEDGE_FROM, HEDGE_TO = 66, 78           # the hedge in its 16 px band (exterior.hedge(): rows 2..13)
+KERB_W, SHADE_AT, PAVER_TO = 4, 4, 48   # bands from the asphalt edge (px): kerb tile + 2 paver tiles, matching beautify.py
+ZEBRA_GAP = 52                          # tiles; same rule as beautify.py, so an arm does not put a second crossing on screen
+HEDGE_FROM, HEDGE_TO = 50, 62           # the hedge in the next 16 px band (exterior.hedge(): rows 2..13)
 LANE_R = (ISLAND_R + RING_R) / 2        # the dashed lane circle
 LANE_CIRCLE = False                     # user 2026-11-20: "remove the dashed lane circle"
 CLEAR_R = 16.5 * T                      # beautify's props / shadows / canopies removed within this radius
@@ -62,14 +63,15 @@ def arm(name, axis, c, hw, d, dash):
 # every roundabout: centre (tiles), its statue (statues.tsj, tools/v4/statue_island.py), banner name, the cells
 # generated [c0, r0, c1, r1) (centre +- 17.5 tiles), the arms (read off beautify's decor layer, 2026-11-20)
 ROUNDABOUTS = [
-    dict(key='gandhi', label='Gandhi Statue', centre=(64.5, 201.5), zone=(47, 184, 83, 220),
-         arms=[arm('N Ram Marg', 'v', 64.5, 1.5, -1, True), arm('E Gandhi Marg', 'h', 201.5, 1.5, +1, True),
-               arm('W service road (SAC)', 'h', 201.0, 1.0, -1, False), arm('S service road', 'v', 64.0, 1.0, +1, False)]),
+    # centres shifted by (197, 146) when extend_campus.py grew the map west and north (2026-12-02)
+    dict(key='gandhi', label='Gandhi Statue', centre=(261.5, 347.5), zone=(244, 330, 280, 366),
+         arms=[arm('N Ram Marg', 'v', 261.5, 2.5, -1, True), arm('E Gandhi Marg', 'h', 347.5, 2.5, +1, True),
+               arm('W service road (SAC)', 'h', 347.0, 2.0, -1, False), arm('S service road', 'v', 261.0, 2.0, +1, False)]),
     # user 2026-11-20: "similarly place the patel statue". Krishna Marg (N-S, cols 107-109) x Gandhi Marg (rows 200-202);
     # OSM: statue n3404339403 at tile (110.0, 201.6), roundabout w285871636 (not drawn by blueprint.py)
-    dict(key='patel', label='Patel Statue', centre=(108.5, 201.5), zone=(91, 184, 127, 220),
-         arms=[arm('N Krishna Marg', 'v', 108.5, 1.5, -1, True), arm('E Gandhi Marg', 'h', 201.5, 1.5, +1, True),
-               arm('W Gandhi Marg', 'h', 201.5, 1.5, -1, True), arm('S Krishna Marg', 'v', 108.5, 1.5, +1, True)]),
+    dict(key='patel', label='Patel Statue', centre=(305.5, 347.5), zone=(288, 330, 324, 366),
+         arms=[arm('N Krishna Marg', 'v', 305.5, 2.5, -1, True), arm('E Gandhi Marg', 'h', 347.5, 2.5, +1, True),
+               arm('W Gandhi Marg', 'h', 347.5, 2.5, -1, True), arm('S Krishna Marg', 'v', 305.5, 2.5, +1, True)]),
 ]
 CX = CY = 0.0; ARMS = []; ZONE = None   # the roundabout being built (set by use())
 
@@ -209,7 +211,7 @@ def building_mask(M, ox, oy, H, W):
     return m
 
 
-def build_cells(M, S, new_tiles, new_index):
+def build_cells(M, S, new_tiles, new_index, taken):
     """the current roundabout (use()): generate its pixels and decide every cell of its zone"""
     MW = M['width']
     L = {l['name'].split(' ')[0]: l for l in M['layers']}
@@ -353,9 +355,9 @@ def build_cells(M, S, new_tiles, new_index):
     if LANE_CIRCLE:
         rgb[lane] = KERB
 
-    # ------------------------------------------------------------------ crossings: first straight 2 tiles past the fillet
+    # ------------------------------------------------------------------ crossings: two tiles past the fillet, and only when the screen does not already hold one
     special = {}                                                # (c, r) -> street tile name (overrides)
-    zebras = []
+    proposals = []
     for a in ARMS:
         start = RING_R + FILLET                                 # px from the centre along the arm: straight from here
         if a['axis'] == 'v':
@@ -363,19 +365,30 @@ def build_cells(M, S, new_tiles, new_index):
             rows = [int(math.floor(edge / T)) - 2, int(math.floor(edge / T)) - 1] if a['dir'] < 0 else \
                    [int(math.ceil(edge / T)), int(math.ceil(edge / T)) + 1]
             cols = list(range(int((a['c'] - a['hw']) // T), int((a['c'] + a['hw']) // T)))
+            paint = {(c, r): 'asphalt_zebra' for r in rows for c in cols}
             for r in rows:
-                for c in cols: special[(c, r)] = 'asphalt_zebra'
-                special[(cols[0] - 1, r)] = 'ramp_r'; special[(cols[-1] + 1, r)] = 'ramp_l'
-            zebras.append(dict(arm=a['name'], cols=cols, rows=rows))
+                paint[(cols[0] - 1, r)] = 'ramp_r'; paint[(cols[-1] + 1, r)] = 'ramp_l'
         else:
             edge = CX + a['dir'] * start
             cols = [int(math.floor(edge / T)) - 2, int(math.floor(edge / T)) - 1] if a['dir'] < 0 else \
                    [int(math.ceil(edge / T)), int(math.ceil(edge / T)) + 1]
             rows = list(range(int((a['c'] - a['hw']) // T), int((a['c'] + a['hw']) // T)))
+            paint = {(c, r): 'asphalt_zebra_h' for c in cols for r in rows}
             for c in cols:
-                for r in rows: special[(c, r)] = 'asphalt_zebra_h'
-                special[(c, rows[0] - 1)] = 'ramp_b'; special[(c, rows[-1] + 1)] = 'ramp_t'
-            zebras.append(dict(arm=a['name'], cols=cols, rows=rows))
+                paint[(c, rows[0] - 1)] = 'ramp_b'; paint[(c, rows[-1] + 1)] = 'ramp_t'
+        proposals.append((sum(cols) / len(cols), sum(rows) / len(rows), paint, dict(arm=a['name'], cols=cols, rows=rows)))
+
+    def apart(c, r):
+        return min((max(abs(c - c2), abs(r - r2)) for c2, r2 in taken), default=999)
+
+    zebras = []
+    proposals.sort(key=lambda p: -apart(p[0], p[1]))
+    for c, r, paint, info in proposals:
+        if apart(c, r) < ZEBRA_GAP:
+            continue
+        special.update(paint)
+        taken.append((c, r))
+        zebras.append(info)
     zebra_cells = {k for k, v in special.items() if v.startswith('asphalt_zebra')}
     # centre lines on the two marked roads: whole asphalt cells on the centre line, from the ring's edge outwards
     for a in ARMS:
@@ -526,11 +539,30 @@ def main():
                               if not any(p_.get('value') == SOURCE for p_ in o.get('properties', []))
                               and o.get('name') != 'Gandhi Statue']        # (the first version's zone had no source)
     S = Street(M)
+    # crossings beautify already kept: an arm is painted only when it is a full view away from these
+    decor0 = L['decor']['data']
+    zebra_gids = {S.first + i for name, i in S.sid.items() if 'zebra' in name}
+    zcells = [(i % MW, i // MW) for i, g in enumerate(decor0) if g and (g & 0x1FFFFFFF) in zebra_gids]
+    seen, taken = set(), []
+    for c, r in zcells:
+        if (c, r) in seen:
+            continue
+        comp, st = [], [(c, r)]
+        seen.add((c, r))
+        while st:
+            x, y = st.pop()
+            comp.append((x, y))
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (x + dx, y + dy)
+                if n in zcells and n not in seen:
+                    seen.add(n)
+                    st.append(n)
+        taken.append((sum(x for x, _ in comp) / len(comp), sum(y for _, y in comp) / len(comp)))
     # ---- every roundabout's cells (new tiles shared, deduplicated)
     new_tiles, new_index, results = [], {}, []
     for rb in ROUNDABOUTS:
         use(rb)
-        results.append(build_cells(M, S, new_tiles, new_index))
+        results.append(build_cells(M, S, new_tiles, new_index, taken))
     # ---- tilesets
     os.makedirs(GEN, exist_ok=True)
     cols_ = 16

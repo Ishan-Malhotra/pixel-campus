@@ -1,14 +1,72 @@
 # Handoff: BITS Pilani Campus Explorer
 
-_Last updated: 2026-12-02 (dev server restarted). Rewritten from scratch as a description of the **current** state; the history
+_Last updated: 2026-12-02 (full pilani.space campus box around the existing map). Rewritten from scratch as a description of the **current** state; the history
 of how it got here is in `WORKLOG.md`, which is append-only._
 
-**Read in this order:** this file → the last few entries of `WORKLOG.md` → `art/pieces/README.md` (the user's art
+**Read in this order:** this file (**§0 first**) → the last few entries of `WORKLOG.md` → `art/pieces/README.md` (the user's art
 checklist). `SPEC.md` and `tiled/GUIDE.md` are partly outdated (see §10).
 
 **Two rules from the user that apply to every session:**
 - **Log everything in `WORKLOG.md`:** one entry per piece of work, written as you go. Each entry says what was asked, what changed and why, the files, the commands, how it was checked, and what is left (including failed attempts). Never edit or delete an old entry; correct it with a new one.
 - **Update this file before you finish.** It must always describe the current state, not the history.
+
+---
+
+## 0. Master audit / agent lanes (2026-12-02 12:58) — READ BEFORE EDITING
+Several agents ran in parallel today and stepped on the same files. This section is the freeze / ownership map so
+they do not ruin each other's work.
+
+### What is true right now (overrides older bullets below if they disagree)
+- **Live map:** `tiled/maps/phase1.tmj` is **612 × 774 tiles** (9792 × 12384 px). The previous **236 × 422** map
+  (streets, roundabouts, stamps, garden) was copied to tile **(197, 146)** and not redrawn. Spawn is the same porch,
+  now at **(4534, 3458)**. New land around it is OSM roads, placeholder blocks, bhawan stamps for Malviya-B,
+  Rana Pratap and Ashok, and tree rows. Also on the new land: **Meera**, **SR**, the **library**, the **museum**,
+  the **pool**, and the rest of the campus box as placeholders. Backup of the 236 × 422 map:
+  `phase1.backup-extend-campus.tmj`. `blueprint.py --force` refuses to shrink this map. Do not run
+  `extend_campus.py` again (it would shift the campus a second time). South of Gandhi Marg still has **Vyas**,
+  the temple, Shiv Ganga, Med-C, Akshay, and the two **C'not** rows. Walker routes in `npcs.json` were shifted by
+  the same (3152, 2336) px so they stay on the porch and the hostel paths.
+- **Safe street snapshot:** `tiled/maps/phase1.backup-1246-fd-labels.tmj` = last known **187 × 230** street map with
+  FD labels (before the south remap stuck). `phase1.backup-1202-south.tmj` = bare 236 × 422 blueprint (no streets).
+  `phase1.backup-1202-south-final.tmj` ≈ current 236 × 422 with streets (byte-identical to `phase1.tmj` at audit time).
+- **Git:** `main` and `garden-3m-scale` both at `a1ccad9` on GitHub. **Everything since then is uncommitted** (UI,
+  radar, loading card, the six students and eight walkers, road width / zebra work, south map). Do not assume GitHub has today's work.
+- **Typecheck:** `npx tsc --noEmit -p game` was clean at audit time. No merge-conflict markers in `WorldScene.ts` /
+  `BootScene.ts`.
+- **Dev server:** Vite on :5179 may still be running from earlier today.
+
+### Near-miss that already happened
+A south-expand run wrote a **236 × 422 blueprint with no street tiles** over `phase1.tmj` while the game still had
+the old 187 × 230 streets. The zebra agent restored from `phase1.backup-1232-fd-labels.tmj`, re-copied FD zones,
+re-ran beautify + roundabout. Minutes later the live map was 236 × 422 **with** streets again. **Do not** run
+`blueprint.py --force` unless you will immediately re-run exterior → beautify → roundabout → tiled_to_game, and
+back up first.
+
+### Ownership lanes (one owner at a time)
+| Lane | Owns these files | Do not touch if another agent is in this lane |
+|---|---|---|
+| **Streets** | `tools/v4/beautify.py`, `tools/v4/roundabout.py`, `tiled/maps/phase1.tmj` (decor/props/street layers), `data/phase1_{beautify,roundabout,roads}.json`, street/roundabout generated tiles | Map geometry / road look |
+| **Blueprint / stamps** | `tools/v4/blueprint.py`, stamps under `tiled/stamps/`, `data/phase1_slots.json`, `data/phase1_frame.json` | Full-map rebuilds; **never `--force` without Streets lane ready to rebuild** |
+| **Game UI / camera** | `game/src/scenes/WorldScene.ts`, `game/src/style.css`, `game/index.html`, radar/minimap assets | Radar, fly-to, movement feel |
+| **Boot / loading** | `game/src/scenes/BootScene.ts`, `game/public/ui/*`, `tools/v4/loading_gif.py`, `art/loading/*` | Title card / Enter gate |
+| **Avatars / NPCs** | `game/public/sprites/*`, cast/npc JSON, player draw helpers (`tools/draw_player.py`), WorldScene spawn bits for NPCs | Character art and NPC placement |
+| **Docs** | `HANDOFF.md`, `WORKLOG.md` | Append WORKLOG; patch HANDOFF carefully — do not rewrite §0 away |
+
+**Shared choke points** (serialize edits; announce in WORKLOG before starting): `phase1.tmj`, `WorldScene.ts`,
+`tiled_to_game.py`, `HANDOFF.md`.
+
+### Active / unfinished at audit time
+- **Streets:** the same kerb, footpath and hedge runs on every straight road on the map. Zebra crossings are two tiles along the road and at least 52 tiles apart (7 on the map). A screen holds one. Diagonal bends stay as drawn.
+- **NPC agent:** done. Six original students (the old red-shirt player, plus ponytail, cap, bun, cropped hair, long hair). Click a face or press **C**. Eight of them walk the porch, the terrace, the front lawns, and the Ram and Krishna footpaths. They do not block you.
+- **Vercel deploy:** login never finished; `game/vercel.json` exists; not deployed.
+
+### Hard rules for every agent (add to the usual ones)
+1. Before editing a choke-point file, read §0 and the newest WORKLOG entries. If another lane owns it, stop or ask.
+2. Never replace `phase1.tmj` from a backup without checking **width × height** and whether `decor` is empty.
+3. After any map edit, run `tiled_to_game.py` before claiming the game is updated; after beautify always run
+   `roundabout.py` next.
+4. Prefer one vertical slice (streets **or** UI **or** NPCs), not all three in one session.
+5. Commit only when the user asks; until then keep backups named `phase1.backup-<HHMM>-<what>.tmj`.
 
 ---
 
@@ -20,39 +78,44 @@ comes from **OpenStreetMap**, and is checked against **satellite** screenshots a
 is Phaser 3 + TypeScript (`game/`); maps are built by Python scripts (`tools/v4/`) through Tiled JSON (`tiled/`).
 
 ## 2. State right now
-- **Map:** `tiled/maps/phase1.tmj`, **187 × 230 tiles of 16 px**, **3 m per tile** (one map pixel = one pixel of the
-  user's art). OSM is rotated **−8.75°** so the street grid is axis-aligned. Spawn at the Clock Tower porch
-  (1382, 1122).
+- **Map:** `tiled/maps/phase1.tmj`, **612 × 774 tiles of 16 px**, **3 m per tile**. The built campus sits at tile
+  (197, 146). OSM is rotated **−8.75°**. Spawn at the Clock Tower porch **(4534, 3458)**. See §0.
 - **Phase 1 area:**
   - Main Building, Rotunda, NAB blocks and the Snake Path;
-  - the hostels Ram, Budh, Krishna, Gandhi, Shankar, Vishwakarma (VK), Bhagirath and Malviya-A;
+  - the hostels Ram, Budh, Krishna, Gandhi, Shankar, Vishwakarma (VK), Bhagirath, Malviya-A, and now **Vyas**;
   - the messes;
-  - down to Gandhi Marg and a little beyond.
+  - south of Gandhi Marg: **Saraswati Temple**, **Shiv Ganga**, **Med-C**, **Akshay**, and the two **C'not** shop rows;
+  - the rest of the pilani.space campus box around that core: **Meera**, **SR**, **Malviya-B**, **Rana Pratap**, **Ashok**, the **library**, the **museum**, the **pool**, messes, and the faculty blocks. These were added by `extend_campus.py` without moving the drawn campus (it now sits at tile 197, 146).
 - **Buildings with the user's art:**
-  - Main Building (FD3 + Clock Tower + FD2);
+  - Main Building (west wing labelled **FD 3**, the clock tower **Main Building**, east wing **FD 2**);
   - the Rotunda with its amphitheatre;
-  - all 8 hostels (one image, mirrored where the gate faces east).
+  - the hostels, including Vyas (one image, mirrored where the gate faces east).
 
-  Everything else is a plain placeholder block: messes, NAB, the Warden's Residence, small buildings.
+  Malviya-B, Rana Pratap and Ashok use the same hostel stamp (gate facing east). Everything else is a plain placeholder sized to its OSM footprint: messes, NAB, the library, the museum, Meera, SR, the temple, Med-C, Akshay, both C'not rows, and the faculty blocks. Shiv Ganga is the ring of paths plus a zone, not a building stamp. Drop art on these slots later; the roads are already there.
 - **Ground:**
   - **Front garden:** the area between the FD wings and the Rotunda is hand-designed in `blueprint.py`.
   - **Hostel district roads:** every road around the hostels is laid out by `beautify.py` in the look the user approved:
-    - striped kerbs and 3-tile herringbone footpaths;
+    - striped kerbs and 2-tile herringbone footpaths;
     - hedges on both sides;
     - dense tree rows;
-    - zebra crossings at every gate and path;
+    - zebra crossings, two tiles along the road, spaced so the screen shows one;
     - lamps, bins, benches, bike racks and shrubs;
     - lawn trees and grass variety.
-  - **Rest of the map:** plain terrain.
+  - **Copied campus:** those same streets, including outside the hostel box. A road does not change look at the edge of the hostel district. Diagonal bends are still left as drawn. The front garden's drive is left as designed.
+  - **New land** (outside the old 236 × 422 rectangle): plain OSM road and path tiles, plus tree rows set back from the roads. It was not run through `beautify.py`.
 - **Game:**
   - Movement is smooth: a whole-number camera zoom with the player and camera snapped together.
   - Bike on B; tree canopies draw above the player.
+  - Six original students share the player's 32×32 sheet (`python3 tools/draw_player.py` → `game/public/sprites/`, `cast.json`). The red shirt is the original sprite, unchanged. The faces sit under the control hint. Click one, or press **C**, to wear it (remembered in the browser). Eight others walk set paths (`sprites/npcs.json`): the porch, the terrace, both front lawns, and the footpaths by Ram and Krishna. You can walk through them. A rebuilt map can put a path in a wall; they turn around if the next step is blocked.
   - Collision uses 4 px cells.
+  - While the map files load, a title card covers the screen (`game/index.html`, `game/src/style.css`, `game/src/scenes/BootScene.ts`). The picture is `game/public/ui/card.gif` (1280×720, 28 frames, about 1.4 MB), built by `python3 tools/v4/loading_gif.py` from `loading screen/video (1).gif`. It does not play that file whole. One frame is the plate, so the tower, walls and plaza stay still. Other frames only supply the sky and the foreground plants, played forward then back. **PIXEL PILANI** / **by ishan** sits under the picture, then the bar, which fills with the real download. The card stays at least two seconds. **Enter** appears only after that and only once the bar is full. The map starts when Enter is clicked or the Enter key is pressed.
+  - While playing, the map is a cream-ringed circle at the bottom-left (`game/src/scenes/WorldScene.ts`, `game/src/style.css`). North stays up. The corner shows about 52 tiles (156 m) around the player, from `maps/minimap.png`. A gold arrow turns to face the way you are looking, and **N** is a badge at the top. Click the circle and it opens large, zoomed to about 40 tiles across, drawn from the sharper `maps/radar.png` (half the map's pixels). Drag to look around. The scroll wheel or **+** / **−** zooms between 22 and 150 tiles across. Click a spot, then **Fly**, and you land on open ground. **Close**, Escape, or a click outside puts the small map back. **M** hides the small map, or closes the big one.
   - Last checked: 0 console errors, all 8 hostel gates reachable from the porch, and `npx tsc` clean.
 - **Git:**
-  - Branch `garden-3m-scale`; latest work pushed to `origin` (roundabout hedge wrap + vercel.json).
+  - Branch `garden-3m-scale` merged into `main` (fast-forward to `a1ccad9`, pushed to `origin/main`). Both branches match on GitHub.
+  - **Uncommitted local work since `a1ccad9`:** loading card, radar map, road/zebra edits, south map, the six students and eight walkers, docs. Ask before commit/push.
   - The repo is public (github.com/Ishan-Malhotra/pixel-campus).
-- **Dev server:** restarted 2026-12-02 at http://127.0.0.1:5179 (`cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`). The 2026-11-27 process had stopped; port 5179 was free. HTTP 200 confirmed, and the world scene loads at the Clock Tower.
+- **Dev server:** last started 2026-12-02 at http://127.0.0.1:5179 (`cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`). Check the port before starting another.
 
 ## 3. The pipeline (run from the repo root, in this order)
 ```
@@ -67,7 +130,8 @@ cd game && npx tsc --noEmit -p .                 # type-check (only needed if ga
   the whole chain.
 - **Tiled:** the user said "avoid wasting effort on tiled". `blueprint.py --force` may replace `phase1.tmj` freely,
   but **back it up first** (`cp -p tiled/maps/phase1.tmj tiled/maps/phase1.backup-<date>-<what>.tmj`). Backups so far:
-  `phase1.backup-{1747,2130,2233,1116-2250,1117-hostels,1117-exterior,1117-beautify,1117-rollout,1120-roundabout}.tmj`. The user has
+  `phase1.backup-{1747,2130,2233,1116-2250,1117-hostels,1117-exterior,1117-beautify,1117-rollout,1120-roundabout,1205-footpath,1231-wider-roads,1232-fd-labels,1202-south}.tmj`.
+  `1202-south` is a 236×422 blueprint with no streets. The playable map is the 236×422 street map (see §0). The user has
   never edited the map in Tiled; if they ever do, stop and ask before `--force`.
 - **Plain `python3`, never `python3 -I`:** Pillow and numpy are in the user's site-packages.
 - Every step is **deterministic:** reruns give the same map content; only Tiled object ids grow.
@@ -77,11 +141,11 @@ cd game && npx tsc --noEmit -p .                 # type-check (only needed if ga
 |---|---|---|
 | `blueprint.py` | OSM → rotated map; ground as Wang terrain tiles; building slots from OSM footprints; stamps (see §5); the front garden; dashed centre lines on big roads | `tiled/maps/phase1.tmj` (or `.generated.tmj` without `--force`), `tiled/tilesets/{terrain,buildings,props}.tsj`, `tiled/stamps/*`, `data/phase1_slots.json` (slots, hostel gates), `data/phase1_roads.json` (road centre lines, drive ends), `data/phase1_frame.json` (map frame), `data/debug/phase1_*.png` |
 | `tiled_kit.py` | the terrain tiles and props cut from the user's art (`key_cut`, `flood_cut`); the locked 128-colour palette `PAL_IMG` | `tiled/tilesets/terrain.*`, `tiled/props/*` |
-| `tiled_to_game.py` | Tiled → game. Smooths terrain outlines (`SMOOTH`); decor tiles drawn over the terrain; `paving` / `flowerbed` / `roadline` / `hedge` shapes; **`shadows`** layer (ellipses, `opacity`, darkened then snapped to the palette); tiles taller than the grid anchored bottom-left (canopies on `above`); `collision_x/y/w/h` tile properties as exact collision boxes; upright props depth-sorted against the player | `game/public/maps/main.json`, `main.meta.json`, `minimap.png`, `tiles/campus.png`, `props/*`, `data/debug/game_render.png`, `game_collision.png` |
+| `tiled_to_game.py` | Tiled → game. Smooths terrain outlines (`SMOOTH`); decor tiles drawn over the terrain; `paving` / `flowerbed` / `roadline` / `hedge` shapes; **`shadows`** layer (ellipses, `opacity`, darkened then snapped to the palette); tiles taller than the grid anchored bottom-left (canopies on `above`); `collision_x/y/w/h` tile properties as exact collision boxes; upright props depth-sorted against the player | `game/public/maps/main.json`, `main.meta.json`, `minimap.png`, `radar.png`, `tiles/campus.png`, `props/*`, `data/debug/game_render.png`, `game_collision.png` |
 | `slice_trees.py` | the user's tree sheet `art/new/trees_sheet.png` → sprites. Colour-keyed (two background purples), watermark removed, sampled on the art's own pixel grid (2.91 px), palette-snapped, rims cleaned. Trees: whole / canopy / trunk / `canopy_cell` (for `above`); `_road` copies of the umbrella and twin with 3-tile crowns. **Palm and grass tuft are held** (not cut) until the user decides | `tiled/generated/trees/*`, `tiled/tilesets/trees.tsj` (39 images, first 24 ids fixed), `data/debug/trees_on_{grass,roof}.png` |
 | `beautify.py` | street layout for an area (`AREAS`, currently `hostels`). See §6 | `tiled/generated/street/*`, `tiled/tilesets/street.tsj` + `street_objects.tsj`, the map's `decor` / `props` / `above` / `shadows` layers, `data/phase1_beautify.json` |
 | `statue_island.py` | the user's statue art (`STATUES`: `art/new/{gandhi,patel}_statue_topdown.png`) → roundabout island stamps (2 tiles each in `statues.tsj`): 10-tile lawn circle with a white kerb, statue at 1:1 (5.12 px art grid), bronze on one palette ramp, statue top split for `above`, collision | `tiled/generated/statues/*`, `tiled/tilesets/statues.tsj`, `data/debug/statue_island_*_4x.png` |
-| `roundabout.py` | the statue roundabouts (`ROUNDABOUTS`): Gandhi at tile (64.5, 201.5), Patel at (108.5, 201.5); each: ring 4 tiles, curved striped kerbs, ring footpath, curved hedges, zebras + ramps on all four arms, no lane circle, island stamp, collision rects, "Gandhi Statue" zone; generated per pixel and cut into tiles (cells unchanged keep their tiles); removes beautify's props within 16.5 tiles | the map (`decor`, `buildings`, `above`, `props`, `shadows`, `collision`, `events`; objects `rb:*`), `tiled/generated/roundabout/*`, `tiled/tilesets/roundabout.tsj`, `data/phase1_roundabout.json` |
+| `roundabout.py` | the statue roundabouts (`ROUNDABOUTS`): Gandhi at tile (64.5, 201.5), Patel at (108.5, 201.5); each: ring 5 tiles, curved striped kerbs, 2-tile ring footpath, curved hedges, a zebra on an arm only when no other crossing is already on screen, no lane circle, island stamp, collision rects, "Gandhi Statue" zone; generated per pixel and cut into tiles (cells unchanged keep their tiles); removes beautify's props within 16.5 tiles | the map (`decor`, `buildings`, `above`, `props`, `shadows`, `collision`, `events`; objects `rb:*`), `tiled/generated/roundabout/*`, `tiled/tilesets/roundabout.tsj`, `data/phase1_roundabout.json` |
 | `exterior.py` | the first, superseded street strips (2-tile footpath per hostel). Still in the pipeline but it skips every box listed in `data/phase1_beautify.json`, so it lays nothing for the hostels | `tiled/generated/exterior_tiles.*`, `tree_street_{a,b}.png`, `tiled/tilesets/exterior*.tsj`, `data/phase1_exterior.json` |
 | `sat_register.py` | lines up every screenshot in `art/satellite/` with the map (roofs vs OSM buildings, or hand control points in `registration.json`) | `art/satellite/registration.json`, `data/debug/sat_{onmap,overlay,side}.png`, `tiled/underlay/phase1_satellite.png` |
 
@@ -92,7 +156,7 @@ regenerated if they exist; the user may edit them.
 
 | building | stamp | from | notes |
 |---|---|---|---|
-| Main Building (FD3 + tower + FD2) | `main_building` | `art/pieces/clock tower body.png` + `fd.png`, positions in `main_building_layout.json` (`compose_pieces()`) | rebuilt every run; fitted to the OSM width; porch 20 m south of the OSM Clock Tower point (`PORCH_SOUTH_M`) |
+| Main Building (FD3 + tower + FD2) | `main_building` | `art/pieces/clock tower body.png` + `fd.png`, positions in `main_building_layout.json` (`compose_pieces()`) | rebuilt every run; fitted to the OSM width; porch 20 m south of the OSM Clock Tower point (`PORCH_SOUTH_M`). One stamp, three banners: west wing **FD 3**, clock tower **Main Building**, east wing **FD 2** (OSM nodes, west and east of the tower) |
 | Rotunda | `rotunda_piece` | `art/pieces/rotunda.png` + `rotunda_collision.png`, cleaned from `_raw/rotunda_raw.png` (`prep_rotunda()`) | `ROT_SCALE = 0.70` (plaza ≈ 61 m, checked on the satellite); enter by the west stair path or the south stub; the arcade blocks |
 | 8 hostels | `bhawan` / `bhawan_m` (mirrored) | `art/pieces/bhawan.png` + `bhawan_collision.png` from `_raw/bhawan_raw.png` (`prep_bhawan()`) | always 21 × 32 tiles, centred on the OSM footprint; gate on the west wall as drawn (VK, Bhagirath, Krishna, Gandhi, Shankar, Vyas), east when mirrored (Ram, Budh, Malviya-A/-B, Rana Pratap, Ashok); courtyards repainted as lawn on the stamp; a dirt path runs from each gate to the road (`gate_path()`); VK keeps `LAWNS = 30` m clear in front of its gate (a guess until a satellite screenshot) |
 | messes, NAB, warden's residence, FD1, SAC, ~29 small buildings | placeholder blocks | — | waiting for art (§8) |
@@ -111,17 +175,18 @@ files are left alone because they're the user's.
     its end.
   - Collinear ends up to 8 tiles apart are joined (Gandhi Marg).
   - Diagonal stretches are left as drawn, and the two ends of the front garden's drive are kept clear (`DRIVE_CLEAR`).
-  - Asphalt is 3 tiles on 4-tile roads (dashed centre line) and 2 tiles on service roads. It has subtle cracks, worn
+  - Asphalt is 5 tiles on the old 4-tile roads (dashed centre line) and 4 tiles on service roads: one tile was taken from each footpath (`ROAD_EXTRA`). It has subtle cracks, worn
     patches and manholes.
 - **Rings by distance from the asphalt:** 1 = striped kerb (the strip faces the road; corner and inner-corner pieces);
-  2–4 = herringbone pavers; 5 = hedge with wire posts and corner pieces; 6 = shrub clusters. Junction corners pave
-  themselves.
+  2–3 = herringbone pavers; 4 = hedge with wire posts and corner pieces; 5 = shrub clusters. Junction corners pave
+  themselves. The ground road is wider than this carriageway (its tiles cover the shoulder). The footpath is still
+  laid on that shoulder, so the bare road does not show through the paving.
 - **Crossings:** every path that meets the hedge ring (every hostel gate has one) gets three things:
   - a 3-wide paved gap;
   - a clear way through;
-  - a zebra crossing with tactile ramps.
+  - a zebra crossing two tiles (6 m) along the road, still kerb to kerb, with tactile ramps.
 
-  Crossings less than 4 tiles apart merge, and a hostel gate's crossing wins.
+  Crossings less than 4 tiles apart merge, and a hostel gate's crossing wins. The painted ones are then thinned to an even gap of at least 52 tiles (the view is 800 px, 50 tiles, wide), so a screen holds one. A roundabout arm is painted only when it is that far from a crossing already there.
 - **Trees (the user wanted dense rows, as on the real roads):**
   - Street trees stand 3–5 tiles apart (`TREE_GAP`, `TREE_SKIP = 0.05`) on the footpath's outer line, straight on the
     pavers (no soil pit; the user removed it).
@@ -141,8 +206,8 @@ files are left alone because they're the user's.
 - **Flags:**
   - `--seed N` rerolls all the planting and details (default `SEED = 20261117`);
   - `--assets` remakes only the tiles and props.
-- **Last run:** 17 road pieces, 250 street trees, 23 lawn trees, 237 shrubs, 69 lamps, 35 bins, 11 benches, 6 racks,
-  13 barricades, 10 crossings. Overview: `data/debug/beautify_hostels.png`; the approved test street:
+- **Last run:** the whole 236×422 map. 845 street trees, 174 lawn trees, 1133 shrubs, 179 lamps, 108 bins, 22 benches, 10 racks,
+  34 barricades, 7 crossings (each two tiles along the road, at least 52 tiles apart). Overview: `data/debug/beautify_hostels.png`; the approved test street:
   `data/debug/beautify_test.png`.
 
 ## 7. Front garden and Rotunda surroundings (`blueprint.py`, section "front garden")
@@ -186,12 +251,12 @@ files are left alone because they're the user's.
 - **Roundabouts are never drawn by blueprint** (existing blueprint bug); both statue roundabouts come from `roundabout.py`. In the highway branch, `if t.get('junction') ==
   'roundabout': continue` also skips the roundabout block below it. Fixing it changes junction shapes, so it's left
   for the user to decide.
-- **Narrow footpaths:** 453 footpath lines are narrower than 3 tiles. These are places where a building stands closer
+- **Narrow footpaths:** 257 footpath lines are narrower than 2 tiles. These are places where a building stands closer
   to the road than the footpath needs (Ram and Malviya-A on the 2-lane west road, the placeholders by Krishna Marg,
   the Rotunda's stair path). The footpath narrows there; nothing is drawn on a building.
 - **North-west bend:** the bend of the road north-west of Malviya (`w312156566`) is diagonal, so it's left as drawn,
   with faded footpath ends.
-- **Roads outside the hostel district** (the Main Building side, the far east) still have the plain terrain look.
+- **Diagonal bends** (nine of them, including the north-west bend of `w312156566`) are left as drawn, with the footpath fading out. The straight roads on either side use the same street.
 - **Rotunda:** its east stairs end in a closed corner, as in the art.
 - **Main Building depth:** the art compresses the building north–south compared with OSM.
 - **Stray slot:** a small OSM slot sits on the lawn west of the Main Building.
@@ -243,6 +308,11 @@ files are left alone because they're the user's.
 - **The last plan file** (`~/.claude/plans/adaptive-finding-quilt.md`): the exterior-strip plan, now done and
   superseded.
 
+## 12b. Story mode (designed, not built)
+Research + outline live in `docs/story-mode.md` (*Lite Le: First Sem*). Outdoors-only campaign
+anchored on current zones (Clock Tower → Rotunda → bhawans/mess gates → NAB path → SAC/Looters → temple / Shiv
+Ganga / C’not). Build only after map polish; see that file for limits and chapter unlocks.
+
 ## 13. Suggested next steps
 1. When the satellite screenshots arrive: run `sat_register.py`, check `sat_overlay.png`, set VK's real lawn depth
    (`LAWNS` in `blueprint.py`), and add the lanes OSM lacks (planned as `data/phase1_corrections.json`).
@@ -250,4 +320,21 @@ files are left alone because they're the user's.
    footprint, mirror by entrance side, gate path). `beautify.py` picks up their gates and paths automatically.
 3. If the user agrees: fix the roundabout bug, then extend `beautify.py` with a new `AREAS` entry for the Main
    Building side.
-4. Commit and push when the user asks (branch `garden-3m-scale`).
+4. Commit and push when the user asks (`main` is current; `garden-3m-scale` matches it until a new branch is made).
+5. Before starting parallel agents: assign lanes from §0; only one agent may own `phase1.tmj` or `WorldScene.ts`.
+
+## 14. Full campus, and where the pictures actually are (2026-12-02)
+Researched, not built. [pilani.space](https://pilani.space/) is a Three.js walk of extruded footprints, not a photo
+of every wall. Its About page credits **OpenStreetMap** for shapes and **Esri World Imagery (Vantor, 2024-11-20)**
+for ground cover and tree positions. The published `world.json` has 763 buildings (77 named), 517 roads, 31,342
+trees, and 104 place notes. Clock Tower origin: 28.3640405 N, 75.5869438 E. Do not copy his cover textures or his
+place blurbs into this repo. Esri and Google tiles are a measuring layer only; they are not shipped art.
+
+The map was extended to that campus box on 2026-12-02 (`tools/v4/extend_campus.py`). The old art, garden, hostel
+streets and both roundabouts were copied, not regenerated. Buildings without a drawing are still flat placeholders.
+Lore to write yourself, from the English Press Club campus guide and the BITSian dictionary
+(https://epcbits.com/comprehensive-campus-guide/, https://epcbits.com/the-bitsian-dictionary/), the official
+facilities page, and the conference map PDF
+https://web.bits-pilani.ac.in/IAGRG33/doc/Campus_map_1.pdf. Facade reference that can be adapted: Wikimedia Commons
+category "Birla Institute of Technology and Science" (CC BY-SA; keep attribution). The rest of the pictures have to
+be the user's own photos, then pixel stamps, same as the hostels.

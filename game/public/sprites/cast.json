@@ -1,0 +1,32 @@
+[
+  {
+    "id": "red",
+    "name": "Red shirt",
+    "file": "sprites/player.png"
+  },
+  {
+    "id": "pony",
+    "name": "Ponytail",
+    "file": "sprites/ava_pony.png"
+  },
+  {
+    "id": "cap",
+    "name": "Cap",
+    "file": "sprites/ava_cap.png"
+  },
+  {
+    "id": "bun",
+    "name": "Bun",
+    "file": "sprites/ava_bun.png"
+  },
+  {
+    "id": "short",
+    "name": "Cropped hair",
+    "file": "sprites/ava_short.png"
+  },
+  {
+    "id": "long",
+    "name": "Long hair",
+    "file": "sprites/ava_long.png"
+  }
+]

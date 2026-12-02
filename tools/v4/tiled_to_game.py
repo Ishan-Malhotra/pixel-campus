@@ -613,7 +613,10 @@ full = base.copy()                               # the map as the game draws it:
 for p in sorted(anim_props, key=lambda p: p['depth']):
     blend(full, first_frame[p['k']], p['x'], p['y'])
 blend(full, above, 0, 0)
-Image.fromarray(full[..., :3]).resize((W // 8, H // 8), Image.BOX).save(f'{OUT}/maps/minimap.png')
+# half size keeps the streets readable in the big circle; the eighth-size copy is the corner map
+rgb = full[..., :3]
+Image.fromarray(rgb).resize((W // 2, H // 2), Image.BOX).save(f'{OUT}/maps/radar.png')
+Image.fromarray(rgb).resize((W // 8, H // 8), Image.BOX).save(f'{OUT}/maps/minimap.png')
 os.makedirs('data/debug', exist_ok=True)
 Image.fromarray(full[..., :3]).save('data/debug/game_render.png')
 dbg = full[..., :3].copy()

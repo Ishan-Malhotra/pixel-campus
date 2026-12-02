@@ -26,7 +26,13 @@ PPM = T / M_PER_TILE                       # px per metre (5.33)
 PORCH_SOUTH_M = 20                         # the porch front stands this far south of the OSM Clock Tower point (satellite)
 AREA = sys.argv[1] if len(sys.argv) > 1 else 'phase1'
 # area of interest in OSM metres (un-rotated frame of data/campus_full.features.json)
-AREAS = {'phase1': (540, 560, 1010, 1185)}   # Main Building + FD2 + Rotunda, NAB/Snake Path, Krishna & Gandhi Bhawans, KG mess, Gandhi Marg circle
+AREAS = {'phase1': (540, 560, 1010, 1185)}   # Main Building + FD2 + Rotunda, NAB/Snake Path, the hostels, Gandhi Marg
+# South of Gandhi Marg (2026-12-02): Vyas, Saraswati Temple, Shiv Ganga, Med-C, Akshay, C'not.
+# A second box, not a bigger phase1 box. Growing the one box would move the rotation centre and slide the map.
+EXTRA = {'phase1': (740, 1185, 1230, 1710)}
+# The existing map's frame (data/phase1_frame.json). New land is added past the south and east edges only.
+PIN = {'phase1': dict(theta=-8.75, cx0=775.0, cy0=872.5,
+                      rx0=-279.8035131442727, ry0=-344.6119677758056)}
 for d in ('tiled/maps', 'tiled/tilesets', 'tiled/stamps', 'tiled/underlay', 'data/debug'):
     os.makedirs(d, exist_ok=True)
 
@@ -56,9 +62,14 @@ def dominant_angle(features, box):
 
 
 AX0, AY0, AX1, AY1 = AREAS[AREA]
-THETA = dominant_angle(F, (AX0 - 200, AY0 - 200, AX1 + 200, AY1 + 200))
+BOXES = [AREAS[AREA]] + ([EXTRA[AREA]] if AREA in EXTRA else [])
+if AREA in PIN:
+    THETA = PIN[AREA]['theta']
+    CX0, CY0 = PIN[AREA]['cx0'], PIN[AREA]['cy0']
+else:
+    THETA = dominant_angle(F, (AX0 - 200, AY0 - 200, AX1 + 200, AY1 + 200))
+    CX0, CY0 = (AX0 + AX1) / 2, (AY0 + AY1) / 2
 PHI = math.radians(-THETA)
-CX0, CY0 = (AX0 + AX1) / 2, (AY0 + AY1) / 2
 
 
 def rot(p):
@@ -66,10 +77,19 @@ def rot(p):
     return (x * math.cos(PHI) - y * math.sin(PHI), x * math.sin(PHI) + y * math.cos(PHI))
 
 
-# area extent in the rotated frame (corners of the OSM box)
-corners = [rot(c) for c in ((AX0, AY0), (AX1, AY0), (AX0, AY1), (AX1, AY1))]
-RX0 = min(c[0] for c in corners); RY0 = min(c[1] for c in corners)
-RX1 = max(c[0] for c in corners); RY1 = max(c[1] for c in corners)
+def in_boxes(cx, cy):
+    return any(x0 <= cx <= x1 and y0 <= cy <= y1 for x0, y0, x1, y1 in BOXES)
+
+
+# area extent in the rotated frame (corners of every box). The pinned origin does not move, so a corner
+# west of it is off the map rather than shifting the campus that is already built.
+corners = [rot(c) for box in BOXES for c in ((box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3]))]
+if AREA in PIN:
+    RX0, RY0 = PIN[AREA]['rx0'], PIN[AREA]['ry0']
+else:
+    RX0, RY0 = min(c[0] for c in corners), min(c[1] for c in corners)
+RX1 = max(c[0] for c in corners) + 8 * M_PER_TILE    # lawn past the last building, to place roads against
+RY1 = max(c[1] for c in corners) + 8 * M_PER_TILE
 MW = int(math.ceil((RX1 - RX0) * PPM / T)); MH = int(math.ceil((RY1 - RY0) * PPM / T))
 W, H = MW * T, MH * T
 
@@ -536,7 +556,7 @@ for f in F:
         continue
     ring_ = f['outer'][0]
     cx = sum(p[0] for p in ring_) / len(ring_); cy = sum(p[1] for p in ring_) / len(ring_)
-    if not (AX0 <= cx <= AX1 and AY0 <= cy <= AY1):
+    if not in_boxes(cx, cy):
         continue
     name = t.get('name', '')
     if name == 'New Academic Building':                   # duplicate outline of 'New Academic Block'
@@ -545,8 +565,40 @@ for f in F:
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     x0, y0 = round(min(xs) / T), round(min(ys) / T)
     x1, y1 = max(x0 + 1, round(max(xs) / T)), max(y0 + 1, round(max(ys) / T))
+    if x1 <= 0 or y1 <= 0 or x0 >= MW or y0 >= MH:        # footprint misses the canvas (west of the pinned origin)
+        continue
     slots.append({'name': name or 'building', 'osm': f['id'], 'type': TYPE_BY_NAME.get(name, 'small'),
-                  'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'outline': pts})
+                  'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'outline': pts,
+                  'south': not (AX0 <= cx <= AX1 and AY0 <= cy <= AY1)})
+
+# unnamed footprints in the south extension take the name of a place that sits on them (C'not is a point in OSM,
+# not a building outline)
+def _inside(x, y, poly):
+    c = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-9) + xi:
+            c = not c
+        j = i
+    return c
+
+
+CNOT_NEAR = {"C'not", "C'not series", "Nobles", "Annapurna Restaurant", "Vijay Restaurant"}
+named_pts = [(f['tags']['name'],) + P(f['pt']) for f in F if f['kind'] == 'point' and f['tags'].get('name')]
+for s in slots:
+    if s['name'] != 'building' or not s.get('south'):
+        continue
+    hit = [n for n, x, y in named_pts if _inside(x, y, s['outline'])]
+    if any(n in CNOT_NEAR for n in hit):
+        s['name'] = "C'not"
+    elif 'Med-C' in hit:
+        s['name'] = 'Med-C'
+    elif len(hit) == 1:
+        s['name'] = hit[0]
+    if s['name'] != 'building':
+        print(f"  named {s['osm']} -> {s['name']} from {hit}")
 
 # the Main Building complex (FD3 + clock tower body + FD2) is ONE stamp from the user's pieces, centred on the OSM Clock
 # Tower point, with the porch front PORCH_SOUTH_M south of the tower point -- as in the satellite view
@@ -901,6 +953,23 @@ if driveway:
           f'r {R:.0f}, west door ({wx}, {wy}, wall {wwall}), east door ({ex}, {ey}, wall {ewall}), '
           f'hedges {[len(r) for r, _ in garden_hedges]}, drive over buildings: {int((drive & walls).sum())} px')
 
+# The original 187 x 230 map is left as it was. Roads on the new land are kept only inside the south box
+# (plus a margin, so a road on the boundary keeps its width). Otherwise the new columns, which exist so
+# C'not fits, would fill with the library and the roads east of phase 1.
+if AREA in EXTRA:
+    OLD_W, OLD_H = 187 * T, 230 * T
+    _c, _s = math.cos(PHI), math.sin(PHI)
+    _xs = (np.arange(W, dtype=np.float32) / PPM + RX0)
+    _ys = (np.arange(H, dtype=np.float32) / PPM + RY0)
+    _ox = _xs[None, :] * _c + _ys[:, None] * _s + CX0
+    _oy = -_xs[None, :] * _s + _ys[:, None] * _c + CY0
+    _keep = (np.arange(W)[None, :] < OLD_W) & (np.arange(H)[:, None] < OLD_H)
+    _x0, _y0, _x1, _y1 = EXTRA[AREA]
+    _keep |= (_ox >= _x0 - 20) & (_ox <= _x1 + 20) & (_oy >= _y0 - 20) & (_oy <= _y1 + 20)
+    road &= _keep
+    path &= _keep
+    del _ox, _oy, _keep
+
 # ===================================================================== dashed centre lines on the roads
 # (the user's street reference, 2026-11-17) Along the straight stretches of the through roads and the named roads; not
 # inside junctions: a point counts only where the ground just beyond both kerbs is not road. Drawn by the converter
@@ -1063,11 +1132,49 @@ for s in sorted(slots, key=lambda s: (s.get('on_top', False), s['y'] + s['h'])):
         objs.append({'id': oid, 'name': s['name'], 'type': 'slot', 'x': s['x'] * T, 'y': s['y'] * T, 'width': s['w'] * T,
                      'height': s['h'] * T, 'rotation': 0, 'visible': True, 'properties': props})
     oid += 1
+def tower_columns(stamp):
+    """stamp columns of the clock tower: the run that rises above the wing roofs, around the porch.
+    West of it is FD 3, east of it is FD 2 (OSM nodes n4511598613 and n3176488445)."""
+    opaque = stamp[..., 3] > 128
+    has = opaque.any(axis=0)
+    top = np.where(has, np.argmax(opaque, axis=0), stamp.shape[0])
+    roof = np.percentile(top[has], 50)
+    cols = np.nonzero(has & (top < roof - 40))[0]
+    runs, start, prev = [], int(cols[0]), int(cols[0])
+    for c in cols[1:]:
+        c = int(c)
+        if c > prev + 8:
+            runs.append((start, prev)); start = c
+        prev = c
+    runs.append((start, prev))
+    mid = stamp.shape[1] // 2
+    return next((a, b) for a, b in runs if a <= mid <= b)
+
+
 events = []
 for s in slots:
     if s['name'] == 'building': continue
+    if s.get('type') == 'stamp:main_building':
+        # one OSM footprint. The banner should name each wing, not the whole block.
+        zx, zy = s['x'] * T - T, s['y'] * T - T
+        zw, zh = (s['w'] + 2) * T, (s['h'] + 2) * T
+        t0, t1 = tower_columns(STAMPS['main_building'])
+        left, right = s['x'] * T + t0, s['x'] * T + t1 + 1
+        for name, x, w in (('FD 3', zx, left - zx), ('Main Building', left, right - left),
+                           ('FD 2', right, zx + zw - right)):
+            events.append({'id': oid, 'name': name, 'type': 'zone', 'x': int(x), 'y': int(zy),
+                           'width': int(w), 'height': int(zh), 'rotation': 0, 'visible': True}); oid += 1
+        continue
     events.append({'id': oid, 'name': s['name'], 'type': 'zone', 'x': s['x'] * T - T, 'y': s['y'] * T - T,
                    'width': (s['w'] + 2) * T, 'height': (s['h'] + 2) * T, 'rotation': 0, 'visible': True}); oid += 1
+for f in F:                                                  # the lake and garden are not a building
+    if f.get('kind') == 'area' and f['tags'].get('name') == 'Shiv Ganga':
+        pts = [P(p) for p in f['outer'][0]]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        events.append({'id': oid, 'name': 'Shiv Ganga', 'type': 'zone', 'x': max(0, min(xs)), 'y': max(0, min(ys)),
+                       'width': max(xs) - min(xs), 'height': max(ys) - min(ys), 'rotation': 0, 'visible': True})
+        oid += 1
+        print(f'zone Shiv Ganga at ({min(xs):.0f}, {min(ys):.0f})')
 mw_slot = next(s for s in slots if s['type'] == 'stamp:main_building')
 events.append({'id': oid, 'name': 'spawn', 'type': 'spawn', 'point': True, 'x': round(mw_slot['x'] * T + MB_PORCH_X),
                'y': round(mw_slot['y'] * T + MB_PORCH_Y + 18), 'width': 0, 'height': 0, 'rotation': 0, 'visible': True}); oid += 1
@@ -1114,11 +1221,18 @@ tmj = {
                  {'firstgid': PROPS_FIRST, 'source': '../tilesets/props.tsj'}],
 }
 out_map = f'tiled/maps/{AREA}.tmj'
+if os.path.exists(out_map) and '--force' in sys.argv:
+    _old = json.load(open(out_map))
+    if _old.get('width', 0) > MW or _old.get('height', 0) > MH:
+        raise SystemExit(
+            f'refusing --force: {out_map} is {_old.get("width")}x{_old.get("height")}, larger than this '
+            f'blueprint ({MW}x{MH}). extend_campus.py added that land; this run would throw it away.')
 if os.path.exists(out_map) and '--force' not in sys.argv:
     out_map = f'tiled/maps/{AREA}.generated.tmj'           # never overwrite a map the user may have edited
     print(f'note: {AREA}.tmj exists (possibly edited in Tiled); wrote {out_map} instead. Use --force to replace.')
 json.dump(tmj, open(out_map, 'w'))
 json.dump({'type': 'world', 'maps': [{'fileName': f'maps/{AREA}.tmj', 'x': 0, 'y': 0, 'width': W, 'height': H}],
            'onlyShowAdjacentMaps': False}, open('tiled/campus.world', 'w'), indent=1)
-json.dump([{k: v for k, v in s.items() if k != 'outline'} for s in slots], open(f'data/{AREA}_slots.json', 'w'), indent=1)
+json.dump([{k: v for k, v in s.items() if k not in ('outline', 'south')} for s in slots], open(f'data/{AREA}_slots.json', 'w'), indent=1)
+print(f'south extension: {sum(1 for s in slots if s.get("south"))} slots')
 print(f'{len(slots)} slots ({sum(1 for s in slots if s["type"].startswith("stamp:"))} with art); ground painted with terrain tiles')

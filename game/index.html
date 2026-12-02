@@ -7,6 +7,22 @@
     <title>BITS Pilani — Campus Explorer</title>
   </head>
   <body>
+    <div id="loading">
+      <div class="loading-card">
+        <div class="loading-picture">
+          <img src="/ui/card.gif?v=2" alt="Pixel Pilani" width="1280" height="720">
+          <div id="loading-menu" class="gba-box" hidden>
+            <b>LOOK</b>
+            <div id="loading-looks"></div>
+          </div>
+        </div>
+        <p class="loading-credit">PIXEL PILANI<span>by ishan</span></p>
+        <div class="loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Loading the map">
+          <div id="loading-fill"></div>
+        </div>
+        <button id="loading-enter" type="button" hidden>Enter</button>
+      </div>
+    </div>
     <div id="game"></div>
     <div id="hud"></div>
     <script type="module" src="/src/main.ts"></script>
