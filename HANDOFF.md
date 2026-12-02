@@ -112,7 +112,7 @@ is Phaser 3 + TypeScript (`game/`); maps are built by Python scripts (`tools/v4/
   - While playing, the map is a cream-ringed circle at the bottom-left (`game/src/scenes/WorldScene.ts`, `game/src/style.css`). North stays up. The corner shows about 52 tiles (156 m) around the player, from `maps/minimap.png`. A gold arrow turns to face the way you are looking, and **N** is a badge at the top. Click the circle and it opens large, zoomed to about 40 tiles across, drawn from the sharper `maps/radar.png` (half the map's pixels). Drag to look around. The scroll wheel or **+** / **−** zooms between 22 and 150 tiles across. Click a spot, then **Fly**, and you land on open ground. **Close**, Escape, or a click outside puts the small map back. **M** hides the small map, or closes the big one.
   - Last checked: 0 console errors, all 8 hostel gates reachable from the porch, and `npx tsc` clean.
 - **Git:**
-  - `main` and `garden-3m-scale` both point at `72719e6` on GitHub (fast-forward merge).
+  - `main` and `garden-3m-scale` both point at `04ba3de` on GitHub (fast-forward merge).
   - Left untracked on purpose: `loading screen/` and `game/public/ui/video.gif` (raw title-card sources; the game uses `card.gif`), and `art/reference_nab/` plus `art/reference_shivganga/` (local reference photos, not shipped).
   - The repo is public (github.com/Ishan-Malhotra/pixel-campus).
 - **Dev server:** last started 2026-12-02 at http://127.0.0.1:5179 (`cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`). Check the port before starting another.

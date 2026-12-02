@@ -1399,3 +1399,8 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Commands:** `python3 tools/v4/shivganga.py` then `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458). Ran three times as the ring, the lawn collar, and the north path were corrected.
 **Checked:** Crops of `data/debug/game_render.png` show the ring, the four bridges, the walk, the north path, and the cottage. Water at (4956, 7924) blocks; the east bridge, the west bridge, the north walk, and the island can be stood on. The cottage blocks. In the game at http://127.0.0.1:5179/ the player stands on the island inside the ring, with the temple buildings to the north.
 **Left:** The cottage and the statue are still placeholders. Paths farther south of the lawn collar are the campus paths, left as drawn. Nothing committed. A later `blueprint.py --force` would wipe this ring; rebuild it with `shivganga.py`.
+
+## 2026-12-02 23:43 · Push Shiv Ganga / God / Avatar work to main
+**Asked:** "push to github, push to main" / "get this done".
+**Did:** Committed on `garden-3m-scale` as `04ba3de` (Shiv Ganga canal script + map export, God editor, title-card Avatar menu, docs). Pushed `origin/garden-3m-scale`, fast-forwarded `main`, pushed `origin/main`. Both remotes at `04ba3de`.
+**Left out (still local only):** `art/reference_nab/`, `art/reference_shivganga/`, `loading screen/`, `game/public/ui/video.gif`.
