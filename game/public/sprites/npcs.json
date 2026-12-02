@@ -76,535 +76,411 @@
     "fromEnd": true
   },
   {
-    "id": "path",
+    "id": "tennis-court",
     "look": "pony",
-    "x0": 72,
-    "y0": 5956,
-    "x1": 72,
-    "y1": 6420,
+    "x0": 5182,
+    "y0": 808,
+    "x1": 5602,
+    "y1": 808,
     "speed": 26
   },
   {
-    "id": "path-2",
+    "id": "girls-hostel",
     "look": "cap",
-    "x0": 1816,
-    "y0": 5956,
-    "x1": 1816,
-    "y1": 6420,
-    "speed": 29,
+    "x0": 6710,
+    "y0": 1128,
+    "x1": 7130,
+    "y1": 1128,
+    "speed": 31,
     "fromEnd": true
   },
   {
-    "id": "path-3",
+    "id": "quarters",
     "look": "bun",
-    "x0": 8344,
-    "y0": 5956,
-    "x1": 8344,
-    "y1": 6420,
-    "speed": 32
+    "x0": 6752,
+    "y0": 694,
+    "x1": 6752,
+    "y1": 1114,
+    "speed": 36
   },
   {
-    "id": "path-4",
+    "id": "boys-hostel",
     "look": "short",
-    "x0": 9224,
-    "y0": 5956,
-    "x1": 9224,
-    "y1": 6420,
-    "speed": 35,
-    "fromEnd": true
-  },
-  {
-    "id": "path-5",
-    "look": "long",
-    "x0": 8760,
-    "y0": 7064,
-    "x1": 8760,
-    "y1": 7528,
-    "speed": 38
-  },
-  {
-    "id": "path-6",
-    "look": "red",
-    "x0": 2024,
-    "y0": 7072,
-    "x1": 2024,
-    "y1": 7536,
+    "x0": 7360,
+    "y0": 1358,
+    "x1": 7360,
+    "y1": 1778,
     "speed": 26,
     "fromEnd": true
   },
   {
-    "id": "gandhi-bhawan",
-    "look": "pony",
-    "x0": 5384,
-    "y0": 4820,
-    "x1": 5384,
-    "y1": 5284,
-    "speed": 29
-  },
-  {
-    "id": "path-7",
-    "look": "cap",
-    "x0": 4660,
-    "y0": 9464,
-    "x1": 5124,
-    "y1": 9464,
-    "speed": 32,
-    "fromEnd": true
-  },
-  {
-    "id": "path-8",
-    "look": "bun",
-    "x0": 4660,
-    "y0": 10584,
-    "x1": 5124,
-    "y1": 10584,
-    "speed": 35
-  },
-  {
-    "id": "path-9",
-    "look": "short",
-    "x0": 4660,
-    "y0": 11224,
-    "x1": 5124,
-    "y1": 11224,
-    "speed": 38,
-    "fromEnd": true
-  },
-  {
-    "id": "path-10",
+    "id": "srinivas-ramanujan-hostel",
     "look": "long",
-    "x0": 720,
-    "y0": 7424,
-    "x1": 720,
-    "y1": 7888,
-    "speed": 26
-  },
-  {
-    "id": "bits-gymkhana-grounds",
-    "look": "red",
-    "x0": 5416,
-    "y0": 5456,
-    "x1": 5416,
-    "y1": 5920,
-    "speed": 29,
-    "fromEnd": true
-  },
-  {
-    "id": "path-11",
-    "look": "pony",
-    "x0": 7656,
-    "y0": 7976,
-    "x1": 7656,
-    "y1": 8440,
-    "speed": 32
-  },
-  {
-    "id": "krishna-bhawan",
-    "look": "cap",
-    "x0": 5440,
-    "y0": 3792,
-    "x1": 5440,
-    "y1": 4256,
-    "speed": 35,
-    "fromEnd": true
-  },
-  {
-    "id": "path-12",
-    "look": "bun",
-    "x0": 9392,
-    "y0": 8176,
-    "x1": 9392,
-    "y1": 8640,
-    "speed": 38
-  },
-  {
-    "id": "path-13",
-    "look": "short",
-    "x0": 5768,
-    "y0": 10896,
-    "x1": 6232,
-    "y1": 10896,
-    "speed": 26,
-    "fromEnd": true
-  },
-  {
-    "id": "path-14",
-    "look": "long",
-    "x0": 5768,
-    "y0": 11200,
-    "x1": 6232,
-    "y1": 11200,
-    "speed": 29
-  },
-  {
-    "id": "path-15",
-    "look": "red",
-    "x0": 1488,
-    "y0": 8416,
-    "x1": 1488,
-    "y1": 8880,
-    "speed": 32,
-    "fromEnd": true
-  },
-  {
-    "id": "path-16",
-    "look": "pony",
-    "x0": 3212,
-    "y0": 10488,
-    "x1": 3676,
-    "y1": 10488,
-    "speed": 35
-  },
-  {
-    "id": "path-17",
-    "look": "cap",
-    "x0": 3140,
-    "y0": 9488,
-    "x1": 3604,
-    "y1": 9488,
-    "speed": 38,
-    "fromEnd": true
-  },
-  {
-    "id": "path-18",
-    "look": "bun",
-    "x0": 1280,
-    "y0": 8832,
-    "x1": 1280,
-    "y1": 9296,
-    "speed": 26
-  },
-  {
-    "id": "path-19",
-    "look": "short",
-    "x0": 8024,
-    "y0": 2964,
-    "x1": 8024,
-    "y1": 3428,
-    "speed": 29,
-    "fromEnd": true
-  },
-  {
-    "id": "path-20",
-    "look": "long",
-    "x0": 5512,
-    "y0": 1848,
-    "x1": 5976,
-    "y1": 1848,
-    "speed": 32
-  },
-  {
-    "id": "path-21",
-    "look": "red",
-    "x0": 6560,
-    "y0": 9640,
-    "x1": 7024,
-    "y1": 9640,
-    "speed": 35,
-    "fromEnd": true
-  },
-  {
-    "id": "fd-3",
-    "look": "pony",
-    "x0": 3624,
-    "y0": 2620,
-    "x1": 3624,
-    "y1": 3084,
-    "speed": 38
-  },
-  {
-    "id": "path-22",
-    "look": "cap",
-    "x0": 2460,
-    "y0": 10528,
-    "x1": 2924,
-    "y1": 10528,
-    "speed": 26,
-    "fromEnd": true
-  },
-  {
-    "id": "path-23",
-    "look": "bun",
-    "x0": 9032,
-    "y0": 2340,
-    "x1": 9032,
-    "y1": 2804,
-    "speed": 29
-  },
-  {
-    "id": "akshay",
-    "look": "short",
-    "x0": 5464,
-    "y0": 7304,
-    "x1": 5464,
-    "y1": 7768,
-    "speed": 32,
-    "fromEnd": true
-  },
-  {
-    "id": "path-24",
-    "look": "long",
-    "x0": 8392,
-    "y0": 2292,
-    "x1": 8392,
-    "y1": 2756,
-    "speed": 35
-  },
-  {
-    "id": "bits-gymkhana-grounds-2",
-    "look": "red",
-    "x0": 6360,
-    "y0": 5856,
-    "x1": 6360,
-    "y1": 6320,
-    "speed": 38,
-    "fromEnd": true
+    "x0": 4038,
+    "y0": 2504,
+    "x1": 4458,
+    "y1": 2504,
+    "speed": 31
   },
   {
     "id": "bits-library",
+    "look": "red",
+    "x0": 5790,
+    "y0": 2432,
+    "x1": 6210,
+    "y1": 2432,
+    "speed": 36,
+    "fromEnd": true
+  },
+  {
+    "id": "rakesh-kapoor-innovation-centre",
     "look": "pony",
-    "x0": 5456,
-    "y0": 2016,
-    "x1": 5456,
-    "y1": 2480,
+    "x0": 4854,
+    "y0": 2328,
+    "x1": 5274,
+    "y1": 2328,
+    "speed": 26
+  },
+  {
+    "id": "new-bits-workshop",
+    "look": "cap",
+    "x0": 4864,
+    "y0": 2658,
+    "x1": 4864,
+    "y1": 3078,
+    "speed": 31,
+    "fromEnd": true
+  },
+  {
+    "id": "main-building",
+    "look": "bun",
+    "x0": 4330,
+    "y0": 3088,
+    "x1": 4750,
+    "y1": 3088,
+    "speed": 36
+  },
+  {
+    "id": "fd-1",
+    "look": "short",
+    "x0": 5838,
+    "y0": 3576,
+    "x1": 6258,
+    "y1": 3576,
+    "speed": 26,
+    "fromEnd": true
+  },
+  {
+    "id": "birla-museum",
+    "look": "long",
+    "x0": 3122,
+    "y0": 3584,
+    "x1": 3542,
+    "y1": 3584,
+    "speed": 31
+  },
+  {
+    "id": "rotunda",
+    "look": "red",
+    "x0": 4338,
+    "y0": 3776,
+    "x1": 4758,
+    "y1": 3776,
+    "speed": 36,
+    "fromEnd": true
+  },
+  {
+    "id": "vishwakarma-bhawan",
+    "look": "pony",
+    "x0": 5694,
+    "y0": 4528,
+    "x1": 6114,
+    "y1": 4528,
     "speed": 26
   },
   {
     "id": "malviya-b",
     "look": "cap",
-    "x0": 2904,
-    "y0": 4048,
-    "x1": 2904,
-    "y1": 4512,
-    "speed": 29,
+    "x0": 3034,
+    "y0": 4104,
+    "x1": 3454,
+    "y1": 4104,
+    "speed": 31,
     "fromEnd": true
+  },
+  {
+    "id": "rp-mess",
+    "look": "bun",
+    "x0": 5726,
+    "y0": 4824,
+    "x1": 6146,
+    "y1": 4824,
+    "speed": 36
+  },
+  {
+    "id": "student-activity-center-sac",
+    "look": "short",
+    "x0": 3200,
+    "y0": 4870,
+    "x1": 3200,
+    "y1": 5290,
+    "speed": 26,
+    "fromEnd": true
+  },
+  {
+    "id": "bits-swimming-pool",
+    "look": "long",
+    "x0": 6942,
+    "y0": 5216,
+    "x1": 7362,
+    "y1": 5216,
+    "speed": 31
+  },
+  {
+    "id": "nab",
+    "look": "red",
+    "x0": 4560,
+    "y0": 4450,
+    "x1": 4560,
+    "y1": 4870,
+    "speed": 36,
+    "fromEnd": true
+  },
+  {
+    "id": "ashok-bhawan",
+    "look": "pony",
+    "x0": 5826,
+    "y0": 5448,
+    "x1": 6246,
+    "y1": 5448,
+    "speed": 26
+  },
+  {
+    "id": "rakesh-verma-convention-centre",
+    "look": "cap",
+    "x0": 6584,
+    "y0": 5582,
+    "x1": 6584,
+    "y1": 6002,
+    "speed": 31,
+    "fromEnd": true
+  },
+  {
+    "id": "bits-gymkhana-grounds",
+    "look": "bun",
+    "x0": 5238,
+    "y0": 5600,
+    "x1": 5658,
+    "y1": 5600,
+    "speed": 36
   },
   {
     "id": "meera-bhawan",
-    "look": "bun",
-    "x0": 2840,
-    "y0": 7288,
-    "x1": 2840,
-    "y1": 7752,
-    "speed": 32
-  },
-  {
-    "id": "path-25",
     "look": "short",
-    "x0": 3176,
-    "y0": 1304,
-    "x1": 3640,
-    "y1": 1304,
-    "speed": 35,
-    "fromEnd": true
-  },
-  {
-    "id": "path-26",
-    "look": "long",
-    "x0": 928,
-    "y0": 1820,
-    "x1": 928,
-    "y1": 2284,
-    "speed": 38
-  },
-  {
-    "id": "path-27",
-    "look": "red",
-    "x0": 8216,
-    "y0": 4240,
-    "x1": 8216,
-    "y1": 4704,
+    "x0": 2790,
+    "y0": 7024,
+    "x1": 3210,
+    "y1": 7024,
     "speed": 26,
     "fromEnd": true
+  },
+  {
+    "id": "saraswati-temple",
+    "look": "long",
+    "x0": 4226,
+    "y0": 7120,
+    "x1": 4646,
+    "y1": 7120,
+    "speed": 31
+  },
+  {
+    "id": "med-c-ground",
+    "look": "red",
+    "x0": 5686,
+    "y0": 7184,
+    "x1": 6106,
+    "y1": 7184,
+    "speed": 36,
+    "fromEnd": true
+  },
+  {
+    "id": "birla-education-trust",
+    "look": "pony",
+    "x0": 4942,
+    "y0": 7200,
+    "x1": 5362,
+    "y1": 7200,
+    "speed": 26
+  },
+  {
+    "id": "shiv-ganga",
+    "look": "cap",
+    "x0": 4538,
+    "y0": 7840,
+    "x1": 4958,
+    "y1": 7840,
+    "speed": 31,
+    "fromEnd": true
+  },
+  {
+    "id": "akshay",
+    "look": "bun",
+    "x0": 5472,
+    "y0": 7518,
+    "x1": 5472,
+    "y1": 7938,
+    "speed": 36
   },
   {
     "id": "c-not",
-    "look": "pony",
-    "x0": 6824,
-    "y0": 8096,
-    "x1": 6824,
-    "y1": 8560,
-    "speed": 29
-  },
-  {
-    "id": "path-28",
-    "look": "cap",
-    "x0": 2264,
-    "y0": 2168,
-    "x1": 2264,
-    "y1": 2632,
-    "speed": 32,
-    "fromEnd": true
-  },
-  {
-    "id": "lecture-theatre-complex",
-    "look": "bun",
-    "x0": 6552,
-    "y0": 2888,
-    "x1": 6552,
-    "y1": 3352,
-    "speed": 35
-  },
-  {
-    "id": "path-29",
     "look": "short",
-    "x0": 2048,
-    "y0": 3792,
-    "x1": 2048,
-    "y1": 4256,
-    "speed": 38,
-    "fromEnd": true
-  },
-  {
-    "id": "path-30",
-    "look": "long",
-    "x0": 8944,
-    "y0": 3144,
-    "x1": 8944,
-    "y1": 3608,
-    "speed": 26
-  },
-  {
-    "id": "rakesh-verma-convention-cent",
-    "look": "red",
-    "x0": 6324,
-    "y0": 5512,
-    "x1": 6788,
-    "y1": 5512,
-    "speed": 29,
-    "fromEnd": true
-  },
-  {
-    "id": "path-31",
-    "look": "pony",
-    "x0": 1380,
-    "y0": 64,
-    "x1": 1844,
-    "y1": 64,
-    "speed": 32
-  },
-  {
-    "id": "path-32",
-    "look": "cap",
-    "x0": 1140,
-    "y0": 4120,
-    "x1": 1604,
-    "y1": 4120,
-    "speed": 35,
-    "fromEnd": true
-  },
-  {
-    "id": "auditorium",
-    "look": "bun",
-    "x0": 6392,
-    "y0": 1132,
-    "x1": 6392,
-    "y1": 1596,
-    "speed": 38
-  },
-  {
-    "id": "boys-hostel",
-    "look": "short",
-    "x0": 7552,
-    "y0": 1108,
-    "x1": 7552,
-    "y1": 1572,
+    "x0": 5742,
+    "y0": 8440,
+    "x1": 6162,
+    "y1": 8440,
     "speed": 26,
     "fromEnd": true
+  },
+  {
+    "id": "bits-pilani-community-welfare-ce",
+    "look": "long",
+    "x0": 6208,
+    "y0": 8646,
+    "x1": 6208,
+    "y1": 9066,
+    "speed": 31
   },
   {
     "id": "recreation-center",
-    "look": "long",
-    "x0": 5368,
-    "y0": 1072,
-    "x1": 5368,
-    "y1": 1536,
-    "speed": 29
-  },
-  {
-    "id": "path-33",
     "look": "red",
-    "x0": 8280,
-    "y0": 1192,
-    "x1": 8744,
-    "y1": 1192,
-    "speed": 32,
+    "x0": 5096,
+    "y0": 1016,
+    "x1": 5512,
+    "y1": 1016,
+    "speed": 36,
     "fromEnd": true
   },
   {
-    "id": "path-34",
+    "id": "kg-mess",
     "look": "pony",
-    "x0": 8336,
-    "y0": 4952,
-    "x1": 8800,
-    "y1": 4952,
-    "speed": 35
-  },
-  {
-    "id": "path-35",
-    "look": "cap",
-    "x0": 980,
-    "y0": 9800,
-    "x1": 1444,
-    "y1": 9800,
-    "speed": 38,
-    "fromEnd": true
-  },
-  {
-    "id": "path-36",
-    "look": "bun",
-    "x0": 1728,
-    "y0": 4432,
-    "x1": 1728,
-    "y1": 4896,
+    "x0": 5104,
+    "y0": 4520,
+    "x1": 5104,
+    "y1": 4928,
     "speed": 26
   },
   {
-    "id": "path-37",
-    "look": "short",
-    "x0": 900,
-    "y0": 4696,
-    "x1": 1364,
-    "y1": 4696,
-    "speed": 29,
-    "fromEnd": true
-  },
-  {
-    "id": "path-38",
-    "look": "long",
-    "x0": 868,
-    "y0": 11200,
-    "x1": 1332,
-    "y1": 11200,
-    "speed": 32
-  },
-  {
-    "id": "path-39",
-    "look": "red",
-    "x0": 3144,
-    "y0": 6088,
-    "x1": 3144,
-    "y1": 6552,
-    "speed": 35,
-    "fromEnd": true
-  },
-  {
-    "id": "path-40",
-    "look": "pony",
-    "x0": 596,
-    "y0": 112,
-    "x1": 1060,
-    "y1": 112,
-    "speed": 38
-  },
-  {
-    "id": "path-41",
+    "id": "nss-bits-pilani",
     "look": "cap",
-    "x0": 2280,
-    "y0": 11368,
-    "x1": 2280,
-    "y1": 11832,
+    "x0": 5064,
+    "y0": 6184,
+    "x1": 5064,
+    "y1": 6592,
+    "speed": 31,
+    "fromEnd": true
+  },
+  {
+    "id": "patel-statue",
+    "look": "bun",
+    "x0": 4800,
+    "y0": 5360,
+    "x1": 4800,
+    "y1": 5760,
+    "speed": 36
+  },
+  {
+    "id": "gandhi-statue",
+    "look": "short",
+    "x0": 4272,
+    "y0": 5360,
+    "x1": 4272,
+    "y1": 5744,
     "speed": 26,
     "fromEnd": true
+  },
+  {
+    "id": "ram-budh-mess",
+    "look": "long",
+    "x0": 3960,
+    "y0": 4552,
+    "x1": 3960,
+    "y1": 4928,
+    "speed": 31
+  },
+  {
+    "id": "lecture-theatre-complex",
+    "look": "red",
+    "x0": 6072,
+    "y0": 2656,
+    "x1": 6440,
+    "y1": 2656,
+    "speed": 36,
+    "fromEnd": true
+  },
+  {
+    "id": "birla-balika-vidyapeeth",
+    "look": "pony",
+    "x0": 3736,
+    "y0": 5600,
+    "x1": 4104,
+    "y1": 5600,
+    "speed": 26
+  },
+  {
+    "id": "vidya-vihar-aadhar-enrollment-ce",
+    "look": "cap",
+    "x0": 6232,
+    "y0": 3768,
+    "x1": 6552,
+    "y1": 3768,
+    "speed": 31,
+    "fromEnd": true
+  },
+  {
+    "id": "c-v-raman-bhawan",
+    "look": "bun",
+    "x0": 6488,
+    "y0": 4880,
+    "x1": 6760,
+    "y1": 4880,
+    "speed": 36
+  },
+  {
+    "id": "food-ministry",
+    "look": "short",
+    "x0": 5168,
+    "y0": 2920,
+    "x1": 5168,
+    "y1": 3176,
+    "speed": 26,
+    "fromEnd": true
+  },
+  {
+    "id": "rana-pratap-bhawan",
+    "look": "long",
+    "x0": 6136,
+    "y0": 3976,
+    "x1": 6392,
+    "y1": 3976,
+    "speed": 31
+  },
+  {
+    "id": "ganga-departmental-store",
+    "look": "red",
+    "x0": 6520,
+    "y0": 3358,
+    "x1": 6520,
+    "y1": 3778,
+    "speed": 36,
+    "fromEnd": true
+  },
+  {
+    "id": "malviya-mess",
+    "look": "pony",
+    "x0": 2936,
+    "y0": 4510,
+    "x1": 2936,
+    "y1": 4930,
+    "speed": 26
   }
 ]

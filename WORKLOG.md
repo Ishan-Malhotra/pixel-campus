@@ -1277,6 +1277,14 @@ The export was run again after the 22 trees were removed. Not `blueprint.py --fo
 **Asked:** Make the clouds run only in one direction. Put avatar selection on the loading screen. Add a menu button that brings that screen back, with the avatar list, in the style of a Pokémon menu.
 **Doing:** Dropping the reverse half of `card.gif`. Moving the six faces off the corner HUD onto the title card. A Menu button (and Enter / C) opens that card again over the game without reloading the map. `WorldScene.ts` is a shared file; this edit is the menu and the title-card dismiss only.
 
+## 2026-12-02 14:20 · Clouds one way, and the look menu
+**Asked:** same as the 14:13 note.
+**Did:** `card.gif` is 15 frames played forward only (was 28, forward then back). The tower, walls and plaza are still the first frame. The six students are a LOOK list on the picture, cursor and all, shown when the bar finishes. **Menu** at the top-right (also Enter and C) fades that card back in over the map; the world waits. Up and down move the cursor. Close, Enter, or C wears the chosen student and returns to the map. The corner face bar is gone. The card is no longer removed from the page.
+**Files:** `tools/v4/loading_gif.py`, `game/public/ui/card.gif`, `game/index.html`, `game/src/style.css`, `game/src/titleCard.ts`, `game/src/scenes/BootScene.ts`, `game/src/scenes/WorldScene.ts`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/loading_gif.py` (1280×720, 15 frames, 841506 bytes). `npx tsc --noEmit -p .` from `game/` (clean).
+**Checked:** Frame 14's sky differs from frame 0 and the building band does not change. In the browser at http://127.0.0.1:5179/ the LOOK list (all six names, Cropped hair already saved) and Enter showed on the card. Enter started the map, with a Menu button. Menu brought the card back, the button read Close, clicking Ponytail saved `pony`, and Close faded the card (`ready done`, opacity 0).
+**Left:** nothing committed. Hard-refresh so the old ping-pong gif is dropped (`card.gif?v=2`). The loop cuts back to the first sky instead of reversing. Walkers are unchanged.
+
 ## 2026-12-02 14:19 · Push current work to GitHub
 **Asked:** "push the current changes to github".
 **Did:** Committed local work since `a1ccad9` on `garden-3m-scale` (taller campus map, road/zebra work, radar,
@@ -1284,3 +1292,27 @@ loading card, avatars/NPCs, story-mode doc, tools, HANDOFF/WORKLOG) and pushed t
 Left out raw dumps: `loading screen/` (~34 MB duplicates) and unused `game/public/ui/video.gif` (~17 MB); the live
 title card is `game/public/ui/card.gif`.
 **Left:** `main` still at `a1ccad9` until the user asks to merge again.
+
+## 2026-12-02 14:20 · More walkers, spread across the campus
+**Asked:** "add more npcs and spread them throughout the map."
+**Did:** Kept the original eight routes and added 43 more, one beside a named place, on a straight line the collision grid says is open. They cover the north (girls' and boys' hostels, auditorium, library, lecture theatres), the core that had nobody (Malviya-B, VK, SAC, the messes, both statues, Ashok, the pool), and the south (Meera, the temple, Shiv Ganga, Akshay, C'not). Each patrol is about 10–26 tiles. Same six sheets, same walker code; only `npcs.json` changed.
+**Failed first pass:** a cell grid of the whole 9792×12384 map put people in the empty grass at the borders, because most of that land is walkable. Threw that set away and kept only routes whose middle is within 240 px of a named place.
+**Files:** `game/public/sprites/npcs.json` (8 → 51), `data/debug/npc_spread.png`, `HANDOFF.md`.
+**Commands:** a python scan of `game/public/maps/main.meta.json` collision (4 px cells, feet box 10×5). Every point of every route was rechecked at 2 px: 0 blocked.
+**Checked:** the spread picture shows the new lines on the built campus and not in the blank margin. In the game at http://127.0.0.1:5179/, after Enter, 51 walkers exist and 50 were mid-step. The one by the library (red shirt) and the one at C'not were both walking. Standing at the library, three students are on the grass beside the grey blocks.
+**Left:** nothing committed. Walkers still do not block the player. A later map shift has to move these coordinates the same way `extend_campus.py` moved the first eight.
+
+## 2026-12-02 · Entrances for Ashok and Rana Pratap
+**Asked:** Add entrances to Ashok and Rana Pratap. Clear the hedge in the middle the way the other hostels are opened. For Rana Pratap, mirror the whole hostel and leave it in the same place.
+**Did:** Did not rerun beautify or blueprint. Edited the live map. Rana Pratap's object changed from the east-gate stamp (gid 74) to the west-gate stamp (gid 73); the box did not move, so the gatehouse now faces Vishwakarma. On the east road of both hostels, the hedge is opened for five tiles at the gate height, with a path through the gap, ramps on the kerb, and a zebra on the two centre rows. Trees and shrubs standing in those openings were removed. Slots now record Ashok's gate on the east and Rana Pratap's on the west.
+**Failed:** The first pass looked for the hedge only outside the stamp box, so Ashok's hedge (it sits on the lawn margin of the stamp) was missed and nothing was written. The zebra was also missed on the first successful pass because that road is asphalt drawn on grass tiles, not the road gid. Both were fixed before the export that shipped.
+**Files:** `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1417-rp-ashok.tmj` (the map before this), `data/phase1_slots.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (twice: once after the openings, once after the path tiles were uncovered from grass decor).
+**Checked:** Crops of `data/debug/game_render.png` show Ashok's gate still facing the road, the hedge broken in front of it, and a zebra. Rana Pratap's gatehouse is on the west, in the gap with Vishwakarma, and the building bounds are unchanged. In the game at http://127.0.0.1:5179/ the player can stand on Ashok's new path (banner "Ashok bhawan") and on Rana Pratap's east opening. The west gate of Rana Pratap sits against Vishwakarma, so that side is not a second street.
+**Left:** Nothing committed. Rana Pratap's door art faces west while the new street opening is on the east, because the road and the hedge that was closed are on the east. A later `beautify.py` run does not know about these two openings.
+
+## 2026-12-02 16:38 · Push the latest map to GitHub
+**Asked:** "push everything to github".
+**Did:** Committed the work since `49228f2` on `garden-3m-scale` and pushed to `origin/garden-3m-scale`. That is the Ashok and Rana Pratap gate openings, the slot list, the exported map, the 51 walker routes, and the two map backups `phase1.backup-1417-rp-ashok.tmj` and `phase1.backup-1628-budh-place.tmj`.
+**Left out:** `loading screen/` (~34 MB of the raw title video) and unused `game/public/ui/video.gif` (~17 MB). The game plays `game/public/ui/card.gif`. Also left `art/reference_nab/` (local reference photos; this repo does not ship those). `main` was not moved.
+**Left:** `main` still at `a1ccad9` until a merge is asked for.
