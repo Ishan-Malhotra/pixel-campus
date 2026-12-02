@@ -5,10 +5,10 @@
  "name": "roundabout",
  "image": "../generated/roundabout/roundabout_tiles.png",
  "imagewidth": 256,
- "imageheight": 272,
+ "imageheight": 304,
  "tilewidth": 16,
  "tileheight": 16,
- "tilecount": 262,
+ "tilecount": 301,
  "columns": 16,
  "margin": 0,
  "spacing": 0

@@ -49,6 +49,7 @@ HEDGE_FROM, HEDGE_TO = 66, 78           # the hedge in its 16 px band (exterior.
 LANE_R = (ISLAND_R + RING_R) / 2        # the dashed lane circle
 LANE_CIRCLE = False                     # user 2026-11-20: "remove the dashed lane circle"
 CLEAR_R = 16.5 * T                      # beautify's props / shadows / canopies removed within this radius
+FOOT_FILLET = 64                        # px: joins of a shrunk footpath circle to the arms' straight footpaths
 SOURCE = 'rb:roundabout.py'             # marks this script's zone events (reruns remove them)
 
 
@@ -146,6 +147,68 @@ def tsj(src):
     return json.load(open(os.path.join('tiled/maps', src)))
 
 
+def foot_dist(X, Y, r_q):
+    """like dist(), with a smaller ring (radius r_q) and rounder joins: where the footpath and hedge go in a quadrant
+    with a building close"""
+    d = np.hypot(X - CX, Y - CY) - r_q
+    for a in ARMS:
+        d = smin(d, arm_sdf(a, X, Y), FOOT_FILLET)
+    return d
+
+
+def dist_to(mask, reach=48):
+    """Euclidean distance (px) from every pixel to the nearest set pixel of mask; capped at `reach` (far = reach)"""
+    out = np.full(mask.shape, float(reach))
+    if not mask.any():
+        return out
+    inner = mask.copy()
+    inner[1:-1, 1:-1] = mask[1:-1, 1:-1] & mask[:-2, 1:-1] & mask[2:, 1:-1] & mask[1:-1, :-2] & mask[1:-1, 2:]
+    by, bx = np.nonzero(mask & ~inner)                         # the mask's edge pixels
+    cand = mask.copy()                                          # pixels within `reach` (chessboard) of the mask
+    for _ in range(reach):
+        c2 = cand.copy(); c2[1:] |= cand[:-1]; c2[:-1] |= cand[1:]; c2[:, 1:] |= cand[:, :-1]; c2[:, :-1] |= cand[:, 1:]
+        cand = c2
+    py, px = np.nonzero(cand & ~mask)
+    best = np.full(len(py), float(reach))
+    for k in range(0, len(by), 512):
+        dd = np.hypot(py[:, None] - by[None, k:k + 512], px[:, None] - bx[None, k:k + 512]).min(axis=1)
+        best = np.minimum(best, dd)
+    out[py, px] = np.minimum(best, reach)
+    out[mask] = 0
+    return out
+
+
+def building_mask(M, ox, oy, H, W):
+    """the opaque pixels of every building stamp (not our islands) and placeholder block over an H x W area at (ox, oy)"""
+    m = np.zeros((H, W), bool)
+    L = {l['name'].split(' ')[0]: l for l in M['layers']}
+    refs = sorted(M['tilesets'], key=lambda r: r['firstgid'])
+    for o in L['buildings']['objects']:
+        if str(o.get('name', '')).startswith('rb:') or not o.get('visible', True):
+            continue
+        x, y, w, h = int(round(o['x'])), int(round(o['y'])), int(round(o.get('width', 0))), int(round(o.get('height', 0)))
+        if 'gid' in o:
+            y -= h                                              # tile objects are anchored bottom-left
+            if x + w <= ox or y + h <= oy or x >= ox + W or y >= oy + H:
+                continue
+            g = o['gid'] & 0x1FFFFFFF
+            ref = [r for r in refs if r['firstgid'] <= g][-1]
+            t = next(t_ for t_ in tsj(ref['source'])['tiles'] if t_['id'] == g - ref['firstgid'])
+            a = np.array(Image.open(os.path.normpath(os.path.join('tiled/tilesets', t['image']))).convert('RGBA'))[..., 3] > 0
+            if a.shape != (h, w):
+                a = np.array(Image.fromarray(a).resize((w, h), Image.NEAREST))
+            if o['gid'] & 0x80000000: a = a[:, ::-1]
+            if o['gid'] & 0x40000000: a = a[::-1]
+        else:
+            if x + w <= ox or y + h <= oy or x >= ox + W or y >= oy + H:
+                continue
+            a = np.ones((h, w), bool)
+        x0, y0 = max(x, ox), max(y, oy)
+        x1, y1 = min(x + w, ox + W), min(y + h, oy + H)
+        m[y0 - oy:y1 - oy, x0 - ox:x1 - ox] |= a[y0 - y:y1 - y, x0 - x:x1 - x]
+    return m
+
+
 def build_cells(M, S, new_tiles, new_index):
     """the current roundabout (use()): generate its pixels and decide every cell of its zone"""
     MW = M['width']
@@ -160,7 +223,31 @@ def build_cells(M, S, new_tiles, new_index):
     rad = np.hypot(X - CX, Y - CY)
     arm_d = [arm_sdf(a, X, Y) for a in ARMS]
     d = dist(X, Y)
-    cls = layout(d, X, Y)
+    # buildings standing into the ring's footpath (Budh; Gandhi Bhawan, Shankar: corners 11.3-11.8 tiles from a centre,
+    # the footpath runs to 13). In a quadrant where one does, the footpath and hedge go round a SMALLER circle there
+    # (FOOT_FILLET-smooth joins to the arms), the largest radius that keeps the building outside the hedge + a lawn
+    # margin; the curve stays smooth and the footpath narrows. Kerb and asphalt are unchanged. (User 2026-11-20: first
+    # the hedge was clipped at the wall, then wrapped round the building's corner; both looked wrong: "dont make the
+    # hedges as unnatural corners, keep them curvy, just decrease the radius".)
+    bld = building_mask(M, ox, oy, H, W)
+    near = bld.copy()                                           # the building + 2 px: must stay beyond the hedge
+    for _ in range(2):
+        n2 = near.copy(); n2[1:] |= near[:-1]; n2[:-1] |= near[1:]; n2[:, 1:] |= near[:, :-1]; n2[:, :-1] |= near[:, 1:]
+        near = n2
+    quads = {'NW': (X < CX) & (Y < CY), 'NE': (X >= CX) & (Y < CY), 'SE': (X >= CX) & (Y >= CY), 'SW': (X < CX) & (Y >= CY)}
+    d_foot = d.copy(); foot_r = {}
+    for qn, qm in quads.items():
+        if not (near & qm).any():
+            continue
+        for r_q in np.arange(RING_R, RING_R - 6 * T, -2.0):
+            df = foot_dist(X[qm], Y[qm], r_q)
+            if (df[near[qm]] >= HEDGE_TO + 2).all():
+                break
+        d_foot[qm] = np.maximum(d[qm], df)
+        foot_r[qn] = float(r_q)
+    dh = np.where(d >= SHADE_AT + 1, d_foot, d)                 # the bands beyond the kerb use dh
+    cls = layout(dh, X, Y)
+    clipped_hedge = foot_r
     # the old layout (the crossing as beautify.py laid it: the four arms, each its own road, meeting square at the
     # centre) for keep / replace. (Not roads running through: W and E are different roads on different centre lines,
     # and treating E as running through kept two stubs of the W arm's hedge on the new footpath; fixed 2026-11-20.)
@@ -245,12 +332,12 @@ def build_cells(M, S, new_tiles, new_index):
     rgb[cls == SH] = SHADE
     # hedges: exterior.hedge()'s rule on the curved band
     hm = cls == HG
-    gy, gx = np.gradient(d)
+    gy, gx = np.gradient(dh)
     nrm = np.hypot(gx, gy) + 1e-9
     nx, ny = gx / nrm, gy / nrm
     p = np.pad(hm, 1)
     up, dn, lf, rt = p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]
-    t_ = np.where(-(nx + ny) > 0, (HEDGE_TO - 1) - d, d - HEDGE_FROM)   # depth from the sunlit (upper / left) side
+    t_ = np.where(-(nx + ny) > 0, (HEDGE_TO - 1) - dh, dh - HEDGE_FROM)   # depth from the sunlit (upper / left) side
     rag = np.vectorize(lambda x, y: EX.h2(x, y, 3) < 0.35)(lx, ly)
     hv1 = np.vectorize(lambda x, y: EX.h2(x, y, 1))(lx, ly)
     hv2 = np.vectorize(lambda x, y: EX.h2(x, y, 2))(lx, ly)
@@ -332,7 +419,9 @@ def build_cells(M, S, new_tiles, new_index):
                 regen[ys, xs] = True
             changed[(c, r)] = (old, g)
 
-    return dict(changed=changed, kept=kept, regen=regen, hm=hm, ox=ox, oy=oy, H=H, W=W, zebras=zebras, stripe_fit=stripe_fit)
+    return dict(changed=changed, kept=kept, regen=regen, hm=hm, ox=ox, oy=oy, H=H, W=W, zebras=zebras, stripe_fit=stripe_fit,
+                footpath_radius_by_quadrant=clipped_hedge, footpath_under_buildings_px=int(((cls == PV) & bld).sum()),
+                min_footpath_px=None)
 
 
 def place(M, S, rb, res, stat, stat_first, oid):
@@ -406,6 +495,7 @@ def place(M, S, rb, res, stat, stat_first, oid):
         kinds[k] = kinds.get(k, 0) + 1
     rep = {'key': rb['key'], 'centre_tiles': list(rb['centre']), 'ring_r_px': RING_R, 'island_r_px': ISLAND_R, 'fillet_px': FILLET,
            'zone': list(ZONE), 'cells_changed': len(res['changed']), 'cells_kept': res['kept'], 'old_tile_kinds_replaced': kinds,
+           'footpath_radius_by_quadrant': res['footpath_radius_by_quadrant'], 'footpath_under_buildings_px': res['footpath_under_buildings_px'],
            'zebras': res['zebras'], 'stripe_fit': res['stripe_fit'], 'island_object': [bx, by], 'top_cell': list(top_cell),
            'top_cell_had': prev_top, 'collision_rects': {'island': len(json.loads(props_['collision_rects'])), 'hedge': n_hedge},
            'removed': {'props': len(removed['props']), 'shadows': removed['shadows'], 'canopies': len(removed['above_cells'])},

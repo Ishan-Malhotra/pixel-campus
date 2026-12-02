@@ -1,6 +1,6 @@
 # Handoff: BITS Pilani Campus Explorer
 
-_Last updated: 2026-11-20 (Gandhi statue roundabout). Rewritten from scratch as a description of the **current** state; the history
+_Last updated: 2026-12-02 (dev server restarted). Rewritten from scratch as a description of the **current** state; the history
 of how it got here is in `WORKLOG.md`, which is append-only._
 
 **Read in this order:** this file → the last few entries of `WORKLOG.md` → `art/pieces/README.md` (the user's art
@@ -50,10 +50,9 @@ is Phaser 3 + TypeScript (`game/`); maps are built by Python scripts (`tools/v4/
   - Collision uses 4 px cells.
   - Last checked: 0 console errors, all 8 hostel gates reachable from the porch, and `npx tsc` clean.
 - **Git:**
-  - Branch `garden-3m-scale`; the last commit is `67b309f` (2026-11-12, pushed to `origin`).
-  - **Everything since then is uncommitted:** about 206 changed or new files. The user has not asked to commit.
+  - Branch `garden-3m-scale`; latest work pushed to `origin` (roundabout hedge wrap + vercel.json).
   - The repo is public (github.com/Ishan-Malhotra/pixel-campus).
-- **Dev server:** started on 2026-11-16 at http://127.0.0.1:5179 (`cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`); it may still be running.
+- **Dev server:** restarted 2026-12-02 at http://127.0.0.1:5179 (`cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`). The 2026-11-27 process had stopped; port 5179 was free. HTTP 200 confirmed, and the world scene loads at the Clock Tower.
 
 ## 3. The pipeline (run from the repo root, in this order)
 ```
@@ -178,11 +177,12 @@ files are left alone because they're the user's.
      `data/debug/roundabout.png`). Held for later: the mural wall (SW corner in map terms) and trees / lamps round it.
 
 ## 9. Known issues
-- **Roundabout at the Gandhi statue:** done by `roundabout.py` (not by blueprint). Budh Bhawan's SE corner covers the
-  outer ~1.2 tiles of its NW footpath; one stray dark kerb pixel at each straight/curve join. Rerunning `beautify.py`
+- **Roundabout at the Gandhi statue:** done by `roundabout.py` (not by blueprint). Budh Bhawan's SE corner stands into
+  its NW footpath (hedge wraps round it, see below); one stray dark kerb pixel at each straight/curve join. Rerunning `beautify.py`
   without `roundabout.py` after it brings back the old crossing.
-- **Patel roundabout:** Gandhi Bhawan's SW and Shankar Bhawan's NW corners cover the outer edge of two footpath
-  corners (≥ 2.3 tiles stay clear by the kerb).
+- **Bhawan corners at the roundabouts** (Budh; Gandhi Bhawan, Shankar): they stand into the outer edge of the ring
+  footpath (≥ 2.3 tiles stay clear by the kerb). `roundabout.py` wraps the hedge round each corner (footpath ends
+  `BLD_CLEAR` = 16 px short of any building), so the footpath narrows to ≈ 1.4 tiles there (≈ 1 tile by Shankar).
 - **Roundabouts are never drawn by blueprint** (existing blueprint bug); both statue roundabouts come from `roundabout.py`. In the highway branch, `if t.get('junction') ==
   'roundabout': continue` also skips the roundabout block below it. Fixing it changes junction shapes, so it's left
   for the user to decide.

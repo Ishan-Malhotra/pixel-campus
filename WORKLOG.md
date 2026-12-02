@@ -864,3 +864,74 @@ map, then the current map converted again and checked byte-identical).
 **Commands:** `python3 tools/v4/statue_island.py`; `cp -p tiled/maps/phase1.backup-1120-roundabout.tmj tiled/maps/phase1.tmj
 && python3 tools/v4/roundabout.py && python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
 **Left:** approval; trees / lamps round both roundabouts; nothing committed.
+
+## 2026-11-20 · Pushed "added gandhi & patel statue" to GitHub
+**Asked:** "push this to github as "added gandhi & patel statue"".
+**Did:** Committed all changes on `garden-3m-scale` (both statue roundabouts: scripts, art, stamps, tilesets, map,
+backup, game assets, docs) as `5fc5c85` and pushed to `origin/garden-3m-scale` (1587c3b..5fc5c85). `main` unchanged.
+**Left:** this entry itself is uncommitted; merging into `main` / a PR is up to the user.
+
+## 2026-11-20 · Roundabouts: footpath and hedge clipped at the bhawan corners
+**Asked:** "both gandhi and budh bhawan come out of their borders, i think we need to increase the width of every single
+building block. what do you think?" → advised against (the stamps match OSM: Gandhi Bhawan ≈ 64 × 95 m = 21 × 32
+tiles; the overlap comes from the enlarged roundabouts, 30 m island + 4-tile ring; widening every block would move
+every road off OSM / the satellite and redo all of beautify's streets) and proposed clipping at the three corners.
+User: "go ahead with the clipping".
+**Did:** `tools/v4/roundabout.py`: new `building_mask()` (opaque pixels of every building stamp / placeholder in a
+zone, flips honoured, our islands excluded); in `build_cells()` hedge pixels on or 1 px next to a building become lawn,
+so each hedge ends with its outline at the wall instead of running on under the building; the footpath stops at the
+wall (it is drawn under the building). Clipped hedge: Gandhi roundabout 737 px (Budh), Patel 1742 px (Gandhi Bhawan +
+Shankar). Hedge collision follows (rects only where hedge remains). Report fields `clipped_hedge_px`,
+`footpath_under_buildings_px` in `data/phase1_roundabout.json`.
+**Checked:** 3x crops of the three corners (hedge ends outlined at the walls); flood fill from the spawn: both rings
+270/270, all arm ends and footpath corners reachable. Rebuilt `data/debug/roundabout.png` and `roundabout_patel.png`
+(before rendered from the backup map, then the current map converted again).
+**Not done (offered):** wrapping the hedge round the building corners so each bhawan sits inside its hedge line; it
+would leave only ~1 tile of footpath by Shankar and ~1.4 by Budh / Gandhi Bhawan.
+**Commands:** `cp -p tiled/maps/phase1.backup-1120-roundabout.tmj tiled/maps/phase1.tmj && python3 tools/v4/roundabout.py
+&& python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`. Not committed.
+
+## 2026-11-20 · Roundabouts: hedge wraps round the bhawan corners, footpath narrows
+**Asked:** (screenshot of Budh's corner on the paving) "the building is still overflowing, you can shorten the width of
+the footpath around the corners but fix this please".
+**Did:** `tools/v4/roundabout.py`: replaced the clip at the wall with a wrap. New `dist_to()` (Euclidean distance to a
+mask, edge pixels × nearby pixels, capped at 48 px); in `build_cells()` the bands beyond the kerb use
+`dh = max(d, PAVER_TO + BLD_CLEAR − distance to a building)` with `BLD_CLEAR = 16` px, so the footpath ends 16 px short of
+any building and the hedge (+ lawn margins) follows that edge round the corner; the hedge's lit side follows `dh`.
+Kerb and asphalt unchanged. No footpath pixel under a building now (was 449 / 1290 px).
+**Checked:** 3x crops of the three corners (each bhawan inside its hedge line, hedge rounded round the corner); flood
+fill from the spawn: both rings 270/270, all arm ends, and the footpath ring at r 155 px 180/180 at both roundabouts.
+Narrowest paving: ≈ 22 px (1.4 tiles) by Budh and Gandhi Bhawan, ≈ 15 px (1 tile) by Shankar. Rebuilt
+`data/debug/roundabout.png`, `roundabout_patel.png`.
+**Commands:** `cp -p tiled/maps/phase1.backup-1120-roundabout.tmj tiled/maps/phase1.tmj && python3 tools/v4/roundabout.py
+&& python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`. Not committed.
+
+## 2026-11-21 · Restart the dev server
+**Asked:** "launch on localhost".
+**Did:** The Vite process from 2026-11-19 had stopped and port 5179 was free. Started `npx vite --port 5179 --strictPort --host 127.0.0.1` from `game/`. Vite v8.3.7 ready; `curl` to http://127.0.0.1:5179/ returned 200. Updated the dev-server line in `HANDOFF.md`.
+**Left:** the Vite native-config warning about `__dirname` in `vite.config.ts:9` is unchanged and harmless.
+
+## 2026-11-27 · Restart the dev server
+**Asked:** "launch again".
+**Did:** The Vite process from 2026-11-21 had stopped and port 5179 was free. Started `npx vite --port 5179 --strictPort --host 127.0.0.1` from `game/`. Vite v8.3.7 ready; `curl` to http://127.0.0.1:5179/ returned 200. Updated the dev-server line in `HANDOFF.md`.
+**Left:** the Vite native-config warning about `__dirname` in `vite.config.ts:9` is unchanged and harmless.
+
+## 2026-12-02 · Restart the dev server
+**Asked:** "get this running on local host".
+**Did:** Port 5179 was free (the 2026-11-27 Vite process had stopped). Started `npx vite --port 5179 --strictPort --host 127.0.0.1` from `game/`. Vite v8.3.7 ready in 290 ms. `curl` to http://127.0.0.1:5179/ returned 200. Opened the page in the browser: the boot bar finished, the world scene started at the Clock Tower porch, and the minimap and move/bike hint were visible. Updated the dev-server line in `HANDOFF.md`.
+**Left:** the Vite native-config warning about `__dirname` in `vite.config.ts:9` is unchanged and harmless. Server left running.
+
+## 2026-12-02 12:00 · Deploy to Vercel as "pilani pixxel map" (in progress)
+**Asked:** "push this to vercel as new project: pilani pixxel map".
+**Did so far:** Installed Vercel CLI 68.2.0 (`npm install -g vercel`). Saved login was expired, so started
+`vercel login` (device code BHLP-TMMH). Opened the authorize URL; it needs a GitHub/Vercel sign-in from the user.
+Added `game/vercel.json` (Vite build → `dist`, SPA rewrite). Deployment waits on login.
+**Note:** Vercel Hobby is free; flag if anything paid appears.
+**Left:** finish login, create project `pilani-pixxel-map` from `game/`, deploy, update HANDOFF.
+
+## 2026-12-02 12:05 · Pushed everything to GitHub
+**Asked:** "push everything to github".
+**Did:** Committed the uncommitted roundabout hedge-wrap fix, regenerated map/game assets, `game/vercel.json`
+(from the unfinished Vercel deploy attempt), and HANDOFF/WORKLOG updates on `garden-3m-scale`, then pushed to
+`origin/garden-3m-scale`.
+**Left:** Vercel deploy still waiting on login (see previous entry).
