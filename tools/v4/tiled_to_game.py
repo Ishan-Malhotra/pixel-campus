@@ -15,6 +15,8 @@ What it reads (tiled/maps/<area>.tmj):
                                 along the outline are asphalt (the polygon reaches under a road; its kerb stays exact)
                                 `flowerbed` polygons: a bougainvillea bed with a stone kerb (solid)
                                 `roadline` polylines: a dashed white centre line on a road (walkable)
+                                `canal` point: a circular water ring (solid) with four white bridges and a dirt
+                                walk. Properties r_in, r_out, walk, bridge (px) and north (y of a path spur)
   shadows (objects)             ellipses with an `opacity` property darken the ground (palette-snapped): tree shadows
   collision (objects)           any rectangle = blocked
   events (objects)              `zone` rectangles = area-name banners, a point named `spawn` = start position
@@ -166,6 +168,7 @@ upright = []                                     # (prop name, rgba, x, y): spri
 drawables = []                                   # (sort key, rgba, x, y)
 hedges = []                                      # (points, width in px): hedge polylines
 shapes = []                                      # (class, points, properties): paving / flowerbed polygons, roadline polylines
+canals = []                                      # circular water rings (Shiv Ganga): drawn after the terrain
 grass_rects = []                                 # [x0, y0, x1, y1]: ground that rustles underfoot (flat props marked `tallgrass`)
 for lname in ('buildings', 'props'):
     L = layers.get(lname)
@@ -174,7 +177,9 @@ for lname in ('buildings', 'props'):
     for o in L.get('objects', []):
         if not o.get('visible', True):
             continue
-        if 'polyline' in o and obj_kind(o) == 'hedge':
+        if obj_kind(o) == 'canal':
+            canals.append({p['name']: p['value'] for p in o.get('properties', [])} | {'x': o['x'], 'y': o['y']})
+        elif 'polyline' in o and obj_kind(o) == 'hedge':
             pts = [(o['x'] + p['x'], o['y'] + p['y']) for p in o['polyline']]
             hedges.append((pts, next((p['value'] for p in o.get('properties', []) if p['name'] == 'width'), 17)))
         elif obj_kind(o) in ('paving', 'flowerbed', 'roadline') and ('polygon' in o or 'polyline' in o):
@@ -418,7 +423,40 @@ def draw_roadline(rgb, pts, dash=8, gap=8):
     rgb[m] = KERB_W
 
 
-if corners or hedges or shapes:
+def draw_canal(rgb, c):
+    """a circular canal: still water, a dirt walk around it, white bridges at the four sides, and a dirt spur
+    north to `north`. Water blocks. The colours are already in the locked palette."""
+    cx, cy = float(c['x']), float(c['y'])
+    r_in, r_out = float(c['r_in']), float(c['r_out'])
+    walk, half = float(c.get('walk', 32)), float(c.get('bridge', 36)) / 2
+    north = float(c.get('north', cy - r_out))
+    pad = int(walk) + 4
+    y0 = max(0, int(min(cy - r_out - pad, north) - 2))
+    y1 = min(H, int(cy + r_out + pad + 3))
+    x0 = max(0, int(cx - r_out - pad - 2))
+    x1 = min(W, int(cx + r_out + pad + 3))
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    dx, dy = xx - cx, yy - cy
+    dist = np.hypot(dx, dy)
+    ring = (dist >= r_in - 8) & (dist < r_out + walk)
+    bridge = ring & ((np.abs(dy) <= half) | (np.abs(dx) <= half))
+    water = (dist >= r_in) & (dist < r_out) & ~bridge
+    walk_m = (dist >= r_out) & (dist < r_out + walk) & ~bridge
+    spur = (np.abs(dx) <= half) & (yy >= north) & (yy < cy - r_out + 2)
+    out = rgb[y0:y1, x0:x1]
+    out[walk_m | spur] = (231, 205, 130)
+    out[(walk_m | spur) & ((dist < r_out + 2) | (np.abs(np.abs(dx) - half) < 1.2))] = (184, 148, 104)
+    out[water] = (122, 150, 142)                                 # pond, not a grey road
+    out[water & (((xx // 6) ^ (yy // 8)) % 17 == 0)] = (145, 151, 164)
+    out[water & ((dist < r_in + 4) | (dist >= r_out - 4))] = (96, 104, 104)
+    out[bridge] = (202, 210, 214)
+    rail = bridge & (((np.abs(np.abs(dy) - half) < 1.2) & (np.abs(dy) >= np.abs(dx))) |
+                     ((np.abs(np.abs(dx) - half) < 1.2) & (np.abs(dx) > np.abs(dy))))
+    out[rail] = (67, 60, 62)
+    solid[y0:y1, x0:x1] |= water
+
+
+if corners or hedges or shapes or canals:
     rgb = base[..., :3]
     yy, xx = np.mgrid[0:H, 0:W] % T                # texture phase repeats per tile, as in the Tiled tiles
     none = np.zeros((MH + 1, MW + 1), bool)
@@ -452,6 +490,8 @@ if corners or hedges or shapes:
     for pts, width in hedges:
         m, hy, hx = draw_hedge(rgb, pts, width)
         solid[hy:hy + m.shape[0], hx:hx + m.shape[1]] |= m
+    for c in canals:
+        draw_canal(rgb, c)
     base[..., :3] = np.array(Image.fromarray(rgb).quantize(palette=tiled_kit.PAL_IMG, dither=Image.Dither.NONE).convert('RGB'))
 
 for gid, tx, ty in late_tiles:                    # painted decor (footpaths, kerbs, hedge tiles) lies on top of the terrain

@@ -1,6 +1,6 @@
 # Handoff: BITS Pilani Campus Explorer
 
-_Last updated: 2026-12-02 (full pilani.space campus box around the existing map). Rewritten from scratch as a description of the **current** state; the history
+_Last updated: 2026-12-02 (Shiv Ganga is a circular canal). Rewritten from scratch as a description of the **current** state; the history
 of how it got here is in `WORKLOG.md`, which is append-only._
 
 **Read in this order:** this file (**§0 first**) → the last few entries of `WORKLOG.md` → `art/pieces/README.md` (the user's art
@@ -29,7 +29,7 @@ they do not ruin each other's work.
 - **Safe street snapshot:** `tiled/maps/phase1.backup-1246-fd-labels.tmj` = last known **187 × 230** street map with
   FD labels (before the south remap stuck). `phase1.backup-1202-south.tmj` = bare 236 × 422 blueprint (no streets).
   `phase1.backup-1202-south-final.tmj` ≈ current 236 × 422 with streets (byte-identical to `phase1.tmj` at audit time).
-- **Git:** `garden-3m-scale` is the branch on GitHub and has today's map (51 walkers, Ashok and Rana Pratap gate openings). `main` is still `a1ccad9`.
+- **Git:** `main` and `garden-3m-scale` both point at `72719e6` on GitHub.
 - **Typecheck:** `npx tsc --noEmit -p game` was clean at audit time. No merge-conflict markers in `WorldScene.ts` /
   `BootScene.ts`.
 - **Dev server:** Vite on :5179 may still be running from earlier today.
@@ -56,7 +56,7 @@ back up first.
 
 ### Active / unfinished at audit time
 - **Streets:** the same kerb, footpath and hedge runs on every straight road on the map. Zebra crossings are two tiles along the road and at least 52 tiles apart (7 on the map). A screen holds one. Diagonal bends stay as drawn.
-- **NPC agent:** done. Six original students, chosen on the title card (**Menu**, Enter, or **C**). **51** walkers in `sprites/npcs.json`: the original eight around the porch and Ram/Krishna, plus one beside most named places (library, Meera, temple, Shiv Ganga, C'not, the pool, the north hostels, and so on). They do not block you.
+- **NPC agent:** done. Six original students. **Menu** opens a small box; **Avatar** in that box opens the picker (sprite on the left, names on the right). **51** walkers in `sprites/npcs.json`: the original eight around the porch and Ram/Krishna, plus one beside most named places (library, Meera, temple, Shiv Ganga, C'not, the pool, the north hostels, and so on). They do not block you.
 - **Vercel deploy:** login never finished; `game/vercel.json` exists; not deployed.
 
 ### Hard rules for every agent (add to the usual ones)
@@ -90,7 +90,7 @@ is Phaser 3 + TypeScript (`game/`); maps are built by Python scripts (`tools/v4/
   - the Rotunda with its amphitheatre;
   - the hostels, including Vyas (one image, mirrored where the gate faces east).
 
-  Malviya-B and Ashok use the hostel stamp with the gate facing east. Rana Pratap uses that stamp flipped, so its gate faces west, and it was not moved. Ashok and Rana Pratap each have a gap in the hedge along their east road, a path, and a zebra, the same opening the other hostels have at the gate. Everything else is a plain placeholder sized to its OSM footprint: messes, NAB, the library, the museum, Meera, SR, the temple, Med-C, Akshay, both C'not rows, and the faculty blocks. Shiv Ganga is the ring of paths plus a zone, not a building stamp. Drop art on these slots later; the roads are already there.
+  Malviya-B, Ashok, and Rana Pratap use the hostel stamp with the gate facing east, the same stamp as Budh. Ashok and Rana Pratap sit on the tile grid, one tile back from the hedge on their east road (Ashok on Bhagirath's row, Rana Pratap on Vishwakarma's row). The hedge is open at the gate, with a path and a zebra, the same opening Budh has. The trees that stood in those two openings are gone; the rows on either side of the gate stay. Everything else is a plain placeholder sized to its OSM footprint: messes, NAB, the library, the museum, Meera, SR, the temple, Med-C, Akshay, both C'not rows, and the faculty blocks. **Shiv Ganga** is a circular canal, not a building stamp: 400 yards around and 40 feet wide, from the Birla Education Trust's description, centred on the cottage placeholder. Four white bridges and a dirt walk cross and circle it, and a dirt path runs north toward the Saraswati temple. The water blocks; the bridges, the walk, and the island do not. `python3 tools/v4/shivganga.py` rebuilds that ring (it does not rerun blueprint). Reference photos are in `art/reference_shivganga/`. Drop art on the other slots later; the roads are already there.
 - **Ground:**
   - **Front garden:** the area between the FD wings and the Rotunda is hand-designed in `blueprint.py`.
   - **Hostel district roads:** every road around the hostels is laid out by `beautify.py` in the look the user approved:
@@ -105,14 +105,15 @@ is Phaser 3 + TypeScript (`game/`); maps are built by Python scripts (`tools/v4/
 - **Game:**
   - Movement is smooth: a whole-number camera zoom with the player and camera snapped together.
   - Bike on B; tree canopies draw above the player.
-  - Six original students share the player's 32×32 sheet (`python3 tools/draw_player.py` → `game/public/sprites/`, `cast.json`). The red shirt is the original sprite, unchanged. The faces are not on the HUD. They are a **LOOK** list on the title card, the way a Pokémon menu sits on the title. It appears when the bar finishes, and **Menu** (or Enter, or **C**) brings the card back over the map. Up and down move the cursor. Enter or **Close** wears that student and returns to the map. The choice is remembered in the browser. **51** walkers use `sprites/npcs.json`. Eight stay on the porch, the terrace, the front lawns, and the Ram and Krishna footpaths. The other 43 walk a short line beside a named place, from the north hostels and the library down through the temple, Shiv Ganga and C'not, and out to the pool. You can walk through them. A rebuilt map can put a path in a wall; they turn around if the next step is blocked. The preview is `data/debug/npc_spread.png`.
+  - Six original students share the player's 32×32 sheet (`python3 tools/draw_player.py` → `game/public/sprites/`, `cast.json`). The red shirt is the original sprite, unchanged. The faces are not on the HUD, and the title card does not come back over the map. **Menu** (Enter or **C**) opens a small box with **Avatar** and **Close**. **Avatar** opens a panel: the standing student on the left, the names on the right. Up and down move the cursor. **Back** or Escape returns to the box. **Close** wears that student. The choice is remembered in the browser. The same **Avatar** row is on the title card once the bar is full. **51** walkers use `sprites/npcs.json`. Eight stay on the porch, the terrace, the front lawns, and the Ram and Krishna footpaths. The other 43 walk a short line beside a named place, from the north hostels and the library down through the temple, Shiv Ganga and C'not, and out to the pool. You can walk through them. A rebuilt map can put a path in a wall; they turn around if the next step is blocked. The preview is `data/debug/npc_spread.png`.
   - Collision uses 4 px cells.
-  - While the map files load, a title card covers the screen (`game/index.html`, `game/src/style.css`, `game/src/scenes/BootScene.ts`). The picture is `game/public/ui/card.gif` (1280×720, 15 frames, about 0.8 MB), built by `python3 tools/v4/loading_gif.py` from `loading screen/video (1).gif`. It does not play that file whole. One frame is the plate, so the tower, walls and plaza stay still. Other frames only supply the sky and the foreground plants, and they play forward only, so the clouds do not run back. **PIXEL PILANI** / **by ishan** sits under the picture, then the bar, which fills with the real download. The card stays at least two seconds. The **LOOK** list and **Enter** appear only after that and only once the bar is full. The map starts when Enter is clicked or the Enter key is pressed. The card is kept, faded, so Menu can show it again (`game/src/titleCard.ts`, `game/src/scenes/WorldScene.ts`).
+  - While the map files load, a title card covers the screen (`game/index.html`, `game/src/style.css`, `game/src/scenes/BootScene.ts`). The picture is `game/public/ui/card.gif` (1280×720, 15 frames, about 0.8 MB), built by `python3 tools/v4/loading_gif.py` from `loading screen/video (1).gif`. It does not play that file whole. One frame is the plate, so the tower, walls and plaza stay still. Other frames only supply the sky and the foreground plants, and they play forward only, so the clouds do not run back. **PIXEL PILANI** / **by ishan** sits under the picture, then the bar, which fills with the real download. The card stays at least two seconds. **Enter** appears only after that and only once the bar is full, with a small menu whose rows are **Avatar** and **Enter**. The map starts from Enter. Choosing **Avatar** opens the picker; it is not shown until then (`game/src/titleCard.ts`, `game/src/scenes/WorldScene.ts`).
+  - **God editor** (`game/src/god.ts`, the God button in `WorldScene`). **G** or **God** opens it. Escape closes it and puts the camera back to the walking zoom. Drag on empty ground to add a rectangle; drag inside one to move it; a click selects that one tile as another box. The list under the zoom row is every box, and the highlighted row is the one in the x y w h fields. **Remove** or Backspace drops that box. **Copy** writes one block per box. Scroll, or **−** / **+**, zooms the map while God is open, down to the whole campus and back up to the walking zoom. **Show** frames the box in the fields and zooms out if the box is bigger than the screen. Coordinates: origin is the top-left of the map, x grows east, y grows south, one tile is 16 px. Each block is `GOD n x y w h` then `tile col row w h`. `n` starts at 1. The four numbers are map pixels (left, top, width, height). The tile line is every tile that rectangle touches. An agent edits those rectangles and nothing outside them.
   - While playing, the map is a cream-ringed circle at the bottom-left (`game/src/scenes/WorldScene.ts`, `game/src/style.css`). North stays up. The corner shows about 52 tiles (156 m) around the player, from `maps/minimap.png`. A gold arrow turns to face the way you are looking, and **N** is a badge at the top. Click the circle and it opens large, zoomed to about 40 tiles across, drawn from the sharper `maps/radar.png` (half the map's pixels). Drag to look around. The scroll wheel or **+** / **−** zooms between 22 and 150 tiles across. Click a spot, then **Fly**, and you land on open ground. **Close**, Escape, or a click outside puts the small map back. **M** hides the small map, or closes the big one.
   - Last checked: 0 console errors, all 8 hostel gates reachable from the porch, and `npx tsc` clean.
 - **Git:**
-  - `garden-3m-scale` is pushed to GitHub and is ahead of `main`. `main` is still `a1ccad9` (the roundabout hedge wrap). Merge only when asked.
-  - Left untracked on purpose: `loading screen/` and `game/public/ui/video.gif` (raw title-card sources; the game uses `card.gif`), and `art/reference_nab/` (local reference photos, not shipped).
+  - `main` and `garden-3m-scale` both point at `72719e6` on GitHub (fast-forward merge).
+  - Left untracked on purpose: `loading screen/` and `game/public/ui/video.gif` (raw title-card sources; the game uses `card.gif`), and `art/reference_nab/` plus `art/reference_shivganga/` (local reference photos, not shipped).
   - The repo is public (github.com/Ishan-Malhotra/pixel-campus).
 - **Dev server:** last started 2026-12-02 at http://127.0.0.1:5179 (`cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`). Check the port before starting another.
 
@@ -223,7 +224,8 @@ files are left alone because they're the user's.
    give VK's real lawn depth, the lanes OSM lacks, and the tree and bare-ground areas.
 2. **Art and entrance sides:**
    - Messes: `mess.png`, plus the entrance side.
-   - NAB: `nab.png` (lawn roofs, as in the aerial photos), plus the entrance side.
+   - NAB: `nab.png` (lawn roofs, as in the aerial photos), plus the entrance side. Reference pack at `art/reference_nab/` (README, `crops/`, Commons `_raw/`, `_look_only/` architect photos). Start with `crops/user_nab_*_roof_*.png` and `crops/commons_2014_nab_region.png`. The stamp loader is not wired yet.
+   - Shiv Ganga cottage: still the placeholder in the middle of the canal. Look at `art/reference_shivganga/_look_only/bet_shivganga.jpg` (the Trust's photo: green roof, white bridges). Do not ship that file.
    - Library: `library.png`, entrance on the left wall.
    - Optional: `fd1.png`, `sac.png`, `small_house.png`.
 

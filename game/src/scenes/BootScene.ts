@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Look, MapMeta } from '../types';
-import { mountLooks, revealLooks } from '../titleCard';
+import { closeAllMenus, handleMenuConfirm, menusVisible, mountLooks, openAvatar, openOptionMenu, setMenuAct } from '../titleCard';
 
 const CARD_HOLD_MS = 2000;
 
@@ -65,7 +65,12 @@ export class BootScene extends Phaser.Scene {
     if (!btn || !btn.hidden) return;
     const cast = this.cache.json.get('cast') as Look[];
     mountLooks(cast);
-    revealLooks();
+    setMenuAct((act) => {
+      if (act === 'enter') this.enter();
+      else if (act === 'avatar') openAvatar();
+    });
+    openOptionMenu('title');
+    document.getElementById('loading')?.classList.add('ready');
     btn.hidden = false;
     btn.addEventListener('click', () => this.enter());
     window.addEventListener('keydown', this.onKey);
@@ -75,6 +80,10 @@ export class BootScene extends Phaser.Scene {
   private onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
+    if (menusVisible()) {
+      handleMenuConfirm();
+      return;
+    }
     this.enter();
   };
 
@@ -82,6 +91,7 @@ export class BootScene extends Phaser.Scene {
   private enter() {
     if (!this.loaded || this.entering || performance.now() < this.readyAt) return;
     this.entering = true;
+    closeAllMenus();
     window.removeEventListener('keydown', this.onKey);
     const btn = document.getElementById('loading-enter') as HTMLButtonElement | null;
     if (btn) btn.disabled = true;

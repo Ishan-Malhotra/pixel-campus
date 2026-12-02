@@ -254,8 +254,106 @@ html, body {
   padding: 8px 14px;
   cursor: pointer;
 }
-#minimap.open ~ #menu-btn {
+#minimap.open ~ #menu-btn,
+#minimap.open ~ #god-btn,
+#minimap.open ~ #god {
   visibility: hidden;
+}
+#god-btn {
+  position: absolute;
+  top: 12px;
+  right: 108px;
+  z-index: 4;
+  pointer-events: auto;
+  font: bold 14px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  color: #303048;
+  background: #f8f8f0;
+  border: 3px solid #303048;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #a8b8d8, 3px 3px 0 rgba(0, 0, 0, 0.25);
+  padding: 8px 14px;
+  cursor: pointer;
+}
+#god-btn.on {
+  background: #f8d030;
+}
+#god {
+  position: absolute;
+  right: 12px;
+  bottom: 18px;
+  width: 248px;
+  z-index: 5;
+  pointer-events: auto;
+  background: #f8f8f0;
+  border: 3px solid #303048;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #a8b8d8, 3px 3px 0 rgba(0, 0, 0, 0.25);
+  padding: 8px 10px;
+  font: bold 12px/1.35 ui-monospace, 'SF Mono', Menlo, monospace;
+  color: #303048;
+}
+#god[hidden] {
+  display: none;
+}
+#god p {
+  margin: 0 0 6px;
+  font-weight: normal;
+}
+#god label {
+  display: inline-block;
+  width: 48%;
+  margin: 0 0 4px;
+}
+#god input {
+  width: 72px;
+  font: bold 12px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  color: #303048;
+  background: #fff;
+  border: 2px solid #303048;
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+#god button {
+  margin: 6px 6px 0 0;
+  font: bold 12px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  color: #303048;
+  background: #f8d030;
+  border: 2px solid #303048;
+  border-radius: 4px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+#god-zoomrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+#god-zoomrow button {
+  margin: 0;
+  width: 28px;
+  padding: 4px 0;
+}
+#god-zoom {
+  font-weight: bold;
+}
+#god-list {
+  max-height: 88px;
+  overflow: auto;
+  margin: 0 0 6px;
+}
+#god-list button {
+  display: block;
+  width: 100%;
+  margin: 0 0 2px;
+  padding: 3px 6px;
+  text-align: left;
+  background: transparent;
+  font-weight: normal;
+}
+#god-list button.on {
+  background: #f8d030;
+  font-weight: bold;
 }
 /* The six students. The highlighted one is who you are. */
 #cast {
@@ -310,57 +408,89 @@ html, body {
   display: block;
   image-rendering: pixelated;
 }
-/* The look list sits on the picture, the way a Pokémon menu sits on the title. */
-#loading-menu {
-  right: 10px;
-  bottom: 10px;
-  left: auto;
-  top: auto;
-  width: 196px;
-  padding: 8px 8px 6px;
-  pointer-events: auto;
+/* Option box. It sits on the map, not over the whole screen. */
+#game-menu {
+  position: fixed;
+  top: 108px;
+  right: 16px;
+  z-index: 30;
+  width: 168px;
+  padding: 6px;
 }
-#loading-menu[hidden] {
+#game-menu[hidden],
+#avatar-panel[hidden] {
   display: none;
 }
-#loading-menu b {
-  display: block;
-  margin: 0 4px 4px;
-  letter-spacing: 1px;
-}
-#loading-looks button {
+#game-menu button,
+#avatar-list button {
   display: flex;
   align-items: center;
   gap: 6px;
   width: 100%;
   margin: 0;
-  padding: 2px 4px;
+  padding: 6px 4px;
   border: none;
   background: transparent;
   color: #303048;
-  font: bold 13px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: bold 14px/1 ui-monospace, 'SF Mono', Menlo, monospace;
   text-align: left;
   cursor: pointer;
 }
-#loading-looks button.sel {
+#game-menu button.sel,
+#avatar-list button.sel {
   background: #f8d030;
 }
-#loading-looks .cursor {
+#game-menu .cursor,
+#avatar-list .cursor {
   width: 12px;
   visibility: hidden;
   font-size: 10px;
 }
-#loading-looks button.sel .cursor {
+#game-menu button.sel .cursor,
+#avatar-list button.sel .cursor {
   visibility: visible;
 }
-#loading-looks i {
-  width: 32px;
-  height: 32px;
-  flex: none;
-  background-color: #c8d8a0;
+/* Opens only from Avatar. The student is on the left, the names on the right. */
+#avatar-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 31;
+  display: flex;
+  gap: 12px;
+  width: min(520px, 92vw);
+  padding: 12px;
+}
+#avatar-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 240px;
+  background: #c8d8a0;
+  border: 2px solid #303048;
+}
+#avatar-sprite {
+  width: 160px;
+  height: 160px;
   background-repeat: no-repeat;
-  background-size: 384px 64px;
+  background-size: 1920px 320px;
   image-rendering: pixelated;
+}
+#avatar-name {
+  letter-spacing: 0.5px;
+}
+#avatar-list {
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+}
+#avatar-list #avatar-back {
+  margin-top: 8px;
+  justify-content: center;
 }
 #loading.ready .loading-bar {
   display: none;

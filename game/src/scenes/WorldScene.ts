@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import type { Look, MapMeta, NpcRoute, Zone } from '../types';
-import { currentLook, mountLooks, revealLooks, savedLook } from '../titleCard';
+import { avatarPanelOpen, backToMenu, closeAllMenus, currentLook, handleMenuConfirm, menusVisible, mountLooks, openAvatar, openOptionMenu, savedLook, setMenuAct } from '../titleCard';
 import { pixelZoom } from '../view';
+import { mountGodPanel, moveRect, normalize, tileAt, type GodPanel, type Rect } from '../god';
 
 const DIRS = ['down', 'left', 'right', 'up'] as const;
 type Dir = (typeof DIRS)[number];
@@ -56,6 +57,11 @@ export class WorldScene extends Phaser.Scene {
   private look = 'red';
   /** the title card is up again, for the look menu; the world waits */
   private menuOpen = false;
+  /** coordinate picker: several rectangles, like a paint select tool */
+  private godOn = false;
+  private godPanel!: GodPanel;
+  private godMarks: Phaser.GameObjects.Rectangle[] = [];
+  private godDrag: { x: number; y: number; mode: 'new' | 'move'; index: number; origin: Rect } | null = null;
   /** the opening fade has finished, so Enter may bring the card back */
   private cardAway = false;
   private walkers: Walker[] = [];
@@ -119,7 +125,12 @@ export class WorldScene extends Phaser.Scene {
     // place() already snaps everything to whole screen pixels; the camera's own rounding (to whole MAP pixels)
     // would pull the ground up to 3 screen px away from the player at zoom 4
     cam.setRoundPixels(false);
-    const applyZoom = (z: number) => { this.zoom = z; cam.setZoom(z); this.place(); };
+    const applyZoom = (z: number) => {
+      if (this.godOn) return;
+      this.zoom = z;
+      cam.setZoom(z);
+      this.place();
+    };
     applyZoom(pixelZoom());
     this.game.events.on('pixelzoom', applyZoom);
     this.events.once('shutdown', () => this.game.events.off('pixelzoom', applyZoom));
@@ -130,22 +141,47 @@ export class WorldScene extends Phaser.Scene {
     kb.on('keydown-B', () => { if (!this.mapOpen && !this.menuOpen) this.toggleBike(); });
     kb.on('keydown-C', () => { if (!this.mapOpen) this.toggleMenu(); });
     kb.on('keydown-SPACE', () => { if (!this.mapOpen && !this.menuOpen) this.toggleBike(); });
-    kb.on('keydown-ENTER', () => this.onMenuKey());
+    kb.on('keydown-ENTER', () => { if (!this.typing()) this.onMenuKey(); });
+    setMenuAct((act) => {
+      if (act === 'avatar') openAvatar();
+      else this.closeMenu();
+    });
     kb.on('keydown-M', () => {
       if (this.menuOpen) return;
       if (this.mapOpen) this.closeMap();
       else this.radarRoot.classList.toggle('hidden');
     });
-    kb.on('keydown-ESC', () => {
-      if (this.menuOpen) this.closeMenu();
-      else if (this.mapOpen) this.closeMap();
+    kb.on('keydown-G', () => {
+      if (this.typing() || this.menuOpen || this.mapOpen) return;
+      this.toggleGod();
     });
+    kb.on('keydown-ESC', () => {
+      if (this.typing()) return;
+      if (avatarPanelOpen()) backToMenu();
+      else if (this.menuOpen) this.closeMenu();
+      else if (this.mapOpen) this.closeMap();
+      else if (this.godOn) this.toggleGod();
+    });
+    const dropGod = (ev: KeyboardEvent) => {
+      if (this.typing() || !this.godOn || this.menuOpen) return;
+      ev.preventDefault();
+      this.removeActiveGod();
+    };
+    kb.on('keydown-BACKSPACE', dropGod);
+    kb.on('keydown-DELETE', dropGod);
 
     this.setupHud();
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onGodDown(p));
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onGodMove(p));
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.onGodUp(p));
+    this.input.on('wheel', (_p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
+      if (!this.godOn || this.menuOpen || this.mapOpen || this.typing()) return;
+      this.nudgeGodZoom(dy > 0 ? -1 : 1);
+    });
     this.spawnWalkers();
     this.showBanner('BITS Pilani — Clock Tower');
     mountLooks(this.cast);
-    // The map is on screen. Fade the card, but keep it: Menu brings it back.
+    // The map is on screen. Fade the card. Menu is a small box, not this card.
     const loading = document.getElementById('loading');
     if (loading) {
       loading.classList.add('done');
@@ -153,8 +189,6 @@ export class WorldScene extends Phaser.Scene {
     } else {
       this.cardAway = true;
     }
-    const enter = document.getElementById('loading-enter');
-    enter?.addEventListener('click', () => { if (this.menuOpen) this.closeMenu(); });
   }
 
   private toggleBike() {
@@ -168,6 +202,166 @@ export class WorldScene extends Phaser.Scene {
     const cx = Math.floor(x / c.cell), cy = Math.floor(y / c.cell);
     if (cx < 0 || cy < 0 || cx >= c.w || cy >= c.h) return true;
     return this.blocked[cy * c.w + cx] === 1;
+  }
+
+  private typing() {
+    const el = document.activeElement;
+    return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
+  }
+
+  private toggleGod() {
+    this.godOn = !this.godOn;
+    this.godDrag = null;
+    this.godPanel.setOpen(this.godOn);
+    if (!this.godOn) {
+      this.zoom = pixelZoom();
+      this.cameras.main.setZoom(this.zoom);
+      this.place();
+    }
+    this.godPanel.setZoomLabel(this.godZoomLabel());
+    this.drawGod();
+  }
+
+  /** Zoom that fits the whole map in the window. */
+  private godFitZoom() {
+    const cam = this.cameras.main;
+    return Math.min(cam.width / this.w.width, cam.height / this.w.height) * 0.96;
+  }
+
+  private godZoomLabel() {
+    if (this.zoom <= this.godFitZoom() * 1.08) return 'Whole map';
+    const shown = Math.round(this.zoom * 100) / 100;
+    return `${shown}×`;
+  }
+
+  /** dir above 0 moves closer. The closest stop is the normal walking zoom. */
+  private nudgeGodZoom(dir: number) {
+    if (!this.godOn || !dir) return;
+    const next = this.zoom * (dir > 0 ? 1.25 : 0.8);
+    this.zoom = Math.min(pixelZoom(), Math.max(this.godFitZoom(), next));
+    this.cameras.main.setZoom(this.zoom);
+    this.place();
+    this.drawGod();
+    this.godPanel.setZoomLabel(this.godZoomLabel());
+  }
+
+  private worldPoint(p: Phaser.Input.Pointer) {
+    const pt = this.cameras.main.getWorldPoint(p.x, p.y);
+    return {
+      x: Math.max(0, Math.min(this.w.width - 1, pt.x)),
+      y: Math.max(0, Math.min(this.w.height - 1, pt.y)),
+    };
+  }
+
+  /** Topmost selection that contains the point, or -1. */
+  private hitGod(x: number, y: number) {
+    const rects = this.godPanel.rects;
+    for (let i = rects.length - 1; i >= 0; i--) {
+      const r = rects[i];
+      if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return i;
+    }
+    return -1;
+  }
+
+  private onGodDown(p: Phaser.Input.Pointer) {
+    if (!this.godOn || this.menuOpen || this.mapOpen) return;
+    const pt = this.worldPoint(p);
+    const hit = this.hitGod(pt.x, pt.y);
+    if (hit >= 0) {
+      this.godPanel.setRects(this.godPanel.rects, hit);
+      this.godDrag = { x: pt.x, y: pt.y, mode: 'move', index: hit, origin: { ...this.godPanel.rects[hit] } };
+    } else {
+      this.godDrag = { x: pt.x, y: pt.y, mode: 'new', index: -1, origin: { x: 0, y: 0, w: 0, h: 0 } };
+    }
+    this.drawGod();
+  }
+
+  private onGodMove(p: Phaser.Input.Pointer) {
+    if (!this.godOn || this.menuOpen || this.mapOpen) return;
+    const pt = this.worldPoint(p);
+    this.godPanel.setCursor(pt.x, pt.y);
+    const drag = this.godDrag;
+    if (!drag) return;
+    if (drag.mode === 'move') {
+      const moved = moveRect(drag.origin, pt.x - drag.x, pt.y - drag.y, this.w.width, this.w.height);
+      const rects = this.godPanel.rects.slice();
+      rects[drag.index] = moved;
+      this.godPanel.setRects(rects, drag.index);
+    } else {
+      const rect = normalize(drag.x, drag.y, pt.x, pt.y, this.w.width, this.w.height);
+      const rects = this.godPanel.rects.slice();
+      if (drag.index < 0) {
+        rects.push(rect);
+        drag.index = rects.length - 1;
+      } else {
+        rects[drag.index] = rect;
+      }
+      this.godPanel.setRects(rects, drag.index);
+    }
+    this.drawGod();
+  }
+
+  private onGodUp(p: Phaser.Input.Pointer) {
+    const drag = this.godDrag;
+    if (!drag) return;
+    this.godDrag = null;
+    const pt = this.worldPoint(p);
+    const dragged = Math.hypot((pt.x - drag.x) * this.zoom, (pt.y - drag.y) * this.zoom) > 4;
+    if (drag.mode === 'new' && !dragged) {
+      const rects = this.godPanel.rects.slice();
+      if (drag.index >= 0) rects.pop();
+      const tile = tileAt(pt.x, pt.y, this.w.width, this.w.height);
+      rects.push(tile);
+      this.godPanel.setRects(rects, rects.length - 1);
+    }
+    this.drawGod();
+  }
+
+  private removeActiveGod() {
+    const i = this.godPanel.active;
+    if (i < 0) return;
+    const rects = this.godPanel.rects.slice();
+    rects.splice(i, 1);
+    this.godPanel.setRects(rects, Math.min(i, rects.length - 1));
+    this.drawGod();
+  }
+
+  private drawGod() {
+    const rects = this.godOn ? this.godPanel.rects : [];
+    const edge = Math.min(48, Math.max(2, (2 * (window.devicePixelRatio || 1)) / this.zoom));
+    for (let i = 0; i < rects.length; i++) {
+      let mark = this.godMarks[i];
+      if (!mark) {
+        mark = this.add.rectangle(0, 0, 16, 16, 0xf8d030, 0.2)
+          .setOrigin(0, 0).setDepth(2_000_000);
+        this.godMarks[i] = mark;
+      }
+      const r = rects[i];
+      const on = i === this.godPanel.active;
+      mark.setVisible(true).setPosition(r.x, r.y).setSize(r.w, r.h);
+      mark.setFillStyle(0xf8d030, on ? 0.38 : 0.16);
+      mark.setStrokeStyle(edge, on ? 0x303048 : 0x686880);
+    }
+    for (let i = rects.length; i < this.godMarks.length; i++) this.godMarks[i].setVisible(false);
+  }
+
+  /** Centre the view on a rectangle, zooming out when the box is bigger than the screen. */
+  private showGod(r: Rect) {
+    const cam = this.cameras.main;
+    const fit = Math.min(cam.width / (r.w * 1.3), cam.height / (r.h * 1.3));
+    this.zoom = Math.min(pixelZoom(), Math.max(this.godFitZoom(), fit));
+    cam.setZoom(this.zoom);
+    const spot = this.landingSpot(r.x + r.w / 2, r.y + r.h / 2);
+    if (spot) {
+      this.pos.x = spot.x;
+      this.pos.y = spot.y;
+      this.player.anims.stop();
+      this.player.setFrame(this.frameFor(this.onBike, this.dir));
+      this.updateZone();
+    }
+    this.place();
+    this.godPanel.setZoomLabel(this.godZoomLabel());
+    this.drawGod();
   }
 
   /** feet hitbox: 10 x 5 px just above the feet anchor. Walkers always use the walking box. */
@@ -187,6 +381,7 @@ export class WorldScene extends Phaser.Scene {
       this.updateRadar();
       return;
     }
+    if (this.typing()) return;
     const k = this.keys;
     let vx = 0, vy = 0;
     if (k.LEFT.isDown || k.A.isDown) vx -= 1;
@@ -290,7 +485,14 @@ export class WorldScene extends Phaser.Scene {
         </div>
       </div>
       <button type="button" id="menu-btn">Menu</button>
-      <div id="help" class="gba-box">Arrows/WASD move · Shift run · B bike · Enter menu</div>`;
+      <div id="help" class="gba-box">Arrows/WASD move · Shift run · B bike · Enter menu · G god</div>`;
+    this.godPanel = mountGodPanel(hud, {
+      onShow: (r) => this.showGod(r),
+      onChange: () => this.drawGod(),
+      onZoom: (dir) => this.nudgeGodZoom(dir),
+    });
+    this.godPanel.setZoomLabel(this.godZoomLabel());
+    document.getElementById('god-btn')!.addEventListener('click', () => this.toggleGod());
     document.getElementById('menu-btn')!.addEventListener('click', () => this.toggleMenu());
     this.radarRoot = document.getElementById('minimap')!;
     this.radarDisc = document.getElementById('radar-disc')!;
@@ -513,10 +715,13 @@ export class WorldScene extends Phaser.Scene {
 
   private markLook() { /* the cursor lives on the title card */ }
 
-  /** Enter opens the card, or puts it away when it is already up. */
+  /** Enter opens the option box, or runs the row the cursor is on. */
   private onMenuKey() {
-    if (this.menuOpen) this.closeMenu();
-    else if (this.cardAway && !this.mapOpen) this.openMenu();
+    if (this.menuOpen || menusVisible()) {
+      handleMenuConfirm();
+      return;
+    }
+    if (this.cardAway && !this.mapOpen) this.openMenu();
   }
 
   private toggleMenu() {
@@ -527,30 +732,23 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  /** Bring the title card back, with the look list, and wait. */
+  /** A small option box on the map. Avatar is one row. The title card stays hidden. */
   private openMenu() {
     if (this.menuOpen || !this.cardAway) return;
     this.menuOpen = true;
     mountLooks(this.cast);
-    revealLooks();
-    document.getElementById('loading')?.classList.remove('done');
-    const btn = document.getElementById('loading-enter') as HTMLButtonElement | null;
-    if (btn) {
-      btn.hidden = false;
-      btn.disabled = false;
-      btn.textContent = 'Close';
-    }
+    openOptionMenu('play');
     this.player.anims.stop();
     this.player.setFrame(this.frameFor(this.onBike, this.dir));
     (document.activeElement as HTMLElement | null)?.blur();
   }
 
-  /** Wear the cursor's student and go back to the map. */
+  /** Wear the cursor's student and put the boxes away. */
   private closeMenu() {
     if (!this.menuOpen) return;
     this.setLook(currentLook());
     this.menuOpen = false;
-    document.getElementById('loading')?.classList.add('done');
+    closeAllMenus();
   }
 
   /** Students already on the paths. They walk a straight line and turn at each end. */

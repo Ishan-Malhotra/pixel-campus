@@ -9,18 +9,25 @@
   <body>
     <div id="loading">
       <div class="loading-card">
-        <div class="loading-picture">
-          <img src="/ui/card.gif?v=2" alt="Pixel Pilani" width="1280" height="720">
-          <div id="loading-menu" class="gba-box" hidden>
-            <b>LOOK</b>
-            <div id="loading-looks"></div>
-          </div>
-        </div>
+        <img src="/ui/card.gif?v=2" alt="Pixel Pilani" width="1280" height="720">
         <p class="loading-credit">PIXEL PILANI<span>by ishan</span></p>
         <div class="loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Loading the map">
           <div id="loading-fill"></div>
         </div>
         <button id="loading-enter" type="button" hidden>Enter</button>
+      </div>
+    </div>
+    <div id="game-menu" class="gba-box" hidden>
+      <button type="button" data-act="avatar"><span class="cursor" aria-hidden="true">▶</span><span>Avatar</span></button>
+      <button type="button" data-act="enter" id="game-menu-second"><span class="cursor" aria-hidden="true">▶</span><span>Enter</span></button>
+    </div>
+    <div id="avatar-panel" class="gba-box" hidden>
+      <div id="avatar-stage">
+        <i id="avatar-sprite"></i>
+        <b id="avatar-name"></b>
+      </div>
+      <div id="avatar-list">
+        <button type="button" id="avatar-back">Back</button>
       </div>
     </div>
     <div id="game"></div>

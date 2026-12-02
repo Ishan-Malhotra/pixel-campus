@@ -2,74 +2,154 @@ import type { Look } from './types';
 
 export const LOOK_KEY = 'campus-look';
 
-/** The look saved from the title card, or the first student. */
-export function savedLook(cast: Look[]): string {
+type Act = 'avatar' | 'close' | 'enter';
+
+let cast: Look[] = [];
+let onAct: (act: Act) => void = () => {};
+let keysBound = false;
+
+/** The look saved from a previous visit, or the first student. */
+export function savedLook(list: Look[]): string {
   try {
     const saved = localStorage.getItem(LOOK_KEY);
-    if (saved && cast.some((c) => c.id === saved)) return saved;
+    if (saved && list.some((c) => c.id === saved)) return saved;
   } catch { /* storage unavailable */ }
-  return cast[0]?.id ?? 'red';
+  return list[0]?.id ?? 'red';
 }
 
-/** Build the Pokémon-style list once. Later calls only move the cursor. */
-export function mountLooks(cast: Look[]) {
-  const box = document.getElementById('loading-looks');
+/** The row the cursor is on. */
+export function currentLook(): string {
+  return document.querySelector('#avatar-list button.sel')?.getAttribute('data-look') ?? savedLook(cast);
+}
+
+export function setMenuAct(fn: (act: Act) => void) {
+  onAct = fn;
+}
+
+/** Build the name list once. Later calls only move the cursor. */
+export function mountLooks(list: Look[]) {
+  cast = list;
+  const box = document.getElementById('avatar-list');
   if (!box) return;
-  const chosen = savedLook(cast);
-  if (!box.childElementCount) {
-    box.innerHTML = cast.map((c) => `
+  if (!box.querySelector('button[data-look]')) {
+    const back = box.querySelector('#avatar-back');
+    const rows = list.map((c) => `
       <button type="button" data-look="${c.id}">
         <span class="cursor" aria-hidden="true">▶</span>
-        <i style="background-image:url(${c.file})"></i>
         <span>${c.name}</span>
       </button>`).join('');
+    if (back) back.insertAdjacentHTML('beforebegin', rows);
+    else box.innerHTML = rows;
     box.addEventListener('click', (ev) => {
-      const id = (ev.target as HTMLElement).closest('button')?.getAttribute('data-look');
+      const id = (ev.target as HTMLElement).closest('button[data-look]')?.getAttribute('data-look');
       if (id) chooseLook(id);
+    });
+    document.getElementById('avatar-back')?.addEventListener('click', () => backToMenu());
+    document.getElementById('game-menu')?.addEventListener('click', (ev) => {
+      const act = (ev.target as HTMLElement).closest('button')?.getAttribute('data-act') as Act | null;
+      if (!act) return;
+      selectAct(act);
+      onAct(act);
     });
     if (!keysBound) {
       keysBound = true;
       window.addEventListener('keydown', onMenuKey);
     }
   }
-  chooseLook(chosen);
-}
-
-/** The row the cursor is on. */
-export function currentLook(): string {
-  return document.querySelector('#loading-looks button.sel')?.getAttribute('data-look') ?? 'red';
+  chooseLook(savedLook(list));
 }
 
 export function chooseLook(id: string) {
-  const buttons = [...document.querySelectorAll('#loading-looks button')];
+  const buttons = [...document.querySelectorAll('#avatar-list button[data-look]')];
   if (!buttons.some((b) => b.getAttribute('data-look') === id)) return;
   for (const b of buttons) b.classList.toggle('sel', b.getAttribute('data-look') === id);
   try { localStorage.setItem(LOOK_KEY, id); } catch { /* storage unavailable */ }
-  buttons.find((b) => b.classList.contains('sel'))?.scrollIntoView({ block: 'nearest' });
+  const look = cast.find((c) => c.id === id);
+  const sprite = document.getElementById('avatar-sprite');
+  const name = document.getElementById('avatar-name');
+  if (sprite && look) sprite.style.backgroundImage = `url(${look.file})`;
+  if (name && look) name.textContent = look.name;
 }
 
-let keysBound = false;
+/** The small option box. Title offers Enter; the game offers Close. */
+export function openOptionMenu(mode: 'title' | 'play') {
+  const menu = document.getElementById('game-menu');
+  const second = document.getElementById('game-menu-second');
+  if (!menu || !second) return;
+  document.getElementById('avatar-panel')?.setAttribute('hidden', '');
+  second.setAttribute('data-act', mode === 'title' ? 'enter' : 'close');
+  const label = second.querySelector('span:last-child');
+  if (label) label.textContent = mode === 'title' ? 'Enter' : 'Close';
+  menu.hidden = false;
+  selectAct(mode === 'title' ? 'enter' : 'avatar');
+}
 
-function menuOpen(): boolean {
-  const card = document.getElementById('loading');
-  const menu = document.getElementById('loading-menu');
-  return !!card && !card.classList.contains('done') && !!menu && !menu.hidden;
+/** The avatar sheet. Left is the student, right is the list. */
+export function openAvatar() {
+  document.getElementById('game-menu')?.setAttribute('hidden', '');
+  const panel = document.getElementById('avatar-panel');
+  if (panel) panel.hidden = false;
+  chooseLook(currentLook());
+}
+
+export function backToMenu() {
+  const second = document.getElementById('game-menu-second');
+  const mode = second?.getAttribute('data-act') === 'enter' ? 'title' : 'play';
+  openOptionMenu(mode);
+}
+
+export function closeAllMenus() {
+  document.getElementById('game-menu')?.setAttribute('hidden', '');
+  document.getElementById('avatar-panel')?.setAttribute('hidden', '');
+}
+
+export function menusVisible(): boolean {
+  const menu = document.getElementById('game-menu');
+  const panel = document.getElementById('avatar-panel');
+  return (!!menu && !menu.hidden) || (!!panel && !panel.hidden);
+}
+
+export function avatarPanelOpen(): boolean {
+  const panel = document.getElementById('avatar-panel');
+  return !!panel && !panel.hidden;
+}
+
+/** Enter on the option box runs that row. Enter on the avatar sheet goes back. */
+export function handleMenuConfirm(): boolean {
+  if (!menusVisible()) return false;
+  if (avatarPanelOpen()) {
+    backToMenu();
+    return true;
+  }
+  const act = document.querySelector('#game-menu button.sel')?.getAttribute('data-act') as Act | null;
+  if (act) onAct(act);
+  return true;
+}
+
+function selectAct(act: string) {
+  document.querySelectorAll('#game-menu button').forEach((b) => {
+    b.classList.toggle('sel', b.getAttribute('data-act') === act);
+  });
 }
 
 function onMenuKey(e: KeyboardEvent) {
-  if (!menuOpen()) return;
+  if (!menusVisible()) return;
   if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
   e.preventDefault();
-  const buttons = [...document.querySelectorAll('#loading-looks button')];
+  if (avatarPanelOpen()) stepLooks(e.key === 'ArrowUp' ? -1 : 1);
+  else stepActs(e.key === 'ArrowUp' ? -1 : 1);
+}
+
+function stepLooks(dir: number) {
+  const buttons = [...document.querySelectorAll('#avatar-list button[data-look]')];
   const i = buttons.findIndex((b) => b.classList.contains('sel'));
-  const next = buttons[(i + (e.key === 'ArrowUp' ? -1 : 1) + buttons.length) % buttons.length];
-  const id = next?.getAttribute('data-look');
+  const id = buttons[(i + dir + buttons.length) % buttons.length]?.getAttribute('data-look');
   if (id) chooseLook(id);
 }
 
-/** Show the look list. The bar hides once the card is ready. */
-export function revealLooks() {
-  const menu = document.getElementById('loading-menu');
-  if (menu) menu.hidden = false;
-  document.getElementById('loading')?.classList.add('ready');
+function stepActs(dir: number) {
+  const buttons = [...document.querySelectorAll('#game-menu button')];
+  const i = Math.max(0, buttons.findIndex((b) => b.classList.contains('sel')));
+  const act = buttons[(i + dir + buttons.length) % buttons.length]?.getAttribute('data-act');
+  if (act) selectAct(act);
 }

@@ -1316,3 +1316,86 @@ title card is `game/public/ui/card.gif`.
 **Did:** Committed the work since `49228f2` on `garden-3m-scale` and pushed to `origin/garden-3m-scale`. That is the Ashok and Rana Pratap gate openings, the slot list, the exported map, the 51 walker routes, and the two map backups `phase1.backup-1417-rp-ashok.tmj` and `phase1.backup-1628-budh-place.tmj`.
 **Left out:** `loading screen/` (~34 MB of the raw title video) and unused `game/public/ui/video.gif` (~17 MB). The game plays `game/public/ui/card.gif`. Also left `art/reference_nab/` (local reference photos; this repo does not ship those). `main` was not moved.
 **Left:** `main` still at `a1ccad9` until a merge is asked for.
+
+## 2026-12-02 16:40 · NAB reference images from the internet
+**Asked:** "source images from the internet, so that I can build NAB".
+**Did:** Built `art/reference_nab/` so the user can draw `art/pieces/nab.png` (1:6 lawn-roof stamp).
+- Downloaded Wikimedia Commons Pilani aerials (2014 RC Club + sunset `Pilani Capus.png`), Clock Tower,
+  Saraswati temple, Budh Marg via `Special:FilePath` (direct upload.wikimedia.org hashes 404'd earlier).
+- Cropped focused NAB roof / corridor / rotunda-start strips from the user's `art/photos/aerial_nab_*`
+  and `aerial_rotunda_*`, plus Commons NAB regions, into `art/reference_nab/crops/`.
+- Pulled WorldArchitecture NAB gallery (~17 shots) and Green Space Alliance landscape stills into
+  `art/reference_nab/_look_only/` (copyrighted — look only, not for shipping).
+- Wrote `art/reference_nab/README.md` with draw brief (green roof, skylights, ochre portals, mirror both
+  slots), license table, and which files to open first.
+**Not done / skipped:** no `nab.png` art (user draws it); no stamp loader; did not use Google/Esri tiles
+or Hyderabad-campus Commons photos; did not overwrite any user art.
+**Files:** `art/reference_nab/README.md`, `crops/*`, `_raw/*`, `_look_only/*`, `HANDOFF.md` §8.
+**Checked:** opened WA aerial + user corridor + Commons 2014 crop; NAB green-roof / portal look matches
+the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
+**Left:** user creates `art/pieces/nab.png` (+ optional collision) and picks the entrance side; then a
+`prep_nab()`-style loader.
+
+## 2026-12-02 16:40 · Avatar is a menu item, not a full-screen card
+**Asked:** Add Avatar as an option in the menu. Do not open it on top of the screen. When Avatar is clicked, open it then: the avatar on the left, the list on the right.
+**Doing:** The Menu button will open a small option box (Avatar, Close) over the map, not the title card. Avatar opens a panel with the standing sprite on the left and the names on the right. The title card gets the same option, and no longer paints the list on the picture. `WorldScene.ts` is a shared file; this edit is only the menu.
+
+## 2026-12-02 · Place Ashok and Rana Pratap like Budh
+**Asked:** Place Ashok and Rana Pratap the way Budh Bhawan is placed.
+**Did:** Did not rerun blueprint, beautify, roundabout, or extend_campus. Budh (gid 74, gate east) sits on the tile grid with its wall one tile west of the hedge, the hedge open at the gate, then the footpath and the road. Ashok and Rana Pratap were dropped on their footprints, so the stamp covered that hedge, and Rana Pratap had been flipped so its gate faced Vishwakarma. Both now use Budh's stamp (gid 74). Ashok is at (5920, 5440), Rana Pratap at (5920, 4512). The east wall is x=6256, one tile west of hedge column 392. Zones and slots moved with them; both gates are recorded on the east edge. Trees and shrubs whose bases sat inside the new footprints were removed (14 props). Shadows of the trees that stayed, on the north edge and the hedge, were put back.
+**Files:** `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1628-budh-place.tmj` (the map before this move), `data/phase1_slots.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6399 props, spawn 4534,3458).
+**Checked:** Crops of `data/debug/game_render.png` show both gatehouses facing the east road, a lawn tile, the hedge gap, the path, and the zebra. A grass strip remains between Vishwakarma and Rana Pratap, and between Bhagirath and Ashok. Collision at the gate matches Budh: walkable from 6 px inside the wall outward. In the game at http://127.0.0.1:5179/ the player stands in Ashok's gate (banner "Ashok bhawan") and in Rana Pratap's gate (banner "Rana Pratap Bhawan").
+**Left:** Nothing new committed from this note. A parallel push may already have included the moved map. A later `beautify.py` run does not know about these two openings.
+
+## 2026-12-02 16:45 · Merge garden-3m-scale into main
+**Asked:** "merge to main".
+**Did:** Fast-forwarded `main` from `a1ccad9` to `72719e6` (the same commit as `garden-3m-scale`) and pushed `origin/main`. Both branches now match on GitHub. Stashed the uncommitted menu and docs first so the fast-forward could check out, then put that work back on `garden-3m-scale`. It is still uncommitted: the avatar menu, the god-mode panel, and the NAB reference pack.
+**Left:** `main` does not include that uncommitted work. The raw title video and `video.gif` are still untracked.
+
+## 2026-12-02 16:50 · Avatar opens from the menu, not over the whole screen
+**Asked:** Add Avatar as a menu option. Do not open it on top of the screen. When Avatar is clicked, show the student on the left and the list on the right.
+**Did:** Menu (Enter or C) opens a small box: Avatar and Close. The title card stays faded. Avatar opens a panel, not the loading picture: the standing sprite on the left, the six names on the right. Back or Escape returns to the box. Close wears that student. The title card uses the same box (Avatar and Enter) once the bar is full, and no longer draws the list on the gif. A first write of these files was overwritten by a parallel edit; it was put back on top of the god-mode scene.
+**Files:** `game/index.html`, `game/src/titleCard.ts`, `game/src/style.css`, `game/src/scenes/BootScene.ts`, `game/src/scenes/WorldScene.ts` (menu only), `HANDOFF.md`.
+**Commands:** `npx tsc --noEmit -p .` from `game/` (clean).
+**Checked:** At http://127.0.0.1:5179/ the title menu is a small box (Avatar, Enter) beside the picture. Clicking Avatar shows Bun on the left and the names on the right; clicking Ponytail switches the picture to the mustard shirt. Enter starts the map. Menu on the map is the same small box over the campus, and Avatar opens the same panel with the map still visible around it.
+**Left:** nothing committed. The god-mode button is a separate change and was left as it was.
+
+## 2026-12-02 · Trees out of the Ashok and Rana Pratap gates
+**Asked:** There are trees in front of the Rana Pratap and Ashok entrances. Remove them.
+**Did:** Did not rerun beautify. Five crowns were sitting on the gate paths: two round trees at Ashok (above tiles 392,323 and 392,326) and, at Rana Pratap, a lime (392,263), a column (392,267), and the wide umbrella (391,270). Cleared those canopy tiles, the two trunks that still had objects (6272,5248 and 6256,4352), and the 28 shadows under them. The trees north and south of each opening, and the row on the far side of the road, stay.
+**Files:** `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1644-gate-trees.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6397 props, spawn 4534,3458).
+**Checked:** No canopy still overlaps either gate path. Crops of `data/debug/game_render.png` show the yellow path, the hedge gap, and the zebra clear at both gates, with a tree still on either side. In the game at http://127.0.0.1:5179/ the player stands on Ashok's path (banner "Ashok bhawan") and the opening in front of the gate is empty. A reload of the page started before the Rana Pratap view could be taken; the render crop covers that gate.
+**Left:** Nothing committed. A later `beautify.py` run would plant these trees again.
+
+## 2026-12-02 16:55 · God editor for map coordinates
+**Asked:** A god-mode editor so a region of the map can be selected and its coordinates copied. Everything is 2D (x, y). The user can type coordinates, and an agent can change exactly that region.
+**Did:** Added an overlay in the running game. **G** or the **God** button opens it; Escape closes it. Dragging the map draws a rectangle. A click selects the one tile under the pointer. The panel shows the cursor in map pixels and tiles, and four boxes (x, y, w, h). **Copy** writes two lines. **Show** moves the player to open ground at the middle of the typed rectangle and draws it. Walking still works, except while a number box is focused. The first outline was a Graphics object; the camera never painted it (the ink sat far from the object's origin). It is a Rectangle now, drawn above the canopies.
+**Coordinate contract:** origin is the top-left of the map, x east, y south, 16 px per tile. Clipboard text is `GOD x y w h` then `tile col row w h`. The first line is map pixels (left, top, width, height). The second is every tile that rectangle touches. An agent should edit that rectangle and nothing outside it.
+**Files:** `game/src/god.ts` (new), `game/src/scenes/WorldScene.ts`, `game/src/style.css`, `HANDOFF.md`. The map was not rebuilt.
+**Commands:** `npx tsc --noEmit -p .` from `game/` (clean, twice).
+**Checked:** At http://127.0.0.1:5179/, after Enter, God opens the panel. A drag from the page produced a rectangle that matched the camera's world points exactly (4196, 2901, 280×280). A click selected one 16×16 tile (4192, 2896). Typing 4500 3400 64 64 and Show landed the player at (4524, 3444), on open ground at that rectangle, and Copy changed the button to Copied. A later Show of 4399 3388 240 140 drew a yellow box on the Clock Tower porch; the panel read tiles 274, 211, 16×10, which is the tiles that box touches. The clipboard read-back was blocked because the document was not focused; the copy handler did run.
+**Left:** Nothing committed. The map itself is unchanged. Pasting a GOD block into chat is how an agent learns which rectangle to edit.
+
+## 2026-12-02 16:58 · God select tool, and zoom
+**Asked:** The god editor should work like the select tool in Paint, with more than one rectangle. In god mode, zoom out so a bigger area can be selected.
+**Doing:** `WorldScene.ts` is the game-UI choke point. This edit stays in the god editor: a list of rectangles, drag to add, drag inside one to move it, and a camera zoom that can pull back to the whole map. The map file is not touched.
+
+## 2026-12-02 17:03 · God select tool, and zoom — done
+**Did:** God mode now keeps every rectangle you drag, the way a select tool keeps a marquee you can add to. Dragging empty ground adds a box. Dragging inside a box moves it. A click adds the tile under the pointer. The panel lists them; the highlighted one is in the x y w h fields. Remove or Backspace drops that one. Copy writes one `GOD n x y w h` block per box, then its tile line. While God is open, the scroll wheel and the − / + buttons zoom the camera. The farthest stop fits the whole map; the closest stop is the normal walking zoom. Closing God puts that walking zoom back. Show frames the box in the fields and zooms out when the box is larger than the screen. A window resize no longer snaps the zoom back while God is open.
+**Files:** `game/src/god.ts`, `game/src/scenes/WorldScene.ts`, `game/src/style.css`, `HANDOFF.md`. The map was not rebuilt.
+**Commands:** `npx tsc --noEmit -p .` from `game/` (clean).
+**Checked:** At http://127.0.0.1:5179/, after Enter, two drags made two boxes (4156,2821 200×200 and 4436,2861 240×240) and the list showed both. Three zoom-out steps went from 1× to 0.51×. Further steps reached the label Whole map at zoom 0.098, and the campus sat in the middle of the grass. Dragging the second box moved it to 4538,2922 and left the first one put. Remove dropped a stray tile and left the other two. A drag across the zoomed-out map added a third box, 3482,2499 3502×2990, drawn in yellow over the north half of the campus. The tile line for that box is 217,156 220×188, which matches the pixels. Copy changed the button to Copied.
+**Left:** Nothing committed. Walking zoom is restored only when God closes. The copied text is now one block per box, with an index, so an older single `GOD x y w h` line is still readable but new copies include the index.
+
+## 2026-12-02 17:20 · Shiv Ganga canal from source photos
+**Asked:** Source images for Shiv Ganga and correct the map to match them.
+**Did:** Did not rerun blueprint, beautify, roundabout, or extend_campus. Did not download Esri or Google tiles.
+- Saved a reference pack at `art/reference_shivganga/`. The layout comes from the Birla Education Trust page: a circular canal 400 yards around (the circumference, about 116 m across) and 40 feet wide, with a cottage in the middle, next to the Saraswati temple. Their photo (`_look_only/bet_shivganga.jpg`, their copyright, not shipped) shows the ring of water, white bridges, a red walk, and a green-roofed cottage. Wikimedia aerials of the campus were saved in `_raw/`; the 2014 shot is the clock tower and does not show the canal.
+- `tools/v4/shivganga.py` clears the footway maze on those grounds and writes a `canal` object centred on the cottage placeholder (4736, 8144). `tiled_to_game.py` paints the water (blocked), four bridges, the dirt walk, and a dirt path north toward the temple. Palette colours only, hard edges.
+- An unnamed 25 m block (OSM w418542799) sat across the west bridge. It now sits on the lawn at (4192, 7888). The cottage placeholder stays in the middle of the island. One street prop that sat in the ring was removed. The Shiv Ganga walker was moved off the water onto the north bank (4646, 7785)–(4826, 7785).
+**Files:** `tools/v4/shivganga.py`, `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1710-shivganga.tmj` (the map before this), `data/phase1_slots.json`, `game/public/sprites/npcs.json`, `art/reference_shivganga/`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/shivganga.py` then `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458). Ran three times as the ring, the lawn collar, and the north path were corrected.
+**Checked:** Crops of `data/debug/game_render.png` show the ring, the four bridges, the walk, the north path, and the cottage. Water at (4956, 7924) blocks; the east bridge, the west bridge, the north walk, and the island can be stood on. The cottage blocks. In the game at http://127.0.0.1:5179/ the player stands on the island inside the ring, with the temple buildings to the north.
+**Left:** The cottage and the statue are still placeholders. Paths farther south of the lawn collar are the campus paths, left as drawn. Nothing committed. A later `blueprint.py --force` would wipe this ring; rebuild it with `shivganga.py`.
