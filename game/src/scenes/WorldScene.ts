@@ -65,6 +65,9 @@ export class WorldScene extends Phaser.Scene {
   /** the opening fade has finished, so Enter may bring the card back */
   private cardAway = false;
   private walkers: Walker[] = [];
+  /** the canal current. It stays on the first frame until Shiv Ganga is on screen. */
+  private canal: { sprite: Phaser.GameObjects.Sprite; key: string }[] = [];
+  private canalOn = false;
 
   constructor() { super('world'); }
 
@@ -90,8 +93,13 @@ export class WorldScene extends Phaser.Scene {
       });
     }
     for (const p of w.animProps ?? []) {
+      const key = `anim_${p.k}`;
       const s = this.add.sprite(p.x, p.y, `anim_${p.k}`, 0).setOrigin(0).setDepth(p.depth);
-      s.play({ key: `anim_${p.k}`, startFrame: Math.floor(Math.random() * w.anims[p.k].frames) });
+      if (p.k.startsWith('canal')) {
+        this.canal.push({ sprite: s, key });
+      } else {
+        s.play({ key, startFrame: Math.floor(Math.random() * w.anims[p.k].frames) });
+      }
     }
 
     // collision grid (8 px cells)
@@ -438,6 +446,7 @@ export class WorldScene extends Phaser.Scene {
     this.place();
     if (vx || vy) this.maybeRustle();
     this.updateZone();
+    this.updateCanal();
     this.updateRadar();
   }
 
@@ -479,6 +488,21 @@ export class WorldScene extends Phaser.Scene {
     const name = this.zoneAt(x, y)?.name ?? '';
     if (name && name !== this.zoneName) this.showBanner(name);
     this.zoneName = name;
+  }
+
+  /** the current plays only while the canal is inside the main camera */
+  private updateCanal() {
+    const view = this.cameras.main.worldView;
+    const here = this.canal.some((c) => {
+      const b = c.sprite.getBounds();
+      return b.right > view.x && b.x < view.right && b.bottom > view.y && b.y < view.bottom;
+    });
+    if (here === this.canalOn) return;
+    this.canalOn = here;
+    for (const c of this.canal) {
+      if (here) c.sprite.play(c.key);
+      else { c.sprite.stop(); c.sprite.setFrame(0); }
+    }
   }
 
   private setupHud() {

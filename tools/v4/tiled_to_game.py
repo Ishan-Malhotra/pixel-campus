@@ -16,7 +16,7 @@ What it reads (tiled/maps/<area>.tmj):
                                 `flowerbed` polygons: a bougainvillea bed with a stone kerb (solid)
                                 `roadline` polylines: a dashed white centre line on a road (walkable)
                                 `canal` point: a circular water ring (solid). The water is the current tiles in
-                                art/pieces/water (east, west, north, south), one frame, laid so the current runs
+                                art/pieces/water (east, west, north, south), all eight frames, so the waves move
                                 clockwise around the ring. Four white bridges, a stone walk, and the garden inside
                                 (rings, radial paths, an octagonal pad). Properties r_in, r_out, walk, bridge (px)
                                 and north (y of a path spur)
@@ -440,28 +440,30 @@ def draw_roadline(rgb, pts, dash=8, gap=8):
     rgb[m] = KERB_W
 
 
-def canal_currents():
-    """one frame of each current tile. The sheets are eight 16px frames, stored at 2x.
-    Water is not animated (only flags and grass are), so the first frame is the current."""
-    tiles = []
+def canal_sheets():
+    """all eight frames of each current tile. The sheets are stored at 2x. Order is east, west, south, north."""
+    sheets = []
     for name in ('east', 'west', 'south', 'north'):
         src = np.array(Image.open(f'art/pieces/water/current_{name}.png').convert('RGB'))
         src = src[::2, ::2]
-        tiles.append(src[:, :T])
-    return np.stack(tiles)
+        sheets.append(np.stack([src[:, i * T:(i + 1) * T] for i in range(src.shape[1] // T)]))
+    return np.stack(sheets)
 
 
-CANAL_CURRENTS = None
+CANAL_SHEETS = None
+CANAL_PAINT = []          # water pixels in the tiles' own colours, put back after the palette snap
+CANAL_ANIMS = []          # (x, y, eight RGBA frames) played as the moving current
 
 
 def draw_canal(rgb, c):
     """a circular canal. The water is the current tiles, clockwise around the ring: east along the
     north bank, south down the east bank, west along the south bank, north up the west bank.
-    Inside the ring, the satellite of Shiv Ganga: a stone promenade, two garden bands split by radial
-    paths, and an octagonal pad east of the cottage. Water blocks. The walk and the garden paths do not."""
-    global CANAL_CURRENTS
-    if CANAL_CURRENTS is None:
-        CANAL_CURRENTS = canal_currents()
+    All eight frames play, so the waves move. Inside the ring, the satellite of Shiv Ganga: a stone
+    promenade, two garden bands split by radial paths, and an octagonal pad east of the cottage.
+    Water blocks. The walk and the garden paths do not."""
+    global CANAL_SHEETS
+    if CANAL_SHEETS is None:
+        CANAL_SHEETS = canal_sheets()
     cx, cy = float(c['x']), float(c['y'])
     r_in, r_out = float(c['r_in']), float(c['r_out'])
     walk, half = float(c.get('walk', 32)), float(c.get('bridge', 36)) / 2
@@ -521,7 +523,20 @@ def draw_canal(rgb, c):
     out[(walk_m | spur) & ((dist < r_out + 2) | (np.abs(np.abs(dx) - half) < 1.2))] = STONE_DK
     # east/west banks carry the current north and south; north/south banks carry it east and west
     side = np.where(np.abs(dx) >= np.abs(dy), np.where(dx >= 0, 2, 3), np.where(dy < 0, 0, 1))
-    out[water] = CANAL_CURRENTS[side[water], yy[water] % T, xx[water] % T]
+    out[water] = CANAL_SHEETS[side[water], 0, yy[water] % T, xx[water] % T]
+    CANAL_PAINT.append((y0, x0, water.copy(), out[water].copy()))
+    ys, xs = np.nonzero(water)
+    yA, yB = int(ys.min()), int(ys.max()) + 1
+    xA, xB = int(xs.min()), int(xs.max()) + 1
+    sub_w, sub_side = water[yA:yB, xA:xB], side[yA:yB, xA:xB]
+    sub_yy, sub_xx = yy[yA:yB, xA:xB], xx[yA:yB, xA:xB]
+    frames = []
+    for f in range(CANAL_SHEETS.shape[1]):
+        fr = np.zeros(sub_w.shape + (4,), np.uint8)
+        fr[sub_w, :3] = CANAL_SHEETS[sub_side[sub_w], f, sub_yy[sub_w] % T, sub_xx[sub_w] % T]
+        fr[sub_w, 3] = 255
+        frames.append(fr)
+    CANAL_ANIMS.append((x0 + xA, y0 + yA, frames))
     out[bridge] = (202, 210, 214)
     rail = bridge & (((np.abs(np.abs(dy) - half) < 1.2) & (np.abs(dy) >= np.abs(dx))) |
                      ((np.abs(np.abs(dx) - half) < 1.2) & (np.abs(dx) > np.abs(dy))))
@@ -712,6 +727,9 @@ if L_sh and L_sh.get('objects'):
         uq, inv = np.unique(want, axis=0, return_inverse=True)
         snapped = pal_[np.argmin(((uq[:, None, :] - pal_[None, :, :]) ** 2).sum(axis=2), axis=1)]
         base[..., :3][dk] = snapped[inv.ravel()].astype(np.uint8)
+for y0, x0, water, colours in CANAL_PAINT:       # the current tiles, not the palette grey the snap makes of their blues
+    view = base[y0:y0 + water.shape[0], x0:x0 + water.shape[1]]
+    view[water, :3] = colours
 for _, img, x, y in sorted(drawables, key=lambda d: d[0]):
     blend(base, img, x, y)
 
@@ -764,6 +782,23 @@ def save_anim(key, frames, fps):
     anims[key] = {'w': w, 'h': h, 'frames': len(frames), 'fps': fps}
     first_frame[key] = frames[0]
 
+
+def save_anim_grid(key, frames, fps, cols):
+    """like save_anim, but wrapped so a wide sheet stays under a 4096px texture."""
+    h, w = frames[0].shape[:2]
+    rows = math.ceil(len(frames) / cols)
+    sheet = np.zeros((rows * h, cols * w, 4), np.uint8)
+    for i, f in enumerate(frames):
+        r, c = divmod(i, cols)
+        sheet[r * h:(r + 1) * h, c * w:(c + 1) * w] = f
+    Image.fromarray(sheet).save(f'{OUT}/props/{key}.png')
+    anims[key] = {'w': w, 'h': h, 'frames': len(frames), 'fps': fps}
+    first_frame[key] = frames[0]
+
+
+for i, (x, y, frames) in enumerate(CANAL_ANIMS):
+    save_anim_grid(f'canal_{i}', frames, 4, 4)
+    anim_props.append({'k': f'canal_{i}', 'x': int(x), 'y': int(y), 'depth': -0.5})
 
 for i, (img, x, y) in enumerate(anim_flags):
     save_anim(f'flag_{i}', flag_frames(img), 8)

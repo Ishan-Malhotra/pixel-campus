@@ -1739,3 +1739,88 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Checked:** No forest picture is within 32 px of a building picture. The crop of the marked row shows grass between the trees and the roofs. The front tree's base is the rounded boundary, tucked into the foliage.
 **Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
 
+## 2026-12-04 00:51 · Canal keeps the current tiles' own blues
+**Asked:** The canal is not using the current tiles. It is much darker than they are.
+**Did:** The tiles were painted, then the map's palette snap replaced their blues with grey. Those water pixels are now put back, after the snap and the shadow darkening, in the colours of the tiles themselves: (57, 82, 164), (65, 90, 189), (82, 106, 213), (106, 131, 213), (139, 164, 222). The rest of the map still uses the palette. The current direction is unchanged.
+**Files:** `tools/v4/tiled_to_game.py`, game export, `data/debug/shiv_garden.png`, `data/debug/current_north_bank.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 23543 unique tiles, spawn 4534, 3458).
+**Checked:** The water pixels in the ring match the east tile's colours, counted above. The north-bank crop is the blue wave, not the grey one.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-04 01:27 · The canal waves play the current sheets
+**Asked:** Animate the water so the waves move, using the given current tiles.
+**Did:** Each sheet is eight frames. All eight are played at 8 fps on one sprite over the ring (`canal_0`, 685×685, depth -0.5, just above the ground and under the player). The frame for a pixel is the east, west, south, or north tile, the same clockwise split as before, and only the water pixels are opaque, so the bridges, the walk, and the garden stay put. The sheet is wrapped 4×2 so it stays under a 4096px texture. The ground under it still holds the first frame, in the tiles' own blues. Did not rerun blueprint.
+**Files:** `tools/v4/tiled_to_game.py`, `game/public/props/canal_0.png`, `game/public/maps/main.meta.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** `canal_0` is 8 frames at 8 fps, sheet 2740×1370. Frame 0 and frame 3 differ in 111876 pixels. The opaque colours are the tile blues, starting with (57, 82, 164). The sprite sits at (4194, 7802).
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see the waves move.
+
+## 2026-12-04 01:33 · Slower current, and only at Shiv Ganga
+**Asked:** Slow the wave animation down, and start it only once the player enters the area.
+**Did:** The current is 4 fps instead of 8. The sprite is created on the first frame and does not play. While the player is inside a zone named Shiv Ganga, or within 96 px of one (so the walk around the canal counts), the frames play. Leaving stops it and puts the first frame back. The clock-tower spawn is outside that box, so the water is still when the game opens. `npx tsc --noEmit` passed. Did not re-export the map; the fps change is in `main.meta.json` and in `tiled_to_game.py` for the next export.
+**Files:** `game/src/scenes/WorldScene.ts`, `game/public/maps/main.meta.json`, `tools/v4/tiled_to_game.py`, `HANDOFF.md`.
+**Commands:** `npx tsc --noEmit` in `game/` (clean).
+**Checked:** The typecheck is clean. The canal sprite is not played in `create`. `updateCanal` compares `this.pos` with the Shiv Ganga zones padded by 96 px.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. The waves were not watched in the running game.
+
+## 2026-12-04 01:40 · Canal trigger checked in the running game
+**Did:** At the porch the current sprite is on frame 0 and not playing, at 4 fps. Putting the player on the island and on the north walk starts it. Putting the player back at the porch stops it and returns frame 0.
+**Checked:** In the game at http://127.0.0.1:5179/, scene `world`, sprite `canal_0`.
+
+## 2026-12-04 01:39 · Current starts when the canal is on screen
+**Asked:** Trigger the waves only when Shiv Ganga appears on the main screen.
+**Did:** The zone test is gone. Each frame, the canal sprite's box is compared with the main camera. The waves play while that box overlaps the screen, and they return to the first frame when it does not. The big map does not count; only the walking view does. Speed stays 4 fps.
+**Files:** `game/src/scenes/WorldScene.ts`, `HANDOFF.md`.
+**Commands:** none yet. The check is in the running game.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-04 01:42 · On-screen trigger checked
+**Checked:** In the running game the view is 843 px tall. With the canal's top at y 7802, a view ending at 7762 leaves the waves stopped on frame 0. A view ending at 7832, so the top of the canal is on screen, starts them. Back at the porch they stop again.
+
+## 2026-12-04 01:45 · Cypress out of the canal
+**Asked:** Remove the tree in the water at GOD 4202,8023 68×72 (tile 262,501 5×5).
+**Did:** That tree was one old cypress crown on the above layer, tile (263, 504), gid 166, image 48×48 drawn up from the bottom of the cell. Cleared that cell. No trunk object sat under it. Did not rerun forest or blueprint.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/tree_in_water.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The box in `game_render.png` is water. The conifer is gone. 54 green pixels remain on the lawn edge of the box, not a tree.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-04 01:50 · Thick forest on two marked lawns
+**Asked:** Place a thick forest at GOD 6469,4283 574×180, and also at GOD 6426,3660 27×1 and GOD 6189,3195 278×469. Remove the trees and buildings already there.
+**Did:** `place_marked` in `forest.py` clears tree-sized props whose pictures cross those lawns, and the two houses in the north lawn (`house-w360851301`, `house-w1472131353`). It then plants the same sheet trees in straight rows. A tree is skipped when its picture would cross the road on the east edge. The one-pixel strip sits on the south edge of the north lawn, so that row covers it. Hedges and lamps along the road stay.
+**Files:** `tools/v4/forest.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-0150-marked.tmj`, game export, `data/debug/forest_east.png`, `data/debug/forest_north.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py --marked` (58 trees, 8 with a base, 2 buildings, 8 old trees). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6594 upright props, spawn 4534, 3458).
+**Checked:** Both crops show a solid block of the sheet trees. The road to the east of each lawn is empty. No tree picture sits on a non-grass tile. No building remains inside either box.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. A later full `forest.py` run keeps these stands. `blueprint.py --force` wipes them; run `forest.py` again after.
+
+## 2026-12-04 01:50 · Mark La Casa Pizzeria
+**Asked:** Mark La Casa Pizzeria on the map.
+**Did:** Not in C'not OSM (it's town / Vatika). Plus Code 9H8R+8J → 28.36575, 75.5915 → map ~(7034,2687), ~485 m NE of the clock tower — matches the old town landmark (440,-200). Nearest footprint OSM `w419419943` / house stamp id 38363 at (6972,2728). Renamed that building and its slot to La Casa Pizzeria; added events zone (6956,2712) 136×128 so the in-game banner fires. Did not change the purple-door art.
+**Files:** `tiled/maps/phase1.tmj`, `phase1.backup-0150-la-casa.tmj`, `data/phase1_slots.json`, game export, `data/debug/la_casa_on_site_2x.png`, `HANDOFF.md`.
+**Commands:** in-place map edit; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (83 zones).
+**Checked:** `main.meta.json` has zone La Casa Pizzeria; debug crop around the house.
+**Left:** Nothing committed. Dedicated pizzeria art still missing. Reload and walk to tile ~435,171 (east of LTC / faculty houses) to see the banner.
+
+## 2026-12-04 01:54 · Tree out of the road in front of Shankar
+**Asked:** There is a tree sitting in the middle of the road at GOD 4830,6031 77×116. Remove it.
+**Did:** That was the street tree `ext:Shankar Bhawan` (gid 101, `tree_street_b.png`, 81×86) with its foot at (4832, 6126), plus a 12×8 collision box under the trunk. Both are gone. The cell under the trunk was a tree-pit tile on grass; it is the neighbouring road tile again (decor 174). The trees on the two pavements stay.
+**Files:** `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-0154-road-tree.tmj`, game export, `data/debug/road_tree.png`, `HANDOFF.md`.
+**Commands:** removed the prop and the collision. Set decor tile (304, 382) from 125 to 174. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6593 upright props, spawn 4534, 3458).
+**Checked:** The crop of the road shows the centre line empty. The first export still had a tan pit where the trunk was; the second export, after the pit was replaced, is continuous paving. The pavement trees on both sides are still there.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-04 02:00 · Stumps on every front tree
+**Asked:** Some placed trees have no stump. Fix it, and do not make this error again.
+**Did:** The placer treated a grid spot as "a tree is under this one" even when that spot was later skipped, and when the taller stump would not fit it fell back to the short open crown. `with_stump` in `forest.py` is now the only rule, used by the main forest, the Connaught rows, and the marked lawns. Rows are walked from the front backward. A short crown is used only when another forest tree was actually planted under it. If the stump will not sit on the grass, that tree is skipped and the one behind is tested as the new front. The crown cut and the base splice were not changed.
+**Files:** `tools/v4/forest.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-0200-forest.tmj`, game export, `data/debug/stump_frontrow.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py` (430 trees, 62 with a base; Connaught 50/11; marked 56/11). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6559 upright props, spawn 4534, 3458).
+**Checked:** Every short crown on the map has a forest tree under it (0 open fronts). The zoomed front row of the east lawn ends in the dark rounded base, and the road beside it is still clear.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-04 02:05 · Forest skill for later agents
+**Asked:** Write a skill so agents make good forests when needed: complete tops, stumps when needed, no half rendering, and forests only where required.
+**Did:** Added `.cursor/skills/place-forest/SKILL.md`. It tells an agent to use the two existing sprites (short crown gid 547, full stump gid 548), to choose the stump with `with_stump` from trees actually planted, to skip a tree whose stump would leave the grass, and to keep roads and the roof gap open. It lists the cuts that caused the shadow cap, the half render, the pasted mound, and the open front, and says not to repeat them. A sentence in the HANDOFF forest bullet points at the skill. No map change.
+**Files:** `.cursor/skills/place-forest/SKILL.md`, `HANDOFF.md`.
+**Commands:** none.
+**Checked:** The skill matches `load_trees` and `with_stump` in `tools/v4/forest.py`.
+**Left:** Nothing committed. The skill loads for agents on this repo.

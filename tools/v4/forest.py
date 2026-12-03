@@ -141,6 +141,19 @@ def trunk_box(clump):
     return max(0, cx - 5), max(0, foot - 7), 10, 8
 
 
+def with_stump(x, y, step_y, short, full, extra, planted, fits):
+    """a tree with another forest tree under it can stay short.
+    The one in front, and any tree on its own, keeps the stump.
+    If the stump will not fit, the tree is not planted: an open crown is
+    never used as the front of a stand."""
+    if (x, y + step_y) in planted:
+        return short, y
+    foot = y + extra
+    if fits(x, foot, full):
+        return full, foot
+    return None
+
+
 def sprite_in_zone(left, top, w, h, zone):
     """the whole picture sits on forest ground, so it cannot cover a building"""
     if w <= 0 or h <= 0:
@@ -514,18 +527,18 @@ def place_cnot(M):
     oid = M['nextobjectid']
     placed = full_n = 0
     covered = np.zeros_like(g, bool)
-    for x, y in spots:
-        below = (x, y + step_y) in have
-        spr = short if below else full
-        foot = y if below else y + extra
+    planted = set()
+    def fits(cx, foot, spr):
+        return on_grass(int(cx - spr.shape[1] // 2), foot, spr.shape[1], spr.shape[0])
+    for x, y in sorted(spots, key=lambda p: -p[1]):
+        if not fits(x, y, short):
+            continue
+        picked = with_stump(x, y, step_y, short, full, extra, planted, fits)
+        if picked is None:
+            continue
+        spr, foot = picked
+        planted.add((x, y))
         left = int(x - spr.shape[1] // 2)
-        if not on_grass(left, foot, spr.shape[1], spr.shape[0]):
-            if below:
-                continue
-            spr, foot = short, y
-            left = int(x - spr.shape[1] // 2)
-            if not on_grass(left, foot, spr.shape[1], spr.shape[0]):
-                continue
         props['objects'].append({
             'id': oid, 'name': 'forest', 'type': 'prop', 'gid': gid if spr is short else gid + 1,
             'x': left, 'y': int(foot),
@@ -562,6 +575,149 @@ def place_cnot(M):
             walls += 1
     M['nextobjectid'] = oid
     print(f'connaught rows: {placed} trees, {full_n} with a base, removed {old} old trees, {crowns} crowns, {walls} solid rows')
+
+
+def place_marked(M):
+    """a thick stand on the marked lawns. Trees and buildings already there come out.
+    The road along the edge stays, and a tree is not placed if its picture would cross it."""
+    boxes = [(6469, 4283, 574, 180), (6426, 3660, 27, 1), (6189, 3195, 278, 469)]
+    g = np.array(next(L['data'] for L in M['layers'] if L['name'] == 'ground'), np.uint32).reshape(M['height'], M['width']) & 0x1FFFFFFF
+    d = np.array(next(L['data'] for L in M['layers'] if L['name'] == 'decor'), np.uint32).reshape(M['height'], M['width']) & 0x1FFFFFFF
+    tuft = set(range(207, 217))
+
+    def grass(tx, ty):
+        if not (0 <= ty < g.shape[0] and 0 <= tx < g.shape[1]):
+            return False
+        if int(g[ty, tx]) not in GRASS:
+            return False
+        dec = int(d[ty, tx])
+        return dec == 0 or dec in tuft
+
+    def in_box(cx, cy):
+        return any(x <= cx <= x + w and y <= cy <= y + h for x, y, w, h in boxes)
+
+    def hits(ox, oy, ow, oh, foot=True):
+        top = oy - oh if foot else oy
+        bottom = oy if foot else oy + oh
+        return any(not (ox + ow < x or ox > x + w or bottom < y or top > y + h) for x, y, w, h in boxes)
+
+    bld = next(L for L in M['layers'] if L['name'] == 'buildings')
+    kept, houses = [], 0
+    for o in bld['objects']:
+        w, h = int(o.get('width') or 0), int(o.get('height') or 0)
+        if w >= 8 and h >= 8:
+            top = o['y'] - h if 'gid' in o else o['y']
+            if hits(o['x'], top, w, h, foot=False):
+                houses += 1
+                continue
+        kept.append(o)
+    bld['objects'] = kept
+
+    props = next(L for L in M['layers'] if L['name'] == 'props')
+    kept, old = [], 0
+    for o in props['objects']:
+        if 'gid' in o:
+            ow, oh = o.get('width') or 16, o.get('height') or 16
+            treeish = o.get('name') == 'tree' or (o.get('name') == 'bty:hostels' and ow >= 40)
+            centre = in_box(o['x'] + ow / 2, o['y'])
+            if (o.get('name') == 'forest' and centre) or (treeish and hits(o['x'], o['y'], ow, oh)):
+                old += 1
+                continue
+        kept.append(o)
+    props['objects'] = kept
+
+    above = next(L for L in M['layers'] if L['name'] == 'above')
+    adata, AW, crowns = above['data'], above['width'], 0
+    for x, y, w, h in boxes:
+        for ty in range(y // T, (y + max(h, 1)) // T + 1):
+            for tx in range(x // T, (x + w) // T + 1):
+                if 0 <= ty < above['height'] and 0 <= tx < AW and adata[ty * AW + tx] & 0x1FFFFFFF:
+                    adata[ty * AW + tx] = 0
+                    crowns += 1
+    above['data'] = adata
+    shadows = next(L for L in M['layers'] if L['name'] == 'shadows')
+    shadows['objects'] = [o for o in shadows['objects']
+                          if not ((o.get('width') or 0) >= 20 and hits(o['x'], o['y'], o.get('width') or 16, o.get('height') or 16, foot=False))]
+
+    trees = load_trees()
+    gid = next(t['firstgid'] for t in M['tilesets'] if str(t.get('source', '')).endswith('forest.tsj'))
+    short, full = trees
+    step_x, step_y = short.shape[1], int(short.shape[0] * 0.72)
+    extra = full.shape[0] - short.shape[0]
+    rects = building_rects(M)
+
+    def on_grass(x, foot, w, h):
+        top = foot - h
+        for ty in range(int(top) // T, int(foot - 1) // T + 1):
+            for tx in range(int(x) // T, int(x + w - 1) // T + 1):
+                if not grass(tx, ty):
+                    return False
+        for bx, by, bw, bh in rects:
+            if not (x + w < bx - 2 * T or x > bx + bw + 2 * T or foot < by - 2 * T or top > by + bh + 2 * T):
+                return False
+        return True
+
+    spots = []
+    y = short.shape[0]
+    while y < M['height'] * T:
+        x = short.shape[1]
+        while x < M['width'] * T:
+            if in_box(x, y):
+                spots.append((x, y))
+            x += step_x
+        y += step_y
+    have = set(spots)
+    oid = M['nextobjectid']
+    placed = full_n = 0
+    covered = np.zeros_like(g, bool)
+    planted = set()
+    def fits(cx, foot, spr):
+        return on_grass(int(cx - spr.shape[1] // 2), foot, spr.shape[1], spr.shape[0])
+    for x, y in sorted(spots, key=lambda p: -p[1]):
+        if not fits(x, y, short):
+            continue
+        picked = with_stump(x, y, step_y, short, full, extra, planted, fits)
+        if picked is None:
+            continue
+        spr, foot = picked
+        planted.add((x, y))
+        left = int(x - spr.shape[1] // 2)
+        props['objects'].append({
+            'id': oid, 'name': 'forest', 'type': 'prop', 'gid': gid if spr is short else gid + 1,
+            'x': left, 'y': int(foot),
+            'width': int(spr.shape[1]), 'height': int(spr.shape[0]),
+            'rotation': 0, 'visible': True,
+        })
+        oid += 1
+        placed += 1
+        full_n += spr is full
+        top = foot - spr.shape[0]
+        for ty in range(int(top) // T, int(foot - 1) // T + 1):
+            for tx in range(left // T, (left + spr.shape[1] - 1) // T + 1):
+                if grass(tx, ty) and in_box((tx + 0.5) * T, (ty + 0.5) * T):
+                    covered[ty, tx] = True
+    coll = next(L for L in M['layers'] if L['name'] == 'collision')
+    def inside(o):
+        return any(b[0] <= o['x'] and o['x'] + o['width'] <= b[0] + b[2]
+                   and b[1] <= o['y'] and o['y'] + o.get('height', T) <= b[1] + b[3] for b in boxes)
+    coll['objects'] = [o for o in coll['objects'] if not (o.get('name') == 'forest' and inside(o))]
+    walls = 0
+    for ty in range(covered.shape[0]):
+        tx = 0
+        while tx < covered.shape[1]:
+            if not covered[ty, tx]:
+                tx += 1
+                continue
+            x0 = tx
+            while tx < covered.shape[1] and covered[ty, tx]:
+                tx += 1
+            coll['objects'].append({'id': oid, 'name': 'forest', 'type': 'collision',
+                                     'x': x0 * T, 'y': ty * T, 'width': (tx - x0) * T, 'height': T,
+                                     'rotation': 0, 'visible': True})
+            oid += 1
+            walls += 1
+    M['nextobjectid'] = oid
+    print(f'marked forest: {placed} trees, {full_n} with a base, removed {houses} buildings, {old} old trees, {crowns} crowns, {walls} solid rows')
 
 
 def main():
@@ -613,22 +769,21 @@ def main():
             x += STEP_X
         y += STEP_Y
     oid = M['nextobjectid']
-    have = {(x, y) for x, y, tx, ty_ in spots}
     extra = trees[1].shape[0] - trees[0].shape[0]
     full_n = 0
-    for x, y, tx, ty_ in spots:
-        # a tree with another one under it can stay short; the one in front,
-        # and any tree on its own, keeps the closed base. The base hangs
-        # lower, so it is only used when that picture still clears the buildings.
-        below = (x, y + STEP_Y) in have
-        if below:
-            spr, foot = trees[0], y
-        else:
-            spr, foot = trees[1], y + extra
-            if not sprite_in_zone(x - spr.shape[1] // 2, foot - spr.shape[0], spr.shape[1], spr.shape[0], zone):
-                spr, foot = trees[0], y
-        if not sprite_in_zone(x - spr.shape[1] // 2, foot - spr.shape[0], spr.shape[1], spr.shape[0], zone):
+    planted = set()
+    def fits(cx, foot, spr):
+        return sprite_in_zone(int(cx - spr.shape[1] // 2), foot - spr.shape[0], spr.shape[1], spr.shape[0], zone)
+    for x, y, tx, ty_ in sorted(spots, key=lambda s: -s[1]):
+        # the one in front keeps the stump. A short crown is only used when
+        # another forest tree is actually planted under it.
+        if not fits(x, y, trees[0]):
             continue
+        picked = with_stump(x, y, STEP_Y, trees[0], trees[1], extra, planted, fits)
+        if picked is None:
+            continue
+        spr, foot = picked
+        planted.add((x, y))
         props['objects'].append({
             'id': oid, 'name': 'forest', 'type': 'prop', 'gid': gid if spr is trees[0] else gid + 1,
             'x': int(x - spr.shape[1] // 2), 'y': int(foot),
@@ -704,6 +859,7 @@ def main():
                           if not hits_box(o['x'], o['y'], o.get('width') or 16, o.get('height') or 16, foot=False)]
     dropped_sh = before_s - len(shadows['objects'])
     place_cnot(M)
+    place_marked(M)
     stamp = __import__('datetime').datetime.now().strftime('%H%M')
     backup = f'tiled/maps/phase1.backup-{stamp}-forest.tmj'
     shutil.copy(MAP, backup)
@@ -719,6 +875,14 @@ if __name__ == '__main__':
         place_cnot(M)
         stamp = __import__('datetime').datetime.now().strftime('%H%M')
         backup = f'tiled/maps/phase1.backup-{stamp}-cnot.tmj'
+        shutil.copy(MAP, backup)
+        json.dump(M, open(MAP, 'w'), separators=(',', ':'))
+        print('backup', backup)
+    elif '--marked' in sys.argv:
+        M = json.load(open(MAP))
+        place_marked(M)
+        stamp = __import__('datetime').datetime.now().strftime('%H%M')
+        backup = f'tiled/maps/phase1.backup-{stamp}-marked.tmj'
         shutil.copy(MAP, backup)
         json.dump(M, open(MAP, 'w'), separators=(',', ':'))
         print('backup', backup)
