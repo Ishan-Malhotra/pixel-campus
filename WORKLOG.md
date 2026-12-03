@@ -1824,3 +1824,11 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Commands:** none.
 **Checked:** The skill matches `load_trees` and `with_stump` in `tools/v4/forest.py`.
 **Left:** Nothing committed. The skill loads for agents on this repo.
+
+## 2026-12-04 02:08 · Pushed the forest map to main
+**Asked:** Commit and push everything to main.
+**Did:** Committed the forest stumps, the forest skill, the canal waves, La Casa, and the street tree taken out of the Shankar road, plus the map backups from those edits. Fast-forwarded `main` from `garden-3m-scale` and pushed it. The earlier unpushed commit on that branch went with it.
+**Files:** the live map, the game export, `tools/v4/forest.py`, `tools/v4/tiled_to_game.py`, `game/src/scenes/WorldScene.ts`, `.cursor/skills/place-forest/SKILL.md`, `HANDOFF.md`, `WORKLOG.md`.
+**Commands:** `git commit` on `garden-3m-scale` (`394b845`), `git merge --ff-only garden-3m-scale` on `main`, `git push origin main`.
+**Checked:** `main` matches `origin/main` at `394b845`.
+**Left:** `garden-3m-scale` is still two commits ahead of its own remote. It was not pushed.
