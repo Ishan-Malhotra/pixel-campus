@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"/>
+<title>NAB structure painter</title>
+<style>
+  html, body { margin: 0; background: #1a1a1a; color: #ddd; font: 14px/1.4 system-ui, sans-serif; }
+  #bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 12px; background: #111; align-items: center; }
+  button, select { background: #333; color: #eee; border: 1px solid #555; padding: 6px 10px; cursor: pointer; }
+  button:hover { background: #444; }
+  #wrap { overflow: auto; height: calc(100vh - 48px); }
+  canvas { image-rendering: pixelated; cursor: crosshair; background: #000; }
+  #status { margin-left: auto; opacity: 0.8; }
+</style>
+<div id="bar">
+  <label>Tile <select id="tile"></select></label>
+  <label>Zoom <select id="zoom"><option>1</option><option selected>2</option><option>3</option></select></label>
+  <button id="save">Save map.json</button>
+  <button id="export">Download map.json</button>
+  <span id="status">loading…</span>
+</div>
+<div id="wrap"><canvas id="c"></canvas></div>
+<script>
+const T = 16;
+let map, tileset, meta, sheet, zoom = 2, brush = 0;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+async function load() {
+  map = await (await fetch('map.json')).json();
+  meta = await (await fetch('tileset.json')).json();
+  sheet = new Image();
+  sheet.src = 'tileset.png';
+  await sheet.decode();
+  const sel = document.getElementById('tile');
+  meta.tiles.filter(t => t.category === 'structure' || t.category === 'colonnade' || t.category === 'plant')
+    .forEach(t => {
+      const o = document.createElement('option');
+      o.value = t.id + 1;
+      o.textContent = t.name;
+      sel.appendChild(o);
+    });
+  const empty = document.createElement('option');
+  empty.value = 0; empty.textContent = '(erase)'; sel.insertBefore(empty, sel.firstChild);
+  brush = +sel.value;
+  sel.onchange = () => brush = +sel.value;
+  document.getElementById('zoom').onchange = e => { zoom = +e.target.value; draw(); };
+  canvas.oncontextmenu = e => e.preventDefault();
+  canvas.onmousedown = paint;
+  canvas.onmousemove = e => { if (e.buttons) paint(e); };
+  document.getElementById('save').onclick = save;
+  document.getElementById('export').onclick = download;
+  draw();
+  document.getElementById('status').textContent = map.width + '×' + map.height + ' · structure layer';
+}
+
+function layer(name) { return map.layers.find(l => l.name === name); }
+
+function draw() {
+  const W = map.width, H = map.height;
+  canvas.width = W * T * zoom;
+  canvas.height = H * T * zoom;
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#3f7619';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (const lname of ['ground', 'structure', 'above']) {
+    const L = layer(lname);
+    for (let i = 0; i < L.data.length; i++) {
+      const gid = L.data[i]; if (!gid) continue;
+      const tid = gid - 1;
+      const sx = (tid % meta.columns) * T, sy = Math.floor(tid / meta.columns) * T;
+      const dx = (i % W) * T * zoom, dy = Math.floor(i / W) * T * zoom;
+      ctx.drawImage(sheet, sx, sy, T, T, dx, dy, T * zoom, T * zoom);
+    }
+  }
+  // grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath();
+  for (let x = 0; x <= W; x++) { ctx.moveTo(x * T * zoom, 0); ctx.lineTo(x * T * zoom, H * T * zoom); }
+  for (let y = 0; y <= H; y++) { ctx.moveTo(0, y * T * zoom); ctx.lineTo(W * T * zoom, y * T * zoom); }
+  ctx.stroke();
+}
+
+function paint(e) {
+  const rect = canvas.getBoundingClientRect();
+  const tx = Math.floor((e.clientX - rect.left) / (T * zoom));
+  const ty = Math.floor((e.clientY - rect.top) / (T * zoom));
+  if (tx < 0 || ty < 0 || tx >= map.width || ty >= map.height) return;
+  const L = layer('structure');
+  const gid = e.button === 2 ? 0 : brush;
+  L.data[ty * map.width + tx] = gid;
+  // keep collision in sync
+  const C = layer('collision');
+  const blocks = gid && meta.tiles[gid - 1] && meta.tiles[gid - 1].blocks;
+  C.data[ty * map.width + tx] = blocks ? gid : 0;
+  draw();
+  document.getElementById('status').textContent = `painted ${tx},${ty} → ${gid}`;
+}
+
+function download() {
+  const blob = new Blob([JSON.stringify(map)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'map.json';
+  a.click();
+}
+
+async function save() {
+  // browser pages cannot write the repo; download instead and tell the user
+  download();
+  document.getElementById('status').textContent =
+    'Downloaded map.json — drop it on art/nab/map.json, then: python3 tools/v4/nab_map.py --place';
+}
+
+load().catch(err => { document.getElementById('status').textContent = String(err); });
+</script>

@@ -80,10 +80,12 @@ export function parseGod(text: string): Rect[] {
 export interface GodPanel {
   rects: Rect[];
   active: number;
+  painterOpen: boolean;
   setOpen(on: boolean): void;
   setCursor(x: number, y: number): void;
   setRects(rects: Rect[], active: number): void;
   setZoomLabel(text: string): void;
+  setPainterOpen(on: boolean): void;
 }
 
 export function mountGodPanel(
@@ -92,6 +94,7 @@ export function mountGodPanel(
     onShow: (r: Rect) => void;
     onChange: () => void;
     onZoom: (dir: number) => void;
+    onPainter?: (on: boolean) => void;
   },
 ): GodPanel {
   const root = document.createElement('div');
@@ -115,6 +118,7 @@ export function mountGodPanel(
       <button type="button" id="god-copy">Copy</button>
       <button type="button" id="god-show">Show</button>
       <button type="button" id="god-remove">Remove</button>
+      <button type="button" id="god-nab">NAB paint</button>
     </div>`;
   hud.append(root);
   const btn = document.createElement('button');
@@ -123,14 +127,27 @@ export function mountGodPanel(
   btn.textContent = 'God';
   hud.append(btn);
 
+  const painter = document.createElement('div');
+  painter.id = 'god-painter';
+  painter.hidden = true;
+  painter.innerHTML = `
+    <div id="god-painter-bar">
+      <span>NAB painter</span>
+      <button type="button" id="god-painter-close">Close</button>
+    </div>
+    <iframe id="god-painter-frame" title="NAB structure painter" src="/nab/painter.html"></iframe>`;
+  hud.append(painter);
+
   const field = (id: string) => root.querySelector(id) as HTMLInputElement;
   const panel: GodPanel = {
     rects: [],
     active: -1,
+    painterOpen: false,
     setOpen(on) {
       root.hidden = !on;
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (!on) panel.setPainterOpen(false);
     },
     setCursor(x, y) {
       root.querySelector('#god-cursor')!.textContent =
@@ -144,6 +161,12 @@ export function mountGodPanel(
       panel.active = active;
       paintList();
       paintFields();
+    },
+    setPainterOpen(on) {
+      panel.painterOpen = on;
+      painter.hidden = !on;
+      root.classList.toggle('painter-open', on);
+      hooks.onPainter?.(on);
     },
   };
 
@@ -238,5 +261,7 @@ export function mountGodPanel(
   });
   root.querySelector('#god-out')!.addEventListener('click', () => hooks.onZoom(-1));
   root.querySelector('#god-in')!.addEventListener('click', () => hooks.onZoom(1));
+  root.querySelector('#god-nab')!.addEventListener('click', () => panel.setPainterOpen(true));
+  painter.querySelector('#god-painter-close')!.addEventListener('click', () => panel.setPainterOpen(false));
   return panel;
 }

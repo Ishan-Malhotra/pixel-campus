@@ -1,0 +1,39 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "saraswati_entrance",
+ "tilewidth": 508,
+ "tileheight": 379,
+ "tilecount": 1,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "topleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "type": "stamp",
+   "image": "../stamps/saraswati_entrance.png",
+   "imagewidth": 508,
+   "imageheight": 379,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "Saraswati Temple Entrance"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../stamps/saraswati_entrance_collision.png"
+    }
+   ]
+  }
+ ]
+}

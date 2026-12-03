@@ -1,0 +1,56 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "nab_outline",
+ "tilewidth": 256,
+ "tileheight": 1216,
+ "tilecount": 2,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "bottomleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../generated/nab/nab_west.png",
+   "imagewidth": 240,
+   "imageheight": 1216,
+   "properties": [
+    {
+     "name": "stamp",
+     "type": "string",
+     "value": "nab_west"
+    },
+    {
+     "name": "collision",
+     "type": "file",
+     "value": "../generated/nab/nab_west_collision.png"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "image": "../generated/nab/nab_east.png",
+   "imagewidth": 256,
+   "imageheight": 1216,
+   "properties": [
+    {
+     "name": "stamp",
+     "type": "string",
+     "value": "nab_east"
+    },
+    {
+     "name": "collision",
+     "type": "file",
+     "value": "../generated/nab/nab_east_collision.png"
+    }
+   ]
+  }
+ ]
+}

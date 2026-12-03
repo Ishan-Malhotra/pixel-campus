@@ -160,10 +160,11 @@ export class WorldScene extends Phaser.Scene {
       if (avatarPanelOpen()) backToMenu();
       else if (this.menuOpen) this.closeMenu();
       else if (this.mapOpen) this.closeMap();
+      else if (this.godOn && this.godPanel.painterOpen) this.godPanel.setPainterOpen(false);
       else if (this.godOn) this.toggleGod();
     });
     const dropGod = (ev: KeyboardEvent) => {
-      if (this.typing() || !this.godOn || this.menuOpen) return;
+      if (this.typing() || !this.godOn || this.menuOpen || this.godPanel.painterOpen) return;
       ev.preventDefault();
       this.removeActiveGod();
     };
@@ -175,7 +176,7 @@ export class WorldScene extends Phaser.Scene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.onGodMove(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.onGodUp(p));
     this.input.on('wheel', (_p: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
-      if (!this.godOn || this.menuOpen || this.mapOpen || this.typing()) return;
+      if (!this.godOn || this.menuOpen || this.mapOpen || this.typing() || this.godPanel.painterOpen) return;
       this.nudgeGodZoom(dy > 0 ? -1 : 1);
     });
     this.spawnWalkers();
@@ -264,7 +265,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private onGodDown(p: Phaser.Input.Pointer) {
-    if (!this.godOn || this.menuOpen || this.mapOpen) return;
+    if (!this.godOn || this.menuOpen || this.mapOpen || this.godPanel.painterOpen) return;
     const pt = this.worldPoint(p);
     const hit = this.hitGod(pt.x, pt.y);
     if (hit >= 0) {
@@ -277,7 +278,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private onGodMove(p: Phaser.Input.Pointer) {
-    if (!this.godOn || this.menuOpen || this.mapOpen) return;
+    if (!this.godOn || this.menuOpen || this.mapOpen || this.godPanel.painterOpen) return;
     const pt = this.worldPoint(p);
     this.godPanel.setCursor(pt.x, pt.y);
     const drag = this.godDrag;
@@ -373,6 +374,27 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
+  /**
+   * Another person is in the way. The box is the standing body (12 px wide, 12 px tall
+   * up from the feet), not just the toes, so you stop against the sprite.
+   * `self` is the one who is moving, so they do not block themselves. A body they
+   * already overlap does not count, so they can step back out.
+   */
+  private personInWay(x: number, y: number, hw: number, self: 'player' | Walker) {
+    const cx = self === 'player' ? this.pos.x : self.x;
+    const cy = self === 'player' ? this.pos.y : self.y;
+    const overlaps = (ox: number, oy: number, ohw: number, atx: number, aty: number) =>
+      atx - hw < ox + ohw && atx + hw > ox - ohw && aty - 12 < oy && aty > oy - 12;
+    const blocks = (ox: number, oy: number, ohw: number) =>
+      overlaps(ox, oy, ohw, x, y) && !overlaps(ox, oy, ohw, cx, cy);
+    if (self !== 'player' && blocks(this.pos.x, this.pos.y, 6)) return true;
+    for (const n of this.walkers) {
+      if (n === self) continue;
+      if (blocks(n.x, n.y, 6)) return true;
+    }
+    return false;
+  }
+
   update(_t: number, dtMs: number) {
     if (this.menuOpen) return;
     const dt = Math.min(dtMs, 50) / 1000;
@@ -397,8 +419,8 @@ export class WorldScene extends Phaser.Scene {
       const sp = this.onBike ? SPEED.bike : k.SHIFT.isDown ? SPEED.run : SPEED.walk;
       const dx = (vx / len) * sp * dt, dy = (vy / len) * sp * dt;
       const p = this.pos, x0 = p.x, y0 = p.y;
-      if (this.canStand(p.x + dx, p.y)) p.x += dx;
-      if (this.canStand(p.x, p.y + dy)) p.y += dy;
+      if (this.canStand(p.x + dx, p.y) && !this.personInWay(p.x + dx, p.y, 6, 'player')) p.x += dx;
+      if (this.canStand(p.x, p.y + dy) && !this.personInWay(p.x, p.y + dy, 6, 'player')) p.y += dy;
       // the legs keep pace with the ground actually covered: full speed when free, slower when sliding along a
       // wall, standing still when pushing straight into one
       const moved = Math.hypot(p.x - x0, p.y - y0) / (sp * dt);
@@ -646,20 +668,25 @@ export class WorldScene extends Phaser.Scene {
     this.updateRadar();
   }
 
-  /** a standable point at or near the click, so Fly never drops you inside a wall */
+  /** open ground, and not on top of a student */
+  private canLand(x: number, y: number) {
+    return this.canStand(x, y) && !this.personInWay(x, y, 6, 'player');
+  }
+
+  /** a standable point at or near the click, so Fly never drops you inside a wall or a student */
   private landingSpot(x: number, y: number): { x: number; y: number } | null {
-    if (this.canStand(x, y)) return { x, y };
+    if (this.canLand(x, y)) return { x, y };
     const step = this.w.collision.cell;
     const maxR = 24 * 16;
     for (let r = step; r <= maxR; r += step) {
       for (let dx = -r; dx <= r; dx += step) {
         for (const dy of [-r, r]) {
-          if (this.canStand(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+          if (this.canLand(x + dx, y + dy)) return { x: x + dx, y: y + dy };
         }
       }
       for (let dy = -r + step; dy <= r - step; dy += step) {
         for (const dx of [-r, r]) {
-          if (this.canStand(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+          if (this.canLand(x + dx, y + dy)) return { x: x + dx, y: y + dy };
         }
       }
     }
@@ -796,7 +823,7 @@ export class WorldScene extends Phaser.Scene {
       const step = Math.min(dist, r.speed * dt);
       const nx = n.x + (dx / dist) * step;
       const ny = n.y + (dy / dist) * step;
-      if (!this.canStand(nx, ny, false)) {
+      if (!this.canStand(nx, ny, false) || this.personInWay(nx, ny, 6, n)) {
         n.sign = n.sign > 0 ? -1 : 1;
         n.wait = 0.5;
         n.sprite.anims.stop();

@@ -1,0 +1,210 @@
+{
+  "dark_lawn": {
+    "palette": "lawn",
+    "rgb": [
+      63,
+      118,
+      25
+    ]
+  },
+  "light_olive_lawn": {
+    "palette": "lawn_olive",
+    "rgb": [
+      134,
+      146,
+      45
+    ]
+  },
+  "brown_walkway": {
+    "palette": "walk_brown",
+    "rgb": [
+      111,
+      91,
+      56
+    ]
+  },
+  "outer_wall_tan": {
+    "palette": "wall_tan",
+    "rgb": [
+      216,
+      211,
+      192
+    ]
+  },
+  "outer_wall_orange_rail": {
+    "palette": "rail_orange",
+    "rgb": [
+      214,
+      140,
+      60
+    ]
+  },
+  "grey_rooftop_strip": {
+    "palette": "roof_grey",
+    "rgb": [
+      135,
+      129,
+      116
+    ]
+  },
+  "dark_navy_gap": {
+    "palette": "navy",
+    "rgb": [
+      2,
+      24,
+      48
+    ]
+  },
+  "grey_beige_cross_walkway": {
+    "palette": "cross_walk",
+    "rgb": [
+      214,
+      207,
+      175
+    ]
+  },
+  "tan_pavilion_roof": {
+    "palette": "wall_tan",
+    "rgb": [
+      216,
+      211,
+      192
+    ]
+  },
+  "green_roof_block": {
+    "palette": "green_roof",
+    "rgb": [
+      63,
+      118,
+      25
+    ]
+  },
+  "navy_rectangle_tan_border": {
+    "palette": "panel_navy",
+    "rgb": [
+      2,
+      24,
+      48
+    ]
+  },
+  "grey_road": {
+    "palette": "road",
+    "rgb": [
+      135,
+      129,
+      116
+    ]
+  },
+  "road_pink_brown_edge": {
+    "palette": "road_edge",
+    "rgb": [
+      160,
+      120,
+      100
+    ]
+  },
+  "sandy_ground": {
+    "palette": "sand",
+    "rgb": [
+      235,
+      203,
+      138
+    ]
+  },
+  "tree_canopy_light": {
+    "palette": "canopy_lt",
+    "rgb": [
+      100,
+      164,
+      36
+    ]
+  },
+  "tree_canopy_mid": {
+    "palette": "canopy_md",
+    "rgb": [
+      76,
+      128,
+      28
+    ]
+  },
+  "tree_canopy_dark": {
+    "palette": "canopy_dk",
+    "rgb": [
+      36,
+      83,
+      19
+    ]
+  },
+  "palm": {
+    "palette": "canopy_lt",
+    "rgb": [
+      100,
+      164,
+      36
+    ]
+  },
+  "shrub_dark_green": {
+    "palette": "shrub_dk",
+    "rgb": [
+      15,
+      66,
+      7
+    ]
+  },
+  "shrub_yellow_green": {
+    "palette": "shrub_yl",
+    "rgb": [
+      124,
+      154,
+      48
+    ]
+  },
+  "stairs_grey": {
+    "palette": "stair",
+    "rgb": [
+      145,
+      145,
+      145
+    ]
+  },
+  "stairs_landing_brown": {
+    "palette": "landing",
+    "rgb": [
+      111,
+      91,
+      56
+    ]
+  },
+  "colonnade_beam": {
+    "palette": "beam",
+    "rgb": [
+      230,
+      225,
+      210
+    ]
+  },
+  "colonnade_door": {
+    "palette": "door",
+    "rgb": [
+      160,
+      110,
+      90
+    ]
+  },
+  "colonnade_window": {
+    "palette": "window",
+    "rgb": [
+      30,
+      50,
+      90
+    ]
+  },
+  "window_frame_red": {
+    "palette": "window_frame",
+    "rgb": [
+      140,
+      50,
+      45
+    ]
+  }
+}

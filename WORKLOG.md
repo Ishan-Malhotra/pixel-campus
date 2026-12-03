@@ -1404,3 +1404,146 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Asked:** "push to github, push to main" / "get this done".
 **Did:** Committed on `garden-3m-scale` as `04ba3de` (Shiv Ganga canal script + map export, God editor, title-card Avatar menu, docs). Pushed `origin/garden-3m-scale`, fast-forwarded `main`, pushed `origin/main`. Both remotes at `04ba3de`.
 **Left out (still local only):** `art/reference_nab/`, `art/reference_shivganga/`, `loading screen/`, `game/public/ui/video.gif`.
+
+## 2026-12-03 00:10 · Students are solid
+**Asked:** Ensure all NPCs are solids. The player could walk through them.
+**Did:** Each student now has a standing body, 12 px wide and 12 px tall up from the feet. The player's step is refused when that box would overlap a student, on each axis separately, so you still slide along them the way you slide along a wall. A student refuses a step that would overlap you or another student, then turns around and waits, so they cannot walk into you and leave you stuck inside a solid. The ground grid is unchanged. Fly uses the same body test, so a landing on a student is moved to open ground beside them.
+**Files:** `game/src/scenes/WorldScene.ts`, `HANDOFF.md`.
+**Commands:** `npx tsc --noEmit -p .` from `game/` (clean, after the body-size change).
+**Checked:** At http://127.0.0.1:5179/, 51 walkers. Stepped the porch student by calling the scene update with Right held: from 24 px away the player closed to a 14.4 px gap and stayed there for eight more frames. The student, sent toward the player, stopped at a 12.7 px gap and turned around. Fly's landing search, aimed at that student, returned a point 17 px away. The player was put back at the porch spawn (4534, 3458).
+**Left:** Nothing committed. A path only one person wide will make you wait until they turn.
+
+## 2026-12-03 00:40 · NAB is a storey below the roads
+**Asked:** The area toward NAB is a slope downwards. The whole NAB area is a storey below the roads. Two god rectangles: GOD 1 at (4244, 7540) 75×168, and GOD 2 at (4284, 5134) 504×328.
+**Did:** Did not rerun blueprint, beautify, roundabout, or extend_campus. GOD 2 is the south court in front of the two NAB blocks. GOD 1 is empty grass between Birla Shishu Vihar and the Saraswati temple, not a path into NAB, so it was left as lawn. `tools/v4/nab_slope.py` adds a `drop` object. `tiled_to_game.py` paints it after the hedge tiles and the tree shadows: the court and the gap between the blocks are a darker green, a sandstone wall sits just inside the south hedge (the hedge stays on the high rim), six steps follow the dirt path down from the south road, and four steps drop from the Rotunda into the gap. Nothing new blocks movement. The first stair pass covered the whole curve, because stray pixels counted as the path; the next pass shot out to the flowers, which share the path-edge colour. The flight now follows only the wide pale path.
+**Files:** `tools/v4/nab_slope.py` (new), `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2348-nab-slope.tmj`, the game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/nab_slope.py`, then `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458; rerun after each stair correction).
+**Checked:** Crops of `data/debug/game_render.png`. The south court is darker than the sidewalk, the wall follows the hedge, and the steps meet the path. The gap between the blocks is the same dark green, with the short flight under the Rotunda. GOD 1's grass is unchanged (110, 213, 149). In the game at http://127.0.0.1:5179/ the player stands on the south steps, and again on the path just south of the north flight. The player was put back at the porch (4534, 3458).
+**Left:** Nothing committed. A later `blueprint.py --force` would wipe the drop; run `nab_slope.py` again after. The side roads sit against the building hedges, so there is no lawn there to sink.
+
+## 2026-12-03 00:25 · Undo the NAB slope
+**Asked:** Undo the slope. Put the grass colour back, and take the stairs off the path.
+**Did:** Removed the NAB drop object from the map and the painter in `tiled_to_game.py`, and deleted `tools/v4/nab_slope.py`. The court, the gap, and the path are drawn from the tiles again: the original lawn green, the dirt path, no wall and no steps. The backup `phase1.backup-2348-nab-slope.tmj` is still there.
+**Files:** `tiled/maps/phase1.tmj`, `tools/v4/tiled_to_game.py`, `tools/v4/nab_slope.py` (deleted), the game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** South lawn and the gap between the blocks are (110, 213, 149) again. The path pixel where the steps were is dirt (232, 210, 130). Crops of `data/debug/game_render.png` show the plain court and the plain path, including the north end under the Rotunda.
+**Left:** Nothing committed.
+
+## 2026-12-03 00:45 · Place the NAB north wing
+**Asked:** Place the supplied building in GOD 1 (4272, 3917, 214×607), tile 267, 244, 14×39. That rectangle is the north end of the west NAB block.
+**Did:** Copied the drawing to `art/pieces/nab_north.png` (magenta background keyed out). `tools/v4/place_nab_north.py` palette-snaps it, nearest-neighbour, to 214×607 and places it at (4272, 3917). Lawn, bushes, and the pale path that touches the lawn are walkable. Walls and roofs block. A few pixels of fringe on the east edge of the cross path were opened so the path meets the lawn between the two NAB blocks. The west block's placeholder now starts at y=4524 (height 612), so the beige block continues south of the drawing. Adding the stamp shifted every tileset id from 77 up by one. The Rotunda stamp is still gid 76. No blueprint, beautify, roundabout, or extend.
+**Files:** `art/pieces/nab_north.png`, `tiled/stamps/nab_north.png`, `tiled/stamps/nab_north_collision.png`, `tiled/tilesets/buildings.tsj`, `tools/v4/place_nab_north.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-0045-nab-north.tmj`, `tiled/tilesets/buildings.backup-0045-nab-north.tsj`, the game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_nab_north.py`, then `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The porch crop of `game_render.png` is unchanged (0 pixels differ), so the gid shift did not move the old campus. The courtyard cell (4372, 4117) is open, the west wall is blocked, and a walk from the courtyard reaches the path east of the building. In the game at http://127.0.0.1:5179/ the player stands on the cross path, the banner reads New Academic Block, and the Rotunda, the west road, and the east lawn are still there. The player was put back at the porch (4534, 3458).
+**Left:** Nothing committed. The south of the west block and the whole east block are still placeholders. A later `blueprint.py --force` wipes this stamp; run `place_nab_north.py` again after, and only if that rebuild also reset the tileset ids.
+
+## 2026-12-03 01:15 · NAB tilemap in the reference colours
+**Asked:** Implement the NAB style tilemap plan: palette from the attached reference, 16px tileset, 31×75 west-gap-east map, mirror the east block, place it on the campus in place of the beige NAB placeholders, and add a structure-layer painter.
+**Did:** Built `tools/v4/nab_map.py`. Locked 42 colours into `art/nab/palette.json` / `classes.json` from the reference. Drew 66 hard-edge 16×16 tiles (walls, 6-step colonnade L/R halves, one pavilion stair, lawn, shrubs, canopies). Laid a 31×75 map (west 12 + gap 6 + east 12 + trailing ground 1). East block is a pure horizontal flip of west (pixel diff 0). Checks: off-palette 0, wall runs straight, one stair run per block. Removed the two beige `nab` slots, cleared decor/props on that footprint, placed stamp `nab_complex` (gid 77; later tilesets shifted by 1). Painter at `game/public/nab/painter.html`.
+**Files:** `tools/v4/nab_map.py`, `art/nab/*`, `tiled/stamps/nab_complex.png`, `nab_complex_collision.png`, `tiled/tilesets/buildings.tsj`, `tiled/maps/phase1.tmj`, `phase1.backup-0115-nab-complex.tmj`, `buildings.backup-0115-nab-complex.tsj`, `game/public/nab/*`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/nab_map.py --build`, `python3 tools/v4/nab_map.py --place`, `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Stamp off-palette 0. Collision: outer walls and colonnade block; roof lawn, gap walk, and stairs do not. In the game at http://127.0.0.1:5179/ the beige blocks are gone; the player stands on the gap walk between the mirrored wings under the Rotunda. Painter page loads. Spawn still (4534, 3458).
+**Left:** Nothing committed. Classroom detail on the structure layer is for the painter. No `/input/nab_3d/` screenshots were in the repo; geometry is the OSM footprints. Approximate: shrub / skylight spacing along the long roof.
+
+## 2026-12-03 01:28 · Remove NAB stamp; painter stays in God
+**Asked:** Remove whatever was put on the map for NAB. Keep the painter as a separate tool in god mode.
+**Did:** Restored `phase1.tmj` and `buildings.tsj` from the pre-stamp backups. Removed `tiled/stamps/nab_complex*.png`. Re-exported. Left `art/nab/` and `game/public/nab/` alone. God panel gains **NAB paint**, which opens `/nab/painter.html` in an overlay; Escape closes the painter before God. Map drag/zoom ignore the painter while it is open.
+**Files:** `tiled/maps/phase1.tmj`, `tiled/tilesets/buildings.tsj`, `game/src/god.ts`, `game/src/scenes/WorldScene.ts`, `game/src/style.css`, game export, `HANDOFF.md`.
+**Commands:** restore from `phase1.backup-0115-nab-complex.tmj` / `buildings.backup-0115-nab-complex.tsj`; `npx tsc --noEmit -p .` (clean); `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534,3458).
+**Checked:** Both NAB slots are placeholders again. No `stamp:nab_complex` on the map. Typecheck clean.
+**Left:** Nothing committed. Painter still downloads `map.json`; it does not write the campus map.
+
+## 2026-12-03 01:30 · GD Birla statue in the marked lawn
+**Asked:** Place the GD Birla statue at the centre of GOD 1 (4412, 6585, 235×169), tile 275, 411, 16×12. Surround it with hedges except the centre. Do not place any trees there. The first rectangle (4449, 6710) was replaced before anything was written to the map.
+**Did:** Did not rerun blueprint, beautify, roundabout, or extend. `tools/v4/place_birla.py` keys the white out of `art/new/gd_birla_statue.png`, snaps it to the locked palette, and scales it nearest-neighbour to 72×100 so it sits in the middle of the lawn with grass between it and the hedge. The north, west and east sides are the same hedge tiles as the road. The south side is the road hedge that was already there, with tiles 282 and 283 opened so the path leads in. The round tree in the lawn, its canopy and its shadow, and the two shrubs on the hedge, are removed. The sidewalk trees stay. The shrine blocks, and the open arch blocks too. The tileset is appended (`birla.tsj`, gid 531) so no other gid moves.
+**Files:** `art/new/gd_birla_statue.png`, `tools/v4/place_birla.py`, `tiled/generated/statues/gd_birla.png`, `gd_birla_collision.png`, `tiled/tilesets/birla.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-0126-birla.tmj`, the game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_birla.py`, then `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The crop of `game_render.png` shows the shrine in the middle of the hedge, the gap in the south hedge, and no tree in the lawn. The collision crop is red on the hedge and on the shrine, and the gap is open. In the game at http://127.0.0.1:5179/ the player stands on the path in front of that gap, facing the statue. The player was put back at the porch (4534, 3458).
+**Left:** Nothing committed. A later `beautify.py` would put the south hedge tiles back across the gap and could replant the tree; run `place_birla.py` again after.
+
+## 2026-12-03 01:36 · Saraswati Temple north entrance
+**Asked:** Art for approx GOD 1 4228 6876 569×252 (tile 264 429 36×17) and GOD 2 4784 7120 16×16. Match styles and build a similar entrance to the Saraswati temple.
+**Did:** Did not stamp the whole scene image (ground is tiles; buildings stay stamps). Saved the art at `art/reference_saraswati/entrance_art.jpg`. GOD 1 is the lawn between the north road and the temple placeholder; GOD 2 is the SE corner tile of that box and was not a separate edit.
+- `tools/v4/temple_entrance.py` clears the old dirt path and lawn props inside the hedge, writes a `temple_entrance` object, and plants palms, flowers, round trees, conifers and bushes.
+- `tiled_to_game.py` paints a red brick walk with beige border and white square motifs, dirt rings and concrete pads on the side lawns, a grey plaza with steps, and two white pillars (pillars and the flower strips block; the walk and plaza do not).
+**Files:** `tools/v4/temple_entrance.py` (new), `tools/v4/tiled_to_game.py`, `art/reference_saraswati/`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-0136-temple-entrance.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/temple_entrance.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** Crops `data/debug/temple_entrance_after.png` and `temple_entrance_path.png`. Path and plaza open; pillars and flower beds block. Colours are on the locked palette.
+**Left:** Temple building itself is still the beige placeholder. Nothing committed. A later `blueprint.py --force` would wipe this; run `temple_entrance.py` again after.
+
+## 2026-12-03 01:45 · Larger, sharp GD Birla statue
+**Asked:** The statue is blurred. Make it bigger so it can be looked at properly. A new cut-out, with the background already removed, was supplied.
+**Did:** Did not rerun blueprint, beautify, or extend. The soft look was the old drawing shrunk from about 850 px to 100 px, so the dome and the figure fell between pixels. The new file is `art/new/gd_birla_cut.png`. Its own pixel is 5 px. `place_birla.py` samples one pixel per cell, drops the soft fringe (alpha under 128), and snaps to the locked palette. The stamp is now 123×171, centred on the same lawn, still between the side hedges. The roof rises over the north hedge and the steps come through the south gap. The hedge, the gap, and the missing tree are unchanged.
+**Files:** `art/new/gd_birla_cut.png`, `tools/v4/place_birla.py`, `tiled/generated/statues/gd_birla.png`, `gd_birla_collision.png`, `tiled/tilesets/birla.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-0141-birla-big.tmj`, the game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_birla.py`, then `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** `data/debug/birla_big_3x.png` shows the dome rings, the pillars, the figure, and the steps as hard pixels. The crop `birla_big_on_site_2x.png` shows that stamp in the hedge, with the steps in the gap and lawn on either side. 37 palette colours, none off the palette.
+**Left:** Nothing committed. Reload the game to see it. A later `beautify.py` can close the gap; run `place_birla.py` again after.
+
+## 2026-12-03 01:44 · NAB clear wall outlines only
+**Asked:** Just give the NAB buildings clear boundaries; the user will fill the rest. As they are IRL.
+**Did:** `tools/v4/nab_outline.py` draws a 2-tile (32 px) tan wall ring with a dark edge on each OSM footprint (west 192×1200, east 208×1200). Interior is transparent. Collision is wall-only. Separate tileset `nab_outline.tsj` (firstgid appended, no gid shift). Removed the solid beige nab slots. No full `nab_map` stamp.
+**Files:** `tools/v4/nab_outline.py`, `tiled/generated/nab/*`, `tiled/tilesets/nab_outline.tsj`, `tiled/maps/phase1.tmj`, `phase1.backup-0144-nab-outline.tmj`, `data/phase1_slots.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/nab_outline.py`, `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Wall cells block; interiors and the gap between the blocks do not. Crops show two clear outlined rectangles with lawn inside.
+**Left:** Nothing committed. User fills the interiors.
+
+## 2026-12-03 01:47 · Saraswati entrance stamp (exact art)
+**Asked:** The painted entrance looked horrible. Use the new image as the exact structure and place it there instead.
+**Did:** Removed the painted `temple_entrance` ground and its planted props. Saved the drawing as `art/pieces/saraswati_entrance.png`. `temple_entrance.py` now samples it on a 4 px grid, nearest-neighbour scales to GOD width (569×398, aspect kept), palette-snaps, and places a stamp with the bottom on the temple’s north edge (4251, 6738). Collision: bright lawn / path / plaza open; darker canopy, hedges and pillars solid. `tiled_to_game.py` now applies a stamp collision image as a replace (not OR) under the opaque footprint so old hedge solids do not block the path.
+**Files:** `tools/v4/temple_entrance.py`, `tools/v4/tiled_to_game.py`, `art/pieces/saraswati_entrance.png`, `art/reference_saraswati/`, `tiled/stamps/saraswati_entrance*.png`, `tiled/tilesets/saraswati_entrance.tsj`, `tiled/maps/phase1.tmj`, `phase1.backup-0147-temple-stamp.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/temple_entrance.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Stamp pixels match on `game_render`. Path open end to end; a tree cell blocks; lawn open. Crops: `data/debug/temple_entrance_after.png`.
+**Left:** Temple building still a placeholder. Nothing committed.
+
+## 2026-12-03 01:51 · NAB outlines from OSM, Snake Path procedure
+**Asked:** Not AABB wall boxes. Research how the Snake Path got its curves; use the same kind of boundaries for the NAB building outlines as they are IRL; rooftops will follow the same procedure later.
+**Researched:** Snake Path = OSM footways in `blueprint.py` via `thick(..., joint='curve')` → path wang tiles → `tiled_to_game.py` rounds them with `SMOOTH=7` (Gaussian blur on the corner mask). NAB’s real outlines are OSM ways `w1384781374` / `w1384781375` (43 / 49 vertices, setbacks facing the Snake Path), not the axis-aligned slots.
+**Did:** Rewrote `tools/v4/nab_outline.py` to that procedure: project those OSM outer rings with the phase1 frame, fill + thick curve stroke, keep a ~2-tile wall ring, `SMOOTH=7`, palette-snap tan wall + dark edge, clip north of Rotunda `y=3936`. Placed stamps; stripped old AABB `nab_outline` / beige nab slots. Saved outline points to `data/nab_outlines.json` for rooftops.
+**Files:** `tools/v4/nab_outline.py`, `tiled/generated/nab/nab_{west,east}{,_collision}.png`, `tiled/tilesets/nab_outline.tsj`, `tiled/maps/phase1.tmj`, `phase1.backup-0151-nab-osm-outline.tmj`, `data/nab_outlines.json`, `data/phase1_slots.json`, game export, `data/debug/nab_osm_outline_{site,stamps}.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/nab_outline.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458; firstgid 537).
+**Checked:** Two objects only near NAB; stamps show OSM setbacks/hooks not rectangles; site debug has red raw OSM poly over the smoothed rings, clipped under the Rotunda.
+**Left:** Nothing committed. User fills interiors; rooftops should reuse `data/nab_outlines.json` / the same OSM polys.
+
+## 2026-12-03 01:55 · Undo Saraswati entrance stamp
+**Asked:** Undo the entrance stamp. It lacked clarity, looked horrible, and extended onto the road in front. Keep the boundaries intact.
+**Did:** Restored `phase1.tmj` from `phase1.backup-0136-temple-entrance.tmj` (before both the painted entrance and the stamp). That puts back the original lawn, dirt path, road, kerb, footpath and hedge. Re-exported. Left stamp/reference files on disk unused; they are not on the map. Did not put the painted entrance back either.
+**Files:** `tiled/maps/phase1.tmj`, `phase1.backup-0155-before-undo-temple.tmj` (state just before undo), game export, `HANDOFF.md`.
+**Commands:** restore 0136 backup; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** Crop of the GOD box shows the road and hedge again; no entrance stamp.
+**Left:** Temple grounds are the pre-entrance state. Nothing committed.
+
+## 2026-12-03 02:01 · Saraswati entrance stamp (inside hedge, south)
+**Asked:** Place the given image in GOD 1 4277 6894 508×248 (tile 267 430 33×17). May grow south toward Shiv Ganga. Do not cover the road; keep boundaries intact.
+**Did:** Replaced `art/pieces/saraswati_entrance.png` with the new drawing. `temple_entrance.py` now samples at 2 px (clearer), scales to 508×379, and places at (4277, 6928) — top on the inner lawn under the north hedge, never on the road/kerb/footpath. Cleared only under the stamp at y≥6928. Moved the Saraswati Temple placeholder south to y=7307 so the steps meet it. Hedge row 432 left alone.
+**Files:** `tools/v4/temple_entrance.py`, `art/pieces/saraswati_entrance.png`, `art/reference_saraswati/`, stamps/tileset, `tiled/maps/phase1.tmj`, `phase1.backup-0201-temple-entrance.tmj`, `data/phase1_slots.json`, `npcs.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/temple_entrance.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Stamp pixel match 1.0. Road sample above stamp still asphalt. Hedge row 432 still has tiles. Path open; trees solid. Crop `data/debug/temple_entrance_after.png`.
+**Left:** Nothing committed. Temple building still a beige placeholder south of the entrance.
+
+## 2026-12-03 02:08 · Restore GD Birla large cut-out
+**Asked:** Revert the statue to how it was earlier with the new image. It was ruined when the temple work was rolled back.
+**Did:** The temple undo had restored `phase1.backup-0136`, which still had the small 72×100 Birla object while the stamp file was the large cut. Re-ran `place_birla.py` from `art/new/gd_birla_cut.png` (5 px sample → 123×171 at 4466,6587 / object foot 6758). Hedge gap unchanged. Temple entrance stamp left alone.
+**Files:** `tiled/maps/phase1.tmj`, `phase1.backup-0208-before-birla-fix.tmj`, `tiled/generated/statues/gd_birla*.png`, `birla.tsj`, game export.
+**Commands:** `python3 tools/v4/place_birla.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Object 123×171 at (4466, 6758). Crops `birla_on_site_2x.png`, `birla_big_3x.png`. Saraswati entrance still at (4277, 7307).
+**Left:** Nothing committed.
+
+## 2026-12-03 02:28 · Gymkhana grounds from the satellite
+**Asked:** Satellite images of the gymkhana. Generate and place the gym grounds on the map.
+**Doing:** Drawing the track and football pitch, basketball courts, tennis courts, skating pad, volleyball court, and the hockey field east of the track, on the OSM footprints. Locked palette only (no blue in it). Not rerunning blueprint. The temple, Birla statue, and NAB outlines stay as they are.
+
+## 2026-12-03 02:40 · Gymkhana grounds placed
+**Asked:** Satellite images of the gymkhana. Generate and place the gym grounds on the map.
+**Did:** `tools/v4/gymkhana.py` draws the grounds as one walkable stamp and places it at (5520, 5674), 752×1302. The track, both basketball courts, the tennis pair and the volleyball court use the OSM pitches. The skating pad is centred on the OSM skating node, just south of the tennis courts. The hockey field is the lined grass east of the track and south of the sand, the rectangle in the satellite. Colours are the locked palette. It has no blue, so basketball is slate (145, 151, 164) and tennis is teal (69, 155, 123). A first pass painted a large mud blob on the centre circle; that was removed and the pitch left striped. 49 props whose feet were on a playing surface were removed, plus their shadows and the canopies over the surfaces. Roads, kerbs and hedges were not covered (about 32k edge pixels dropped). Temple entrance, GD Birla, NAB outlines and the west roof stamp were left in place. Zones: BITS Football Ground, BITS Basketball Court, Tennis Courts, Skating Area, Hockey Ground. The existing BITS Volleyball Court zone stays.
+**Files:** `tools/v4/gymkhana.py`, `tiled/generated/grounds/gymkhana.png`, `gymkhana_collision.png`, `tiled/tilesets/gymkhana.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-0228-gymkhana.tmj`, game export, `data/debug/gym_*.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/gymkhana.py` (twice; the second pass dropped the mud patch). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458, gid 538).
+**Checked:** Crops of the stamp, then `gym_onsite.png` and `gym_collision_crop.png`. Pitch, lane, both hard courts, skating, sand and hockey are not solid; a hedge beside the track is. In the game at http://127.0.0.1:5179/ the player stands on the centre circle and the banner reads BITS Football Ground; on the courts the banner reads Tennis Courts. `canStand` is true on the pitch and false on the hedge. The player was put back at the porch (4534, 3458).
+**Left:** Nothing committed. A few trees still overhang the edge of the hockey field and the sand; their feet are on the grass, not on the surface. The east field is named Hockey Ground from the satellite rectangle; say if that pitch is something else. A later `blueprint.py --force` wipes the stamp; run `gymkhana.py` again after.
+
+## 2026-12-03 02:33 · Place NAB west roof art
+**Asked:** Place the supplied green-roof image as the NAB roof at approx GOD 4295,4830 198×297 (tile 268,301 13×20).
+**Did:** Saved the upload as `art/pieces/nab_west_roof.png`. `tools/v4/place_nab_roof.py` samples on a 2 px grid, nearest-neighbour to the tile box 208×320 at (4288,4816), palette-snaps, lawn/dirt/stone walkable and shrubs/wall solid. Live map had lost the OSM outline stamps (beige nab slots were back); the script restored them from `data/nab_outlines.json` + `nab_outline.tsj` and dropped the beige slots.
+**Files:** `art/pieces/nab_west_roof.png`, `tools/v4/place_nab_roof.py`, `tiled/generated/nab/nab_west_roof{,_collision}.png`, `tiled/tilesets/nab_west_roof.tsj`, `tiled/maps/phase1.tmj`, `phase1.backup-0233-nab-west-roof.tmj`, game export, `data/debug/nab_west_roof_{stamp,on_site_2x}.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_nab_roof.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (outline firstgid 535, roof 537).
+**Checked:** Objects New Academic Block / NAB / nab-west-roof present; on-site crop shows green roof inside the west outline with the cream facade on the east edge.
+**Left:** Nothing committed. Rest of NAB interiors still empty. Reload the game to see it.

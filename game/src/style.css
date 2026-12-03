@@ -355,6 +355,51 @@ html, body {
   background: #f8d030;
   font-weight: bold;
 }
+#god.painter-open {
+  visibility: hidden;
+}
+#god-painter {
+  position: absolute;
+  inset: 10px 10px 10px 10px;
+  z-index: 6;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  background: #1a1a1a;
+  border: 3px solid #303048;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+#god-painter[hidden] {
+  display: none;
+}
+#god-painter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #f8f8f0;
+  border-bottom: 3px solid #303048;
+  font: bold 13px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  color: #303048;
+}
+#god-painter-bar button {
+  font: bold 12px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  color: #303048;
+  background: #f8d030;
+  border: 2px solid #303048;
+  border-radius: 4px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+#god-painter-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #1a1a1a;
+}
 /* The six students. The highlighted one is who you are. */
 #cast {
   top: 56px;

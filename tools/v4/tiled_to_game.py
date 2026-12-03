@@ -17,6 +17,8 @@ What it reads (tiled/maps/<area>.tmj):
                                 `roadline` polylines: a dashed white centre line on a road (walkable)
                                 `canal` point: a circular water ring (solid) with four white bridges and a dirt
                                 walk. Properties r_in, r_out, walk, bridge (px) and north (y of a path spur)
+                                `temple_entrance` point: Saraswati Temple north approach (red brick walk, plaza,
+                                steps, dirt lawn rings); properties x0 y0 x1 y1 cx plaza_* path_half border
   shadows (objects)             ellipses with an `opacity` property darken the ground (palette-snapped): tree shadows
   collision (objects)           any rectangle = blocked
   events (objects)              `zone` rectangles = area-name banners, a point named `spawn` = start position
@@ -169,6 +171,7 @@ drawables = []                                   # (sort key, rgba, x, y)
 hedges = []                                      # (points, width in px): hedge polylines
 shapes = []                                      # (class, points, properties): paving / flowerbed polygons, roadline polylines
 canals = []                                      # circular water rings (Shiv Ganga): drawn after the terrain
+temple_entrances = []                            # formal Saraswati Temple north approach
 grass_rects = []                                 # [x0, y0, x1, y1]: ground that rustles underfoot (flat props marked `tallgrass`)
 for lname in ('buildings', 'props'):
     L = layers.get(lname)
@@ -179,6 +182,8 @@ for lname in ('buildings', 'props'):
             continue
         if obj_kind(o) == 'canal':
             canals.append({p['name']: p['value'] for p in o.get('properties', [])} | {'x': o['x'], 'y': o['y']})
+        elif obj_kind(o) == 'temple_entrance':
+            temple_entrances.append({p['name']: p['value'] for p in o.get('properties', [])} | {'x': o['x'], 'y': o['y']})
         elif 'polyline' in o and obj_kind(o) == 'hedge':
             pts = [(o['x'] + p['x'], o['y'] + p['y']) for p in o['polyline']]
             hedges.append((pts, next((p['value'] for p in o.get('properties', []) if p['name'] == 'width'), 17)))
@@ -215,12 +220,21 @@ for lname in ('buildings', 'props'):
                     if o['gid'] & FLIP_H: cm = cm[:, ::-1]
                     if o['gid'] & FLIP_V: cm = cm[::-1]
                     m = cm
+                    # a collision image is the solid mask for the stamp: clear old solids
+                    # under the opaque art (hedges / paths the stamp covers) then apply it
+                    foot = img[..., 3] > 0
                 else:
                     m = img[..., 3] > 0
-                ys, xs = np.nonzero(m)
+                    foot = None
                 sub = solid[max(0, y):y + h, max(0, x):x + w]
-                mm = m[max(0, -y):max(0, -y) + sub.shape[0], max(0, -x):max(0, -x) + sub.shape[1]]
-                sub |= mm
+                sy0, sx0 = max(0, -y), max(0, -x)
+                mm = m[sy0:sy0 + sub.shape[0], sx0:sx0 + sub.shape[1]]
+                if foot is not None:
+                    ff = foot[sy0:sy0 + sub.shape[0], sx0:sx0 + sub.shape[1]]
+                    sub[ff] = False
+                    sub[ff] = mm[ff]
+                else:
+                    sub |= mm
             elif 'collision_w' in pr:                    # an exact collision box in the tile's properties (trees.tsj, street props)
                 cx_, cy_, cw_, ch_ = (int(pr.get(k_, 0)) for k_ in ('collision_x', 'collision_y', 'collision_w', 'collision_h'))
                 if o['gid'] & FLIP_H:
@@ -456,7 +470,121 @@ def draw_canal(rgb, c):
     solid[y0:y1, x0:x1] |= water
 
 
-if corners or hedges or shapes or canals:
+def draw_temple_entrance(rgb, c):
+    """Saraswati Temple north approach: red brick walk, dark plaza, steps, dirt lawn rings.
+    Palette colours only. Pillars and the thin flower strips beside the walk block; the rest is open."""
+    x0, y0 = int(c['x0']), int(c['y0'])
+    x1, y1 = int(c['x1']), int(c['y1'])
+    cx = int(c['cx'])
+    plaza_y0, plaza_y1 = int(c['plaza_y0']), int(c['plaza_y1'])
+    plaza_half = int(c['plaza_half'])
+    path_half = int(c['path_half'])
+    border = int(c['border'])
+    x0, y0 = max(0, x0), max(0, y0)
+    x1, y1 = min(W, x1), min(H, y1)
+    if x1 <= x0 or y1 <= y0:
+        return
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    out = rgb[y0:y1, x0:x1]
+    dx = xx - cx
+
+    BRICK = np.array([161, 112, 94], np.uint8)
+    BRICK_DK = np.array([164, 126, 105], np.uint8)
+    BRICK_LT = np.array([185, 125, 104], np.uint8)
+    WHITE = np.array([246, 240, 219], np.uint8)
+    BORDER = np.array([211, 181, 135], np.uint8)
+    BORDER_DK = np.array([184, 148, 104], np.uint8)
+    PLAZA = np.array([145, 151, 164], np.uint8)
+    PLAZA_LT = np.array([154, 155, 160], np.uint8)
+    PLAZA_DK = np.array([96, 104, 104], np.uint8)
+    DIRT = np.array([231, 205, 130], np.uint8)
+    DIRT_DK = np.array([184, 148, 104], np.uint8)
+    STEP = np.array([174, 158, 151], np.uint8)
+    STEP_DK = np.array([151, 141, 128], np.uint8)
+    CONCRETE = np.array([202, 210, 214], np.uint8)
+    BED = np.array([76, 130, 46], np.uint8)
+    BED_DK = np.array([47, 96, 30], np.uint8)
+    BLOOM = np.array([200, 44, 72], np.uint8)
+
+    # --- dirt rings around the left and right lawns (outside the path / plaza)
+    path_outer = path_half + border
+    ring_w = 10
+    lx0, lx1 = x0 + 4, cx - path_outer - 4
+    rx0, rx1 = cx + path_outer + 4, x1 - 4
+    ly0, ly1 = y0 + 4, plaza_y0 - 4
+    for (ax0, ax1) in ((lx0, lx1), (rx0, rx1)):
+        if ax1 <= ax0:
+            continue
+        ring = ((xx >= ax0) & (xx < ax1) & (yy >= ly0) & (yy < ly1) &
+                ((xx < ax0 + ring_w) | (xx >= ax1 - ring_w) | (yy < ly0 + ring_w) | (yy >= ly1 - ring_w)))
+        out[ring] = DIRT
+        edge = ring & ((xx == ax0) | (xx == ax1 - 1) | (yy == ly0) | (yy == ly1 - 1) |
+                       (xx == ax0 + ring_w - 1) | (xx == ax1 - ring_w) |
+                       (yy == ly0 + ring_w - 1) | (yy == ly1 - ring_w))
+        out[edge] = DIRT_DK
+        # thin concrete pads on each lawn (bench / planter footings from the art)
+        for py in (ly0 + 28, ly0 + 70):
+            for px0 in (ax0 + 22, ax0 + (ax1 - ax0) // 2 - 18):
+                pad = (xx >= px0) & (xx < px0 + 36) & (yy >= py) & (yy < py + 6)
+                pad &= (xx >= ax0 + ring_w) & (xx < ax1 - ring_w) & (yy >= ly0 + ring_w) & (yy < ly1 - ring_w)
+                out[pad] = CONCRETE
+                out[pad & ((yy == py) | (yy == py + 5) | (xx == px0) | (xx == px0 + 35))] = PLAZA_DK
+
+    # --- red brick walk (north of the plaza) with beige border and white square motifs
+    walk = (np.abs(dx) < path_half) & (yy >= y0) & (yy < plaza_y0)
+    rim = (np.abs(dx) >= path_half) & (np.abs(dx) < path_half + border) & (yy >= y0) & (yy < plaza_y0)
+    out[rim] = BORDER
+    out[rim & ((np.abs(dx) == path_half) | (np.abs(dx) == path_half + border - 1))] = BORDER_DK
+    out[walk] = BRICK
+    joints = walk & (((xx - cx + path_half) % 8 == 0) | ((yy - y0) % 8 == 0))
+    out[joints] = BRICK_DK
+    cell = (yy - y0) // 24
+    local_y = (yy - y0) - cell * 24
+    frame = walk & (local_y >= 6) & (local_y < 18) & (np.abs(dx) <= 7)
+    hollow = frame & (local_y >= 8) & (local_y < 16) & (np.abs(dx) <= 5)
+    out[frame] = BRICK_LT
+    out[hollow] = BRICK
+    centre = hollow & (np.abs(dx) <= 2) & (local_y >= 10) & (local_y < 14)
+    out[centre] = WHITE
+
+    # flower / hedge strips just outside the beige border
+    bed = ((np.abs(dx) >= path_half + border) & (np.abs(dx) < path_half + border + 7) &
+           (yy >= y0 + 8) & (yy < plaza_y0 - 4))
+    out[bed] = BED
+    out[bed & (((xx + yy) % 5) == 0)] = BED_DK
+    out[bed & (((xx * 3 + yy * 7) % 11) == 0)] = BLOOM
+    solid[y0:y1, x0:x1] |= bed
+
+    # --- plaza with slab joints (lighter grey so the joints read)
+    plaza = (np.abs(dx) < plaza_half) & (yy >= plaza_y0) & (yy < plaza_y1 - 14)
+    out[plaza] = PLAZA
+    tone = plaza & (hash2((xx // 14).astype(int), (yy // 14).astype(int), 9) < 0.22)
+    out[tone] = PLAZA_LT
+    joint = plaza & (((xx - (cx - plaza_half)) % 14 == 0) | ((yy - plaza_y0) % 14 == 0))
+    out[joint] = PLAZA_DK
+    # white threshold where the path meets the plaza
+    meet = (np.abs(dx) < path_half + border) & (yy >= plaza_y0) & (yy < plaza_y0 + 4)
+    out[meet] = WHITE
+    out[meet & (yy == plaza_y0 + 3)] = PLAZA_DK
+
+    # --- steps on the south edge (into the temple)
+    for i, (sy0, sy1) in enumerate(((plaza_y1 - 14, plaza_y1 - 10),
+                                    (plaza_y1 - 10, plaza_y1 - 6),
+                                    (plaza_y1 - 6, plaza_y1 - 2))):
+        step = (np.abs(dx) < plaza_half - 10 - i * 4) & (yy >= sy0) & (yy < sy1)
+        out[step] = STEP if i % 2 == 0 else STEP_DK
+        out[step & ((yy == sy0) | (np.abs(dx) >= plaza_half - 11 - i * 4))] = PLAZA_DK
+
+    # --- two white pillars flanking the path at the plaza entrance
+    for side in (-1, 1):
+        px = cx + side * (path_half + border + 10)
+        pillar = (np.abs(xx - px) <= 5) & (yy >= plaza_y0 - 2) & (yy < plaza_y0 + 16)
+        out[pillar] = WHITE
+        out[pillar & ((np.abs(xx - px) == 5) | (yy == plaza_y0 - 2) | (yy == plaza_y0 + 15))] = PLAZA_DK
+        solid[y0:y1, x0:x1] |= pillar
+
+
+if corners or hedges or shapes or canals or temple_entrances:
     rgb = base[..., :3]
     yy, xx = np.mgrid[0:H, 0:W] % T                # texture phase repeats per tile, as in the Tiled tiles
     none = np.zeros((MH + 1, MW + 1), bool)
@@ -492,6 +620,8 @@ if corners or hedges or shapes or canals:
         solid[hy:hy + m.shape[0], hx:hx + m.shape[1]] |= m
     for c in canals:
         draw_canal(rgb, c)
+    for c in temple_entrances:
+        draw_temple_entrance(rgb, c)
     base[..., :3] = np.array(Image.fromarray(rgb).quantize(palette=tiled_kit.PAL_IMG, dither=Image.Dither.NONE).convert('RGB'))
 
 for gid, tx, ty in late_tiles:                    # painted decor (footpaths, kerbs, hedge tiles) lies on top of the terrain

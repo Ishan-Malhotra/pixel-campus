@@ -1,0 +1,341 @@
+{
+  "colours": [
+    {
+      "name": "lawn",
+      "rgb": [
+        63,
+        118,
+        25
+      ]
+    },
+    {
+      "name": "lawn_olive",
+      "rgb": [
+        134,
+        146,
+        45
+      ]
+    },
+    {
+      "name": "lawn_dark",
+      "rgb": [
+        50,
+        105,
+        25
+      ]
+    },
+    {
+      "name": "lawn_deep",
+      "rgb": [
+        15,
+        66,
+        7
+      ]
+    },
+    {
+      "name": "sand",
+      "rgb": [
+        235,
+        203,
+        138
+      ]
+    },
+    {
+      "name": "sand_shadow",
+      "rgb": [
+        185,
+        167,
+        124
+      ]
+    },
+    {
+      "name": "walk_brown",
+      "rgb": [
+        111,
+        91,
+        56
+      ]
+    },
+    {
+      "name": "walk_brown_dk",
+      "rgb": [
+        78,
+        68,
+        32
+      ]
+    },
+    {
+      "name": "cross_walk",
+      "rgb": [
+        214,
+        207,
+        175
+      ]
+    },
+    {
+      "name": "cross_edge",
+      "rgb": [
+        185,
+        167,
+        124
+      ]
+    },
+    {
+      "name": "wall_tan",
+      "rgb": [
+        216,
+        211,
+        192
+      ]
+    },
+    {
+      "name": "wall_tan_dk",
+      "rgb": [
+        185,
+        167,
+        124
+      ]
+    },
+    {
+      "name": "rail_orange",
+      "rgb": [
+        214,
+        140,
+        60
+      ]
+    },
+    {
+      "name": "roof_grey",
+      "rgb": [
+        135,
+        129,
+        116
+      ]
+    },
+    {
+      "name": "roof_grey_lt",
+      "rgb": [
+        151,
+        144,
+        113
+      ]
+    },
+    {
+      "name": "navy",
+      "rgb": [
+        2,
+        24,
+        48
+      ]
+    },
+    {
+      "name": "navy_lt",
+      "rgb": [
+        20,
+        40,
+        70
+      ]
+    },
+    {
+      "name": "door",
+      "rgb": [
+        160,
+        110,
+        90
+      ]
+    },
+    {
+      "name": "door_dk",
+      "rgb": [
+        120,
+        80,
+        65
+      ]
+    },
+    {
+      "name": "window",
+      "rgb": [
+        30,
+        50,
+        90
+      ]
+    },
+    {
+      "name": "window_frame",
+      "rgb": [
+        140,
+        50,
+        45
+      ]
+    },
+    {
+      "name": "beam",
+      "rgb": [
+        230,
+        225,
+        210
+      ]
+    },
+    {
+      "name": "pillar",
+      "rgb": [
+        200,
+        195,
+        180
+      ]
+    },
+    {
+      "name": "floor",
+      "rgb": [
+        45,
+        55,
+        70
+      ]
+    },
+    {
+      "name": "stair",
+      "rgb": [
+        145,
+        145,
+        145
+      ]
+    },
+    {
+      "name": "stair_dk",
+      "rgb": [
+        110,
+        110,
+        110
+      ]
+    },
+    {
+      "name": "landing",
+      "rgb": [
+        111,
+        91,
+        56
+      ]
+    },
+    {
+      "name": "road",
+      "rgb": [
+        135,
+        129,
+        116
+      ]
+    },
+    {
+      "name": "road_edge",
+      "rgb": [
+        160,
+        120,
+        100
+      ]
+    },
+    {
+      "name": "canopy_lt",
+      "rgb": [
+        100,
+        164,
+        36
+      ]
+    },
+    {
+      "name": "canopy_md",
+      "rgb": [
+        76,
+        128,
+        28
+      ]
+    },
+    {
+      "name": "canopy_dk",
+      "rgb": [
+        36,
+        83,
+        19
+      ]
+    },
+    {
+      "name": "shrub_dk",
+      "rgb": [
+        15,
+        66,
+        7
+      ]
+    },
+    {
+      "name": "shrub_yl",
+      "rgb": [
+        124,
+        154,
+        48
+      ]
+    },
+    {
+      "name": "trunk",
+      "rgb": [
+        78,
+        68,
+        32
+      ]
+    },
+    {
+      "name": "outline",
+      "rgb": [
+        40,
+        35,
+        25
+      ]
+    },
+    {
+      "name": "green_roof",
+      "rgb": [
+        63,
+        118,
+        25
+      ]
+    },
+    {
+      "name": "panel_navy",
+      "rgb": [
+        2,
+        24,
+        48
+      ]
+    },
+    {
+      "name": "hedge",
+      "rgb": [
+        50,
+        105,
+        25
+      ]
+    },
+    {
+      "name": "hedge_lt",
+      "rgb": [
+        76,
+        128,
+        28
+      ]
+    },
+    {
+      "name": "soil",
+      "rgb": [
+        120,
+        70,
+        45
+      ]
+    },
+    {
+      "name": "soil_dk",
+      "rgb": [
+        90,
+        50,
+        30
+      ]
+    }
+  ],
+  "source": "art/nab/reference.png"
+}

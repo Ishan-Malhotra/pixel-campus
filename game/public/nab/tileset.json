@@ -1,0 +1,404 @@
+{
+  "tilewidth": 16,
+  "tileheight": 16,
+  "columns": 8,
+  "tilecount": 66,
+  "tiles": [
+    {
+      "id": 0,
+      "name": "grass",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 1,
+      "name": "grass_olive",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 2,
+      "name": "grass_dark",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 3,
+      "name": "sand",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 4,
+      "name": "walk_v",
+      "category": "walkway",
+      "blocks": false
+    },
+    {
+      "id": 5,
+      "name": "walk_h",
+      "category": "walkway",
+      "blocks": false
+    },
+    {
+      "id": 6,
+      "name": "cross_h",
+      "category": "walkway",
+      "blocks": false
+    },
+    {
+      "id": 7,
+      "name": "cross_v",
+      "category": "walkway",
+      "blocks": false
+    },
+    {
+      "id": 8,
+      "name": "road_v",
+      "category": "road",
+      "blocks": false
+    },
+    {
+      "id": 9,
+      "name": "paving",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 10,
+      "name": "paving_n",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 11,
+      "name": "paving_s",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 12,
+      "name": "paving_w",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 13,
+      "name": "paving_e",
+      "category": "ground",
+      "blocks": false
+    },
+    {
+      "id": 14,
+      "name": "hedge_h",
+      "category": "plant",
+      "blocks": true
+    },
+    {
+      "id": 15,
+      "name": "hedge_v",
+      "category": "plant",
+      "blocks": true
+    },
+    {
+      "id": 16,
+      "name": "shrub",
+      "category": "plant",
+      "blocks": true
+    },
+    {
+      "id": 17,
+      "name": "shrub_yl",
+      "category": "plant",
+      "blocks": true
+    },
+    {
+      "id": 18,
+      "name": "canopy_a",
+      "category": "above",
+      "blocks": false
+    },
+    {
+      "id": 19,
+      "name": "canopy_a_f",
+      "category": "above",
+      "blocks": false
+    },
+    {
+      "id": 20,
+      "name": "canopy_b",
+      "category": "above",
+      "blocks": false
+    },
+    {
+      "id": 21,
+      "name": "canopy_b_f",
+      "category": "above",
+      "blocks": false
+    },
+    {
+      "id": 22,
+      "name": "canopy_c",
+      "category": "above",
+      "blocks": false
+    },
+    {
+      "id": 23,
+      "name": "canopy_c_f",
+      "category": "above",
+      "blocks": false
+    },
+    {
+      "id": 24,
+      "name": "palm",
+      "category": "above",
+      "blocks": false
+    },
+    {
+      "id": 25,
+      "name": "palm_base",
+      "category": "plant",
+      "blocks": true
+    },
+    {
+      "id": 26,
+      "name": "wall_plain",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 27,
+      "name": "wall_window",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 28,
+      "name": "parapet_h",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 29,
+      "name": "parapet_v",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 30,
+      "name": "parapet_post",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 31,
+      "name": "cap_n",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 32,
+      "name": "cap_s",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 33,
+      "name": "cap_w",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 34,
+      "name": "cap_e",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 35,
+      "name": "corner_nw",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 36,
+      "name": "corner_ne",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 37,
+      "name": "corner_sw",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 38,
+      "name": "corner_se",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 39,
+      "name": "roof_strip",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 40,
+      "name": "navy_gap",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 41,
+      "name": "navy_panel",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 42,
+      "name": "green_roof",
+      "category": "structure",
+      "blocks": false
+    },
+    {
+      "id": 43,
+      "name": "soil_bed",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 44,
+      "name": "soil_bed_v",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 45,
+      "name": "rail_h",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 46,
+      "name": "rail_v",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 47,
+      "name": "rail_end",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 48,
+      "name": "pav_c",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 49,
+      "name": "pav_n",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 50,
+      "name": "pav_s",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 51,
+      "name": "pav_w",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 52,
+      "name": "pav_e",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 53,
+      "name": "pav_nw",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 54,
+      "name": "pav_ne",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 55,
+      "name": "pav_sw",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 56,
+      "name": "pav_se",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 57,
+      "name": "pav_arch",
+      "category": "structure",
+      "blocks": true
+    },
+    {
+      "id": 58,
+      "name": "stair",
+      "category": "structure",
+      "blocks": false
+    },
+    {
+      "id": 59,
+      "name": "stair_landing",
+      "category": "structure",
+      "blocks": false
+    },
+    {
+      "id": 60,
+      "name": "col_beam_L",
+      "category": "colonnade",
+      "blocks": true
+    },
+    {
+      "id": 61,
+      "name": "col_beam_R",
+      "category": "colonnade",
+      "blocks": true
+    },
+    {
+      "id": 62,
+      "name": "col_door_L",
+      "category": "colonnade",
+      "blocks": true
+    },
+    {
+      "id": 63,
+      "name": "col_door_R",
+      "category": "colonnade",
+      "blocks": true
+    },
+    {
+      "id": 64,
+      "name": "col_window_L",
+      "category": "colonnade",
+      "blocks": true
+    },
+    {
+      "id": 65,
+      "name": "col_window_R",
+      "category": "colonnade",
+      "blocks": true
+    }
+  ]
+}
