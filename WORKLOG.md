@@ -1547,3 +1547,195 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Commands:** `python3 tools/v4/place_nab_roof.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (outline firstgid 535, roof 537).
 **Checked:** Objects New Academic Block / NAB / nab-west-roof present; on-site crop shows green roof inside the west outline with the cream facade on the east edge.
 **Left:** Nothing committed. Rest of NAB interiors still empty. Reload the game to see it.
+
+## 2026-12-03 21:26 · House facades on unnamed buildings
+**Asked:** Place the eight house pictures on the random small buildings, not the named campus blocks, especially the housing. Then: take the background off before placing, and say if that cannot be done.
+**Did:** The lawn green and the pale fringe on that edge come off. Window glass is inside the frame, so it stays. Eight cuts, all with zero leftover lawn pixels, snapped to the locked palette (the palette has no bright blue or pink, so those roofs shift to the nearest grey and tan). `small_houses.py` places them on 384 unnamed house-sized footprints and leaves every named block as a beige placeholder. 98 trees standing inside a house, their shadows, and 27 canopy tiles were removed. The library crop is still the plain block.
+**Files:** `art/pieces/houses/*.png` (the drawings, not overwritten after the copy), `tools/v4/small_houses.py`, `tiled/generated/houses/*`, `tiled/tilesets/houses.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2126-houses.tmj`, `data/phase1_slots.json`, game export, `data/debug/houses_palette.png`, `data/debug/houses_onsite.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/small_houses.py` (384 houses, gid 539). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The palette sheet sits on lawn with no grass fringe. The on-site crop shows the facades on the grass along a road; one footprint that is not house-sized is still a beige block. A house pixel is the facade, not the placeholder colour (200, 196, 184). The library centre is still that beige. Collision is solid on a house and open on the lawn beside it. The dev server was not running, so this was checked on `game_render.png`, which is the picture the game draws.
+**Left:** Nothing committed. A later `blueprint.py --force` wipes the stamps; run `small_houses.py` again after.
+
+## 2026-12-03 21:34 · Launch the game on localhost
+**Asked:** Launch on localhost.
+**Did:** Started Vite. Nothing was listening on 5179.
+**Commands:** `cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`
+**Checked:** `http://127.0.0.1:5179/` returns 200. The title card is on screen and the bar is filling.
+**Left:** The server is running in this session.
+
+## 2026-12-03 21:38 · Resize the houses so they are not stretched onto the roads
+**Asked:** Some houses overflow onto the roads, or are the wrong size and look stretched and irregular. Resize them properly.
+**Did:** Each facade now keeps its own width-to-height. It is centred in the lot, the long side is at most 5 tiles, and road, path, hedge and footpath tiles are trimmed off before it is placed. If it still cannot sit clear of the road, the plain block stays. 434 houses placed, 19 lots left as blocks, 0 houses on a road tile. A tall 3×22 lot is now one small house in the grass, not a tower. A wide lot sits back from the hedge and the footpath.
+**Files:** `tools/v4/small_houses.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/houses_refit.png`, `data/debug/house_tall_refit.png`, `data/debug/house_wide_refit.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/small_houses.py` (twice; the second pass slides the last 22 off the road). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** Crops of the housing street, a former tall lot, and a former wide lot. Houses match the drawing shape and sit on grass, not on the road. The library is still a placeholder.
+**Left:** Reload http://127.0.0.1:5179/ to see it. Nothing committed. A later `blueprint.py --force` wipes the stamps; run `small_houses.py` again after.
+
+## 2026-12-03 21:50 · Workers' colony east of the gymkhana
+**Asked:** The housing in front of the gymkhana (GOD 6492,6045 623×2090, tiles 405,377 40×132) is too sparse and the houses there are too small. Fill that grass like the Workers Quarters in the satellite: as many houses as will sit cleanly, one size, a road to each. Trees are fine. The houses are not entered.
+**Did:** `colony.py` ignores the old lot outlines. 110 houses, each in a 5×4 tile cell, with the drawing's own shape inside that cell. A 2-tile dirt lane runs between the rows and the columns and out to the edge of the grass. 44 trees stand in the side grass. The 34 cottages that were scattered there were removed, and `small_houses.py` will not put them back. A first pass left ten old tree crowns on roofs; those were cleared.
+**Files:** `tools/v4/colony.py`, `tools/v4/small_houses.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2150-colony.tmj`, `data/phase1_slots.json`, game export, `data/debug/colony_full.png`, `data/debug/colony_top.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/colony.py` (twice). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The top of the colony shows five houses to a row, the same size, dirt lanes between them, trees only in the side grass. A house pixel is solid. A lane pixel is dirt and open.
+**Left:** Reload http://127.0.0.1:5179/ to see it. Nothing committed.
+
+## 2026-12-03 22:02 · Larger colony houses, three to a row, no dirt lanes
+**Asked:** Make each house bigger, only three per row instead of five, and remove the path. It looked like sand.
+**Did:** The cell is now 10×9 tiles instead of 5×4. Three columns, twelve rows, 36 houses. The dirt lanes were put back to the original grass. Trees stay in the side grass.
+**Files:** `tools/v4/colony.py`, `tiled/maps/phase1.tmj`, game export, `data/debug/colony_top.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/colony.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** No path tile (gid 32) left in the box. The crop shows three houses to a row on grass, with flowers between them and trees at the sides.
+**Left:** Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-03 22:10 · Colony houses at 1.5× the first size, and one stray cottage removed
+**Asked:** Decrease the colony houses so they are 1.5× the original cell, still three to a row. Remove the very small house at GOD 6446,5952 100×87 (tiles 402,372 8×6).
+**Did:** The first colony cell was 5×4 tiles (80×64 px). Each house is now drawn at most 120×96 and keeps its own shape, in an 8×6 tile plot with two tiles of grass between. Three columns still fit, and the shorter plot gives sixteen rows: 48 houses. The cottage at that box (`house-w360851324`, 34×32) is gone; its slot type is `removed`, and `small_houses.py` skips that OSM id so a later rebuild does not put it back. The ground between the houses stays grass.
+**Files:** `tools/v4/colony.py`, `tools/v4/small_houses.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/colony_top.png`, `data/debug/colony_removed.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/colony.py` (grid 3×16 = 48, one old cottage, one slot). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** Colony sizes are 120×96 or smaller for the drawing's own shape (96, 104, 73, 98, 112, 95 wide, all 96 tall, plus one style 120×82). No object named `w360851324` remains, and nothing in the buildings layer overlaps that box. The top crop shows three houses to a row on grass, trees at the sides. The removed-house crop is grass and a tree.
+**Left:** Reload http://127.0.0.1:5179/ to see it. Nothing committed. A later `blueprint.py --force` wipes the stamps; run `small_houses.py` and `colony.py` again after.
+
+## 2026-12-03 22:13 · Repeated forest walls
+**Asked:** When building a forest, repeat the trees so it looks natural, as in the Pokémon Emerald screenshot: one crown packed in rows beside a clear path, and the wood is where you cannot walk.
+**Did:** The forest is the round crown from `Tiles/Graphics/Tilesets/Outside E.png` (tile rows 82–85, the first 48×64 cell), snapped to the locked palette and placed upright on that cell's own spacing. One patch in six uses the second crown from the same row. Spacing them closer (32×48) smeared the crowns into stripes, so that pass was replaced. A connected-component cut of a pine merged several sprites into one 66×192 blob and was not used. The stand is in front of Rana Pratap and Ashok (tiles x 432–464, y 248–388) and in the grove around Shiv Ganga and behind C'not (x 250–430, y 476–584). Roads, the canal walk and bridges, a two-tile skirt around buildings, and the island inside the canal stay open. The island was walled in the first good pass, which sealed the cottage off; it is lawn again. Collision is one solid row per run of forest tiles, so the grass showing between crowns is not a path. 51 old lawn trees whose feet sat in the zone were removed on the first pass.
+**Files:** `tools/v4/forest.py`, `tiled/generated/forest/round_0.png`, `tiled/generated/forest/round_1.png`, `tiled/tilesets/forest.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2213-forest.tmj`, game export, `data/debug/forest_v2_zoom.png`, `data/debug/forest_v2_front.png`, `data/debug/forest_v2_grove.png`, `data/debug/forest_v3_canal.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py` (394 trees, 670 solid rows, gid 547). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6581 upright props, spawn 4534, 3458).
+**Checked:** A zoom of the stand shows the same round crown in rows, with the dark base and a little ground between, which is the reference. The lawn east of Rana Pratap and Ashok is that wall, and the road beside it is open. Behind C'not is the same wall, stopping at the road and the building yards. Around Shiv Ganga the wood is outside the walk; the island, the walk, and the bridges are open. A forest pixel is solid. A road pixel and the outer canal walk are not.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. A later `blueprint.py --force` wipes the forest; run `forest.py` again after. The user's pointed tree sheet is not in this wall.
+
+## 2026-12-03 22:21 · Forest uses the user's tree sheet
+**Asked:** The forest has not rendered correctly. Use the sprite sheet that was given.
+**Did:** The crown on the map was a 48×64 crop from Outside E, and the right side of it was a hard cut. That crop is gone. The forest is now one whole tree from `art/new/forest_sheet.png`: column 0, from the tip at y 88 down one repeat (188 px), teal ground and the tan gap between trees keyed out, then every third pixel (63×63) and snapped to the locked palette. Rows overlap so the tip in front covers the base behind. 369 trees, same zones as before. The first cut kept a tan seam across the middle; that seam is the gap colour between trees on the sheet and is keyed out.
+**Files:** `tools/v4/forest.py`, `tiled/generated/forest/sheet_tree.png`, `tiled/tilesets/forest.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2221-forest.tmj`, game export, `data/debug/forest_repeat.png`, `data/debug/forest_sheet_zoom.png`, `data/debug/forest_sheet_front.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py` (369 trees, 621 solid rows, gid 547). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The close crop shows the pointed tree complete on both sides, repeated in rows, with open grass beside the stand. The wider crop shows the same wall stopping at the road and the house yards. A forest pixel is solid. The road, the canal walk, and the island are open.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. A later `blueprint.py --force` wipes the forest; run `forest.py` again after.
+
+## 2026-12-03 22:32 · Full base on forest edges and solo trees
+**Asked:** A tree under another tree is fine, but a tree in front has nothing below it. For the edges and solo trees, use one complete tile.
+**Did:** The short crown stays where another forest tree stands under it. A tree with nothing under it, including the front edge of a stand, now uses the next 48 px of the sheet as well, so the base is the top of the following tile instead of an open edge. 60 of the 369 trees use that full tile (gid 548). The foot is shifted down by the extra 16 px so the tip stays where it was.
+**Files:** `tools/v4/forest.py`, `tiled/generated/forest/sheet_tree_full.png`, `tiled/tilesets/forest.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2232-forest.tmj`, game export, `data/debug/forest_one_full.png`, `data/debug/forest_repeat.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py` (369 trees, 60 full, gid 547). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** A tree on its own shows the closed base, with the next tile's tip under the crown. The rows behind it stay the short crown. The road in front of the stand is still open.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. A later `blueprint.py --force` wipes the forest; run `forest.py` again after.
+
+## 2026-12-03 22:38 · Roadside trees stacked on every tile
+**Asked:** Severe overlap at GOD 2155,4757 137×865 (tile 134,297 10×55). Fix the bug.
+**Did:** That strip is one column of the old roadside trees, all at x 2192, one every 16 px, while each tree is 48 to 80 px tall. The planter treated `(tx * 3 + ty * 5) % 5` as a stride, and `ty * 5` is always divisible by 5, so a vertical road whose x passed the test got a tree on every tile. The run from y 4816 to 6128 (it continues past the box) is now every fifth tree, 80 px apart: 17 kept, 66 removed. `extend_campus.py` now strides along the road, every fifth tile in y on a vertical road and every fifth tile in x on a horizontal one. It was not re-run.
+**Files:** `tools/v4/extend_campus.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2238-tree-overlap.tmj`, game export, `data/debug/tree_overlap_fixed.png`, `HANDOFF.md`.
+**Commands:** a one-off edit of the 83-tree run. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6477 upright props, spawn 4534, 3458).
+**Checked:** The crop of the box shows separate trees along the road, with grass between them, not a stacked column.
+**Left:** Other vertical roads still have the same stack (62 columns in all). This pass only opened the one in the box. Nothing committed. Do not run `extend_campus.py` again.
+
+## 2026-12-03 22:20 · Colony size for every house, none inside the main campus
+**Asked:** The colony house size is right. Use it for all houses. Keep the houses away from the main campus.
+**Did:** Every facade is now scaled evenly into the same 120×96 box the colony uses, so each drawing is the same pixel size in both places. 315 houses are placed. 15 lots inside the drawn main campus (tile 197, 146, 187×230) stay plain blocks, and so do 85 lots where that size would cover a road, a named building, or another house. The workers' colony is untouched (48 houses, gid 539). The houses tileset stays at gid 539 so the colony and the forest at gid 547 are not shifted.
+**Files:** `tools/v4/small_houses.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/houses_campus.png`, `data/debug/houses_south.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/small_houses.py` (placed 315, skipped 100, 15 of those inside the main campus, 0 on a road tile, gid 539). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** House sizes match the colony sizes exactly: 96×96, 104×96, 73×96, 98×96, 112×96, 95×96, and 120×82. No house rectangle crosses the main campus. Colony count is still 48 and its gids are still 539–546. The campus crop around the clock tower and the hostels has no house facades. A south housing crop shows the facades at the colony size, on grass, off the road.
+**Left:** Reload http://127.0.0.1:5179/ to see it. Nothing committed. A later `blueprint.py --force` wipes the stamps; run `small_houses.py`, `colony.py`, and `forest.py` again after.
+
+## 2026-12-03 22:40 · Town localities outside the main campus
+**Asked:** Use OpenStreetMap and build all the localities except the main campus. Increase the density of the buildings where it is needed.
+**Did:** The satellite of the map bounds (Esri imagery, saved at `data/debug/sat_localities.png`) shows dense housing on the streets west, south, and north of the campus, and open fields to the east. OSM had drawn those streets but only a scatter of footprints, so the blocks were mostly grass and a few beige slabs. `localities.py` treats grass as a locality when two roads enclose it and the gap is at most 36 tiles. It lays 336 houses there at the colony size (120×96, 8×6 plot, two tiles of grass between). The drawn campus, the gymkhana, the forest, and the workers' colony are excluded. Fields wider than 36 tiles are left empty. 23 unnamed slabs whose centres sat in those blocks were removed, and their slots are marked `stamp:locality` so `small_houses.py` does not put the slab back. The first pass required a road on all four sides within 22 tiles and only placed 12 houses; that was too thin for the long street blocks, so the rule became the 36-tile gap. A rerun deletes the previous `locality-` houses first.
+**Files:** `tools/v4/localities.py`, `tools/v4/small_houses.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2237-localities.tmj`, `data/phase1_slots.json`, game export, `data/debug/sat_localities.png`, `data/debug/localities_mask.png`, `data/debug/localities_west.png`, `data/debug/localities_south.png`, `data/debug/localities_campus.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/localities.py` (first pass 12, then 336 houses, 23 slabs). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** No locality house overlaps the campus rectangle, the gymkhana, or the colony. Sizes match the colony (96×96, 73×96, 98×96, 120×82, 95×96, 104×96, 112×96). The west crop and the south crop show rows of houses in the street blocks, off the roads. The clock tower and the Rotunda crop have no new houses.
+**Left:** Reload http://127.0.0.1:5179/ to see it. Nothing committed. A later `blueprint.py --force` wipes them; run `localities.py` again after, and `small_houses.py`, `colony.py`, and `forest.py` too.
+
+## 2026-12-03 22:44 · Mark where the forest tree was cut
+**Asked:** Mark on the sprite sheet where `data/debug/ext_48.png` was taken from. The base is still not complete; the user will correct it.
+**Did:** Drew the crop on a copy of `art/new/forest_sheet.png`. The sheet itself was not edited. Magenta is the whole cut used for the full tree. Yellow is the bottom 48 px, which is the tip of the next tree, not a finished base.
+**Files:** `data/debug/forest_sheet_marked.png`, `data/debug/forest_sheet_cut.png`.
+**Commands:** none that touch the map.
+**Checked:** The close crop shows the magenta box around the first tree in the top-left column, and the yellow box over the tip of the tree under it.
+**Left:** Waiting for the user to redraw the base. The sheet at `art/new/forest_sheet.png` is unchanged.
+
+## 2026-12-03 22:50 · Bottom trees keep the base boundary
+**Asked:** The new sheet is the correction. The trees at the bottom should have the boundary.
+**Did:** Saved the sheet as `art/new/forest_boundary.png` and did not touch `forest_sheet.png`. The crown is one repeat (y 76, 256 px, first column, every fourth pixel). The front and solo trees use the bottom row, from its tip at y 588 through the dark rounded base (348 px). 68 of 381 trees use that base. The rows with a tree under them stay the plain crown.
+**Files:** `art/new/forest_boundary.png`, `tools/v4/forest.py`, `tiled/generated/forest/sheet_tree.png`, `tiled/generated/forest/sheet_tree_full.png`, `tiled/tilesets/forest.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2250-forest.tmj`, game export, `data/debug/forest_repeat.png`, `data/debug/forest_base_game.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py` (381 trees, 68 with the base, gid 547). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The repeat preview shows the plain crowns in the rows behind and the dark base on the front row. A front tree in the game render has the rounded base with the dark centre.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. A later `blueprint.py --force` wipes the forest; run `forest.py` again after.
+
+## 2026-12-03 22:58 · Old trees left inside the forest
+**Asked:** At GOD 4311,8880 275×185 (tile 269,555 18×12) the old random trees are still there, on top of the forest.
+**Did:** Those were canopy tiles on the above layer, so they drew over the new trees, plus the trunk prop and the shadow under each one. `forest.py` now clears an above tile that a forest crown covers, clears that patch, and drops the trunk and the shadows in the patch. 17 old crowns, 3 trunks, and 15 shadows came off.
+**Files:** `tools/v4/forest.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2258-forest.tmj`, game export, `data/debug/forest_old_trees.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py` (430 trees, 17 crowns cleared). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The crop of that patch is only the forest columns. The two round trees and their shadows are gone. The road along the bottom is still open.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. A later `blueprint.py --force` wipes the forest; run `forest.py` again after.
+
+## 2026-12-03 22:51 · Mirror the west NAB roof onto the east wing
+**Asked:** GOD 1 4234 4803 269×340 (tile 264 300 18×22). Place a mirror image of the NAB area on this side onto the other side.
+**Did:** That box is the west roof already on the map: garden on the outer side, facade facing the path. `place_nab_roof.py` flips that stamp left-right and places it on the east wing at (4544, 4816), 208×320, the same row. The facade that was on the east edge of the west wing is now on the west edge of the east wing. The path between them stays open. Did not rerun blueprint, beautify, or extend. Outlines were re-attached (firstgid 549) so the roof gids moved to 551 and 552; other tilesets were not shifted.
+**Files:** `tools/v4/place_nab_roof.py`, `tiled/generated/nab/nab_east_roof.png`, `nab_east_roof_collision.png`, `tiled/tilesets/nab_east_roof.tsj`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2251-nab-east-mirror.tmj`, game export, `data/debug/nab_east_mirror_onsite.png`, `data/debug/nab_east_mirror_collision.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_nab_roof.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The east rectangle in `game_render.png` matches the west stamp flipped, pixel for pixel. The collision crop is the same pattern mirrored: shrubs, hedges and both facades block; the lawn pockets and the path between the wings are open. In the game at http://127.0.0.1:5179/ the player stands on that path with the two courtyards facing each other. `canStand` is true on the path and on open lawn, false on a facade. The player was put back at the porch (4534, 3458).
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. The rest of both NAB wings is still empty. A later `blueprint.py --force` wipes the stamps; run `place_nab_roof.py` again after.
+
+## 2026-12-03 22:59 · Shiv Ganga centred on the Rotunda–temple line
+**Asked:** The Shiv Ganga circle is off-centre. It has to line up in a straight line with the Saraswati temple and the Rotunda.
+**Did:** The Rotunda centre is (4536, 3736) and the temple centre is (4536, 7491), so the line is vertical. The canal was at (4736, 8144), 200 px east, because it followed the OSM cottage. It is now at (4536, 8144). The cottage and its small zone moved with it, so the cottage stays in the middle of the island. The dirt path north now runs on that same line into the temple. Two houses that the shift put in the water were moved out past the walk. The forest was rebuilt from the new centre so the trees stay outside the canal, the walk, and the island. The NAB roofs were still on the map afterwards.
+**Files:** `tools/v4/shivganga.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, `game/public/sprites/npcs.json`, game export, `data/debug/shiv_axis.png`, `data/debug/shiv_lined.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/shivganga.py`. `python3 tools/v4/forest.py` (430 trees, canal centre 4536, 8144). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** Canal object is (4536, 8144). Cottage centre matches it. A crop from the Rotunda down the central lawn, through the temple steps, to the circle shows them on one line, and the north path meets the north bridge. The closer crop shows the cottage in the middle of the ring.
+**Left:** Reload http://127.0.0.1:5179/ to see it. Nothing committed. A later `blueprint.py --force` wipes the canal and the forest; run `shivganga.py` and `forest.py` again after.
+
+## 2026-12-03 23:02 · East NAB courtyard stops at the right hedge
+**Asked:** The mirrored NAB area is overflowing. Keep it inside the right side, starting from the right hedge.
+**Did:** The first mirror sat at x=4544, so the building covered the path and the garden stopped 32 px short of the hedge. It now sits at (4576, 4816), 208×320. The outer edge is x=4784, the inner edge of the right road hedge (tile column 299), matching the west courtyard, which starts at the left hedge. The path between the two wings is open again. Did not rerun blueprint or the outline restore.
+**Files:** `tools/v4/place_nab_roof.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2302-nab-hedge.tmj`, game export, `data/debug/nab_hedge_fit.png`, `HANDOFF.md`.
+**Commands:** moved the `nab-east-roof` object. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The east rectangle in `game_render.png` is still the west stamp flipped, and it ends where the hedge begins. The sidewalk past the hedge is unchanged. In the game the path between the facades is clear and the right hedge and footpath are outside the courtyard. The player was put back at the porch.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-03 23:02 · East NAB courtyard stops at the right hedge
+**Asked:** The mirrored NAB area is overflowing. Keep it inside the right side, starting from the right hedge.
+**Did:** The first mirror sat at x=4544, so the building covered the path and the garden stopped 32 px short of the hedge. It now sits at (4576, 4816), 208×320. The outer edge is x=4784, the inner edge of the right road hedge (tile column 299), matching the west courtyard, which starts at the left hedge. The path between the two wings is open again. Did not rerun blueprint or the outline restore.
+**Files:** `tools/v4/place_nab_roof.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2302-nab-hedge.tmj`, game export, `data/debug/nab_hedge_fit.png`, `HANDOFF.md`.
+**Commands:** moved the `nab-east-roof` object. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The east rectangle in `game_render.png` is still the west stamp flipped, and it ends where the hedge begins. The sidewalk past the hedge is unchanged. In the game the path between the facades is clear and the right hedge and footpath are outside the courtyard. The player was put back at the porch.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-03 23:10 · Straight forest along the road to Connaught
+**Asked:** This is the road leading up to Connaught. Remove the old trees and place the forest in a straight line, except the road in the middle, which stays. The forest must not flow into the road. Boxes: 5455,7695 500×436 and 5511,8227 444×214.
+**Did:** `forest.py --cnot` clears the old round trees on those lawns and on the road between them, then plants the sheet trees on the same grid as the rest of the forest. A tree is skipped when its picture would cross a road or a footpath. 85 trees, the road and the sidewalk left open. The lamps and hedges along the road stay.
+**Files:** `tools/v4/forest.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2310-cnot.tmj`, game export, `data/debug/cnot_road.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py --cnot` (twice; the second also cleared the trees standing on the road). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, spawn 4534, 3458).
+**Checked:** The crop shows straight rows on both lawns. The road between them has no trees on it. A road pixel is open. A lawn pixel under the new trees is solid. The vertical road to the west is open.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. A later full `forest.py` run keeps these rows. `blueprint.py --force` wipes them; run `forest.py` again after.
+
+## 2026-12-03 23:26 · Whole tree, no shadow on the tip
+**Asked:** The tops of the forest trees have a shadow, and each tree in the cluster is only half rendered, so the top half looks different from the bottom half. The tree was right in `art/new/forest_sheet.png` and in `data/debug/forest_sheet_cut.png`.
+**Did:** The crown was a slice of `art/new/forest_boundary.png` that started inside the tree above, so the top of every sprite was that tree's dark underside and the bottom half was a different part of the drawing. The crown is now one whole tree from `art/new/forest_sheet.png`, from the clean tip through one period (y 87, 189×189, every 3rd pixel, 63×63). The tan sky line behind the first row is keyed out. The front row still hangs the rounded base from the boundary sheet under that same crown. Rebuilt the forest so the placed size matches the new sprite.
+**Files:** `tools/v4/forest.py`, `tiled/generated/forest/sheet_tree.png`, `tiled/generated/forest/sheet_tree_full.png`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2326-forest.tmj`, game export, `data/debug/cnot_tops.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py` (419 trees, 61 with a base; Connaught 72 trees, 7 with a base). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6564 upright props, spawn 4534, 3458).
+**Checked:** The Connaught crop shows pointed tips with nothing dark sitting on them, and each tree is the same shape from the tip to the bottom. The front row has the rounded base. The road between the lawns is still empty.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+
+## 2026-12-03 23:20 · Shiv Ganga water tile and garden
+**Asked:** Use `Tiles/Graphics/Tilesets/Outside E.png` to fill the canal, and use the satellite photo to build the area around Shiv Ganga.
+**Did:** The canal water is the fine ripple tile at row 270, column 4 of that sheet, repeated. Its blues have no match in the locked palette and were coming out as grey pavement, so the same pixel pattern is painted with the palette's dark greens (69, 90, 61) and (37, 91, 30), with a near-black rim. The island follows the satellite: a stone promenade, an outer band of sixteen planted wedges, an inner band of eight, stone rings and spokes, and an octagonal pad east of the cottage. The outer walk and the north path are stone. The cottage stays the placeholder in the middle. The centre stays (4536, 8144). Did not add the Hanuman Mandir, did not replace the cottage with the blue-roofed hall, and did not add the rectangular water arm east of the circle. Did not rerun blueprint, shivganga, or forest.
+**Files:** `tools/v4/tiled_to_game.py`, game export, `data/debug/shiv_garden.png`, `data/debug/shiv_solid.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 23563 unique tiles, spawn 4534, 3458). Three exports: the first used the coarse water tile (row 131), the second the raw fine tile (it snapped to grey), the third the same tile recoloured to the dark greens.
+**Checked:** The crop shows a dark green ring, four bridges, the stone walk, the radial beds, and the octagon east of the cottage. The two ripple colours are the two greens above (about 53k and 41k pixels). A water pixel's collision sample is the blocked red; a bridge pixel is not.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. The rectangular east channel in the satellite is not on the map. A later `blueprint.py --force` wipes the canal object; run `shivganga.py` again after. The paint lives in `tiled_to_game.py`.
+
+## 2026-12-03 23:35 · Current tiles around Shiv Ganga
+**Asked:** Use the four water-current strips (north, south, east, west) for the canal instead of the ripple fill.
+**Did:** Each strip is eight 16px frames, stored at 2x, in `art/pieces/water/`. The first frame of each is painted on the ring so the current runs clockwise: the east tile on the north bank, south on the east bank, west on the south bank, north on the west bank. The water stays still, because only flags and grass animate. The garden, the bridges, and the cottage are unchanged. The palette has no blue, so the waves come out grey-blue. Did not rerun blueprint or shivganga.
+**Files:** `art/pieces/water/current_north.png`, `current_south.png`, `current_east.png`, `current_west.png`, `tools/v4/tiled_to_game.py`, game export, `data/debug/shiv_garden.png`, `data/debug/current_north_bank.png`, `data/debug/current_east_bank.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 23547 unique tiles, spawn 4534, 3458).
+**Checked:** The canal crop shows the wave tiles turning at the four corners. A close crop of the north bank is vertical waves (current east). The east bank is horizontal waves (current south).
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it. The other seven frames are in the sheets and are not played.
+
+## 2026-12-03 23:41 · Closed tree base, and a gap in front of buildings
+**Asked:** The treetops and the body are fine, but the bottom of the tree is wrong again. It had been fixed before. Also, trees in GOD 5528,9051 507×125 were growing on the buildings. Keep a gap between trees and buildings everywhere.
+**Did:** The front tree had a second dark mound stuck under the crown, so the purple centre sat on the grass like a hole and the mound reached the roofs. The front tree is the same crown again, and its bottom is the closed base from `art/new/forest_boundary.png` (the cut that starts at that tree's tip, from row 60 down), joined where the foliage turns dark. Building pictures are measured from the foot upward. The forest stays two tiles off that picture, and a tree is skipped when its picture would enter the gap. The row that stood on the house roofs is gone.
+**Files:** `tools/v4/forest.py`, `tiled/generated/forest/sheet_tree_full.png`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-2341-forest.tmj`, game export, `data/debug/roof_gap.png`, `data/debug/tree_base_close.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/forest.py` (461 trees, 33 with a base; Connaught 54 trees). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (612×774, 6544 upright props, spawn 4534, 3458).
+**Checked:** No forest picture is within 32 px of a building picture. The crop of the marked row shows grass between the trees and the roofs. The front tree's base is the rounded boundary, tucked into the foliage.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ to see it.
+

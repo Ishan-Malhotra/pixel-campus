@@ -1,0 +1,38 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "nab_east_roof",
+ "tilewidth": 208,
+ "tileheight": 320,
+ "tilecount": 1,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "bottomleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../generated/nab/nab_east_roof.png",
+   "imagewidth": 208,
+   "imageheight": 320,
+   "properties": [
+    {
+     "name": "stamp",
+     "type": "string",
+     "value": "nab_east_roof"
+    },
+    {
+     "name": "collision",
+     "type": "file",
+     "value": "../generated/nab/nab_east_roof_collision.png"
+    }
+   ]
+  }
+ ]
+}

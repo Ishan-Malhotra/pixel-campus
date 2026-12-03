@@ -15,8 +15,11 @@ What it reads (tiled/maps/<area>.tmj):
                                 along the outline are asphalt (the polygon reaches under a road; its kerb stays exact)
                                 `flowerbed` polygons: a bougainvillea bed with a stone kerb (solid)
                                 `roadline` polylines: a dashed white centre line on a road (walkable)
-                                `canal` point: a circular water ring (solid) with four white bridges and a dirt
-                                walk. Properties r_in, r_out, walk, bridge (px) and north (y of a path spur)
+                                `canal` point: a circular water ring (solid). The water is the current tiles in
+                                art/pieces/water (east, west, north, south), one frame, laid so the current runs
+                                clockwise around the ring. Four white bridges, a stone walk, and the garden inside
+                                (rings, radial paths, an octagonal pad). Properties r_in, r_out, walk, bridge (px)
+                                and north (y of a path spur)
                                 `temple_entrance` point: Saraswati Temple north approach (red brick walk, plaza,
                                 steps, dirt lawn rings); properties x0 y0 x1 y1 cx plaza_* path_half border
   shadows (objects)             ellipses with an `opacity` property darken the ground (palette-snapped): tree shadows
@@ -437,9 +440,28 @@ def draw_roadline(rgb, pts, dash=8, gap=8):
     rgb[m] = KERB_W
 
 
+def canal_currents():
+    """one frame of each current tile. The sheets are eight 16px frames, stored at 2x.
+    Water is not animated (only flags and grass are), so the first frame is the current."""
+    tiles = []
+    for name in ('east', 'west', 'south', 'north'):
+        src = np.array(Image.open(f'art/pieces/water/current_{name}.png').convert('RGB'))
+        src = src[::2, ::2]
+        tiles.append(src[:, :T])
+    return np.stack(tiles)
+
+
+CANAL_CURRENTS = None
+
+
 def draw_canal(rgb, c):
-    """a circular canal: still water, a dirt walk around it, white bridges at the four sides, and a dirt spur
-    north to `north`. Water blocks. The colours are already in the locked palette."""
+    """a circular canal. The water is the current tiles, clockwise around the ring: east along the
+    north bank, south down the east bank, west along the south bank, north up the west bank.
+    Inside the ring, the satellite of Shiv Ganga: a stone promenade, two garden bands split by radial
+    paths, and an octagonal pad east of the cottage. Water blocks. The walk and the garden paths do not."""
+    global CANAL_CURRENTS
+    if CANAL_CURRENTS is None:
+        CANAL_CURRENTS = canal_currents()
     cx, cy = float(c['x']), float(c['y'])
     r_in, r_out = float(c['r_in']), float(c['r_out'])
     walk, half = float(c.get('walk', 32)), float(c.get('bridge', 36)) / 2
@@ -458,11 +480,48 @@ def draw_canal(rgb, c):
     walk_m = (dist >= r_out) & (dist < r_out + walk) & ~bridge
     spur = (np.abs(dx) <= half) & (yy >= north) & (yy < cy - r_out + 2)
     out = rgb[y0:y1, x0:x1]
-    out[walk_m | spur] = (231, 205, 130)
-    out[(walk_m | spur) & ((dist < r_out + 2) | (np.abs(np.abs(dx) - half) < 1.2))] = (184, 148, 104)
-    out[water] = (122, 150, 142)                                 # pond, not a grey road
-    out[water & (((xx // 6) ^ (yy // 8)) % 17 == 0)] = (145, 151, 164)
-    out[water & ((dist < r_in + 4) | (dist >= r_out - 4))] = (96, 104, 104)
+
+    STONE = np.array([246, 240, 219], np.uint8)
+    STONE_DK = np.array([211, 181, 135], np.uint8)
+    BED = np.array([164, 126, 105], np.uint8)
+    PAD = np.array([145, 151, 164], np.uint8)
+    PAD_DK = np.array([96, 104, 104], np.uint8)
+
+    # the island, from the satellite: planted beds, then the pale paths on top of them
+    ang = np.arctan2(dy, dx)
+    island = dist < r_in - 2
+    outer_bed = island & (dist >= 168) & (dist < r_in - 18)
+    inner_bed = island & (dist >= 86) & (dist < 158)
+    sector = np.floor((ang + np.pi) / (np.pi / 8)).astype(int)          # 16 wedges
+    out[outer_bed & (sector % 2 == 0)] = BED
+    out[inner_bed & ((sector // 2) % 2 == 0)] = BED
+    path = (dist >= r_in - 18) & (dist < r_in - 2)
+    path |= (np.abs(dist - 163) <= 5) & island
+    path |= (np.abs(dist - 86) <= 5) & island
+    # 16 spokes through the outer band, 8 through the inner, stopping short of the cottage
+    turn = (ang + np.pi) % (np.pi / 8)
+    turn = np.minimum(turn, np.pi / 8 - turn)
+    path |= (turn * np.maximum(dist, 1) <= 5) & (dist >= 168) & (dist < r_in - 18)
+    turn8 = (ang + np.pi) % (np.pi / 4)
+    turn8 = np.minimum(turn8, np.pi / 4 - turn8)
+    path |= (turn8 * np.maximum(dist, 1) <= 5) & (dist >= 78) & (dist < 158)
+    out[path] = STONE
+    out[path & ((np.abs(dist - (r_in - 18)) < 1.2) | (np.abs(dist - (r_in - 2)) < 1.2))] = STONE_DK
+
+    # the octagonal pad east of the cottage
+    ocx, ocy = cx + r_in * 0.46, cy
+    ax_, ay_ = np.abs(xx - ocx), np.abs(yy - ocy)
+    oct = np.maximum(np.maximum(ax_, ay_), (ax_ + ay_) * 0.7071)
+    pad_m = (oct <= 34) & island & (dist > 70)
+    out[pad_m] = PAD
+    out[pad_m & (oct >= 27)] = STONE
+    out[pad_m & ((oct >= 32) | (oct <= 10))] = PAD_DK
+
+    out[walk_m | spur] = STONE
+    out[(walk_m | spur) & ((dist < r_out + 2) | (np.abs(np.abs(dx) - half) < 1.2))] = STONE_DK
+    # east/west banks carry the current north and south; north/south banks carry it east and west
+    side = np.where(np.abs(dx) >= np.abs(dy), np.where(dx >= 0, 2, 3), np.where(dy < 0, 0, 1))
+    out[water] = CANAL_CURRENTS[side[water], yy[water] % T, xx[water] % T]
     out[bridge] = (202, 210, 214)
     rail = bridge & (((np.abs(np.abs(dy) - half) < 1.2) & (np.abs(dy) >= np.abs(dx))) |
                      ((np.abs(np.abs(dx) - half) < 1.2) & (np.abs(dx) > np.abs(dy))))

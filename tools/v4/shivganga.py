@@ -5,7 +5,9 @@ ornamental circular canal, 400 yards around and 40 feet wide, with a cottage and
 middle, lawns around it, and the Saraswati temple beside it. The photo shows white bridges and a red walk.
 
 400 yards is the circumference: radius 58.2 m. 40 feet is 12.2 m, so the water is a ring about 4 tiles
-wide. The centre is the small building OSM names Shiv Ganga (the cottage). This does not rebuild the map.
+wide. The centre is the point on the straight line through the Rotunda and the Saraswati temple
+nearest the cottage, and the cottage moves with it so it stays in the middle of the island.
+This does not rebuild the map.
 """
 import json, math, os, shutil
 import numpy as np
@@ -27,10 +29,64 @@ NORTH = 7544          # lawn just south of the Saraswati temple zone
 def main():
     M = json.load(open(MAP))
     bld = next(L for L in M['layers'] if L['name'] == 'buildings')
+    events = next(L for L in M['layers'] if L['name'] == 'events')
+
+    def center(o):
+        w, h = o.get('width', 0), o.get('height', 0)
+        if 'gid' in o:
+            return o['x'] + w / 2, o['y'] - h / 2
+        return o['x'] + w / 2, o['y'] + h / 2
+
+    def set_center(o, nx, ny):
+        w, h = o.get('width', 0), o.get('height', 0)
+        if 'gid' in o:
+            o['x'], o['y'] = nx - w / 2, ny + h / 2
+        else:
+            o['x'], o['y'] = nx - w / 2, ny - h / 2
+
+    rot = next(o for o in bld['objects'] if o.get('name') == 'Rotunda')
+    temple = next(o for o in bld['objects'] if o.get('name') == 'Saraswati Temple')
     cottage = next(o for o in bld['objects'] if o.get('name') == 'Shiv Ganga')
-    cx = cottage['x'] + cottage['width'] / 2
-    cy = cottage['y'] + cottage['height'] / 2
-    print(f'cottage centre ({cx:.0f}, {cy:.0f}), water r {R_IN}–{R_OUT} px, walk {WALK}')
+    rx, ry = center(rot)
+    tx, ty = center(temple)
+    ox, oy = center(cottage)
+    dx, dy = tx - rx, ty - ry
+    along = ((ox - rx) * dx + (oy - ry) * dy) / (dx * dx + dy * dy)
+    cx, cy = rx + along * dx, ry + along * dy
+    print(f'rotunda ({rx:.0f}, {ry:.0f}), temple ({tx:.0f}, {ty:.0f})')
+    print(f'cottage was ({ox:.0f}, {oy:.0f}), circle centre ({cx:.0f}, {cy:.0f}), water r {R_IN}–{R_OUT}')
+    set_center(cottage, cx, cy)
+    for o in events['objects']:
+        if o.get('name') == 'Shiv Ganga' and o.get('width', 0) < 300:
+            set_center(o, cx, cy)
+            print('cottage zone now', round(o['x']), round(o['y']))
+
+    # anything else standing in the water or on the walk moves out past the bank
+    moved_osm = {'w418542800'}
+    clear_r = R_OUT + WALK + 12
+    for o in bld['objects']:
+        if o is cottage:
+            continue
+        px, py = center(o)
+        dist = math.hypot(px - cx, py - cy)
+        if dist >= clear_r or dist < 1:
+            continue
+        scale = (R_OUT + WALK + 28) / dist
+        set_center(o, cx + (px - cx) * scale, cy + (py - cy) * scale)
+        osm = next((p['value'] for p in o.get('properties', []) if p['name'] == 'osm'), '')
+        if osm:
+            moved_osm.add(osm)
+        print('moved off the canal', o.get('name'), round(center(o)[0]), round(center(o)[1]))
+    slots = json.load(open('data/phase1_slots.json'))
+    for s in slots:
+        if s.get('osm') not in moved_osm:
+            continue
+        match = next((o for o in bld['objects']
+                      if any(p.get('name') == 'osm' and p.get('value') == s['osm'] for p in o.get('properties', []))), None)
+        if match is None:
+            continue
+        s['x'], s['y'] = int(match['x']) // T, int(match['y'] if 'gid' not in match else match['y'] - match['height']) // T
+    json.dump(slots, open('data/phase1_slots.json', 'w'))
 
     ts = json.load(open('tiled/tilesets/terrain.tsj'))
     grass = None
@@ -93,19 +149,6 @@ def main():
                 d[ty, tx] = 0
                 cleared_decor += 1
     print(f'cleared {cleared_path} path tiles and {cleared_decor} street tiles')
-
-    # the unnamed 25 m block sat across the west bridge. The photo has a clear bridge there.
-    # Park it on the lawn, west of the walk, north of the small shed.
-    for o in bld['objects']:
-        osm = next((p['value'] for p in o.get('properties', []) if p['name'] == 'osm'), '')
-        if osm == 'w418542799':
-            o['x'], o['y'] = 4192, 7888
-            print('moved unnamed block off the west bridge to', o['x'], o['y'])
-    slots = json.load(open('data/phase1_slots.json'))
-    for s in slots:
-        if s.get('osm') == 'w418542799':
-            s['x'], s['y'] = 4192 // T, 7888 // T
-    json.dump(slots, open('data/phase1_slots.json', 'w'))
 
     props = next(L for L in M['layers'] if L['name'] == 'props')
     kept = []

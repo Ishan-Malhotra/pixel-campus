@@ -316,7 +316,19 @@ def main():
         for tx in range(0, MW, 1):
             if not outside[ty, tx] or not road[ty, tx]:
                 continue
-            if (tx * 3 + ty * 5) % 5:
+            # every fifth tile along the road. ty * 5 is always a multiple of 5, so the
+            # old test only looked at x and planted a tree on every tile of a vertical road.
+            up = ty > 0 and road[ty - 1, tx]
+            down = ty + 1 < MH and road[ty + 1, tx]
+            left = tx > 0 and road[ty, tx - 1]
+            right = tx + 1 < MW and road[ty, tx + 1]
+            if (up or down) and not (left or right):
+                if ty % 5:
+                    continue
+            elif (left or right) and not (up or down):
+                if tx % 5:
+                    continue
+            elif (tx + ty) % 5:
                 continue
             for nx, ny in ((tx + 3, ty), (tx - 3, ty), (tx, ty + 3), (tx, ty - 3)):
                 if not (0 <= nx < MW and 0 <= ny < MH) or not outside[ny, nx]:

@@ -1,0 +1,172 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "houses",
+ "tilewidth": 382,
+ "tileheight": 312,
+ "tilecount": 8,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "bottomleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "type": "house",
+   "image": "../generated/houses/purple_door.png",
+   "imagewidth": 276,
+   "imageheight": 256,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "purple_door"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../generated/houses/purple_door_collision.png"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "type": "house",
+   "image": "../generated/houses/purple_windows.png",
+   "imagewidth": 382,
+   "imageheight": 260,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "purple_windows"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../generated/houses/purple_windows_collision.png"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "house",
+   "image": "../generated/houses/red_door.png",
+   "imagewidth": 252,
+   "imageheight": 252,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "red_door"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../generated/houses/red_door_collision.png"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "house",
+   "image": "../generated/houses/pink_door.png",
+   "imagewidth": 250,
+   "imageheight": 250,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pink_door"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../generated/houses/pink_door_collision.png"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "house",
+   "image": "../generated/houses/grey_roof.png",
+   "imagewidth": 238,
+   "imageheight": 312,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "grey_roof"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../generated/houses/grey_roof_collision.png"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "house",
+   "image": "../generated/houses/pink_siding.png",
+   "imagewidth": 262,
+   "imageheight": 256,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "pink_siding"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../generated/houses/pink_siding_collision.png"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "house",
+   "image": "../generated/houses/blue_door.png",
+   "imagewidth": 250,
+   "imageheight": 252,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "blue_door"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../generated/houses/blue_door_collision.png"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "house",
+   "image": "../generated/houses/blue_wide.png",
+   "imagewidth": 304,
+   "imageheight": 260,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "blue_wide"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../generated/houses/blue_wide_collision.png"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "forest",
+ "tilewidth": 63,
+ "tileheight": 63,
+ "tilecount": 2,
+ "columns": 0,
+ "objectalignment": "bottomleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "image": "../generated/forest/sheet_tree.png",
+   "imagewidth": 63,
+   "imageheight": 63
+  },
+  {
+   "id": 1,
+   "image": "../generated/forest/sheet_tree_full.png",
+   "imagewidth": 63,
+   "imageheight": 81
+  }
+ ]
+}

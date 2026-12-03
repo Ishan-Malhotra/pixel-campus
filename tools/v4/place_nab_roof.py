@@ -7,6 +7,10 @@ GOD 1 4295 4830 198×297 / tile 268 301 13×20 — approx box on the west wing.
 Art is art/pieces/nab_west_roof.png (never overwritten). Sampled on a 2 px grid,
 nearest-neighbour to the tile box (208×320 at 4288,4816), palette-snapped.
 
+The same stamp is flipped left-right and placed on the east wing so its outer
+edge meets the inner edge of the right hedge (tile col 299, x=4784). The
+courtyard stays inside that hedge.
+
 Also re-attaches the OSM nab_outline stamps if they are missing from the live map
 (those assets live in tiled/generated/nab/ + nab_outline.tsj).
 
@@ -26,12 +30,19 @@ SRC = 'art/pieces/nab_west_roof.png'
 STAMP = 'tiled/generated/nab/nab_west_roof.png'
 COLL = 'tiled/generated/nab/nab_west_roof_collision.png'
 TILESET = 'tiled/tilesets/nab_west_roof.tsj'
+EAST_STAMP = 'tiled/generated/nab/nab_east_roof.png'
+EAST_COLL = 'tiled/generated/nab/nab_east_roof_collision.png'
+EAST_TILESET = 'tiled/tilesets/nab_east_roof.tsj'
 OUTLINE_TS = 'tiled/tilesets/nab_outline.tsj'
 OUTLINES = 'data/nab_outlines.json'
 MAP = 'tiled/maps/phase1.tmj'
 T = 16
 # tile 268 301 13×20 — the user's measured box (GOD was approx)
 OX, OY, NW, NH = 268 * T, 301 * T, 13 * T, 20 * T   # 4288, 4816, 208, 320
+# East wing, same row. The west stamp starts on the inner edge of the left hedge
+# (tile col 267, x=4288). The mirror ends on the inner edge of the right hedge
+# (tile col 299, x=4784), so the courtyard stays inside that hedge.
+EX, EY = 4784 - NW, OY   # 4576, 4816
 STEP = 2
 PAL = np.array(tiled_kit.PAL_IMG.getpalette()[:384], np.int32).reshape(-1, 3)
 
@@ -65,6 +76,8 @@ def build_stamp():
     os.makedirs(os.path.dirname(STAMP), exist_ok=True)
     Image.fromarray(rgba).save(STAMP)
     Image.fromarray(coll).save(COLL)
+    Image.fromarray(rgba[:, ::-1].copy()).save(EAST_STAMP)
+    Image.fromarray(coll[:, ::-1].copy()).save(EAST_COLL)
     off = {tuple(int(v) for v in c) for c in snapped.reshape(-1, 3)} - {
         tuple(int(v) for v in c) for c in PAL}
     if off:
@@ -137,7 +150,7 @@ def main():
     sp, n_walk, n_solid = build_stamp()
     print(f'stamp {NW}x{NH} at ({OX}, {OY}) walk {n_walk}px solid {n_solid}px')
 
-    backup = 'tiled/maps/phase1.backup-0233-nab-west-roof.tmj'
+    backup = 'tiled/maps/phase1.backup-2251-nab-east-mirror.tmj'
     if not os.path.exists(backup):
         shutil.copy2(MAP, backup)
         print('backup', backup)
@@ -194,9 +207,57 @@ def main():
         ],
     })
     M['nextobjectid'] = oid + 1
+
+    # east wing: horizontal mirror, facade toward the path
+    M['tilesets'] = [r for r in M['tilesets'] if not r['source'].endswith('nab_east_roof.tsj')]
+    east_gid = next_firstgid(M)
+    json.dump({
+        'type': 'tileset', 'version': '1.10', 'tiledversion': '1.10.2',
+        'name': 'nab_east_roof', 'tilewidth': NW, 'tileheight': NH,
+        'tilecount': 1, 'columns': 0, 'margin': 0, 'spacing': 0,
+        'objectalignment': 'bottomleft',
+        'grid': {'orientation': 'orthogonal', 'width': 1, 'height': 1},
+        'tiles': [{
+            'id': 0,
+            'image': '../generated/nab/nab_east_roof.png',
+            'imagewidth': NW, 'imageheight': NH,
+            'properties': [
+                {'name': 'stamp', 'type': 'string', 'value': 'nab_east_roof'},
+                {'name': 'collision', 'type': 'file',
+                 'value': '../generated/nab/nab_east_roof_collision.png'},
+            ],
+        }],
+    }, open(EAST_TILESET, 'w'), indent=1)
+    M['tilesets'].append({'firstgid': east_gid, 'source': '../tilesets/nab_east_roof.tsj'})
+    bld['objects'] = [
+        o for o in bld['objects']
+        if not (
+            o.get('name') == 'nab-east-roof'
+            or any(p.get('value') == 'stamp:nab_east_roof' for p in (o.get('properties') or []))
+        )
+    ]
+    oid = M['nextobjectid']
+    bld['objects'].append({
+        'id': oid,
+        'name': 'nab-east-roof',
+        'type': 'building',
+        'gid': east_gid,
+        'x': EX,
+        'y': EY + NH,
+        'width': NW,
+        'height': NH,
+        'rotation': 0,
+        'visible': True,
+        'properties': [
+            {'name': 'type', 'type': 'string', 'value': 'stamp:nab_east_roof'},
+            {'name': 'source', 'type': 'string', 'value': 'place_nab_roof.py'},
+        ],
+    })
+    M['nextobjectid'] = oid + 1
     json.dump(M, open(MAP, 'w'), separators=(',', ':'))
-    print(f'roof gid {first}; map written')
+    print(f'west roof gid {first}; east mirror gid {east_gid} at ({EX}, {EY}); map written')
     Image.fromarray(sp).save('data/debug/nab_west_roof_stamp.png')
+    Image.fromarray(sp[:, ::-1].copy()).save('data/debug/nab_east_roof_stamp.png')
 
 
 if __name__ == '__main__':
