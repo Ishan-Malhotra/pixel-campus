@@ -1,0 +1,39 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "fd1",
+ "tilewidth": 563,
+ "tileheight": 560,
+ "tilecount": 1,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "topleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "type": "stamp",
+   "image": "../stamps/fd1.png",
+   "imagewidth": 563,
+   "imageheight": 560,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "FD 1"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../stamps/fd1_collision.png"
+    }
+   ]
+  }
+ ]
+}

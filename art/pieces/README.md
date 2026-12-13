@@ -13,18 +13,19 @@ a building's own name fills just that one.
 | `clock tower body.png` + `fd.png` | Main Building (FD3 + tower + FD2) | 1 | done ✅ | 314 × 100 m |
 | `rotunda.png` (+ `rotunda_collision.png`) | Rotunda with amphitheatre and stair path | 1 | done ✅ (cleaned from `_raw/rotunda_raw.png`, used at 0.70×) | plaza ~61 m |
 | `bhawan.png` (+ `bhawan_collision.png`) | gate west: VK, Bhagirath, Krishna, Gandhi, Shankar, Vyas · mirrored (gate east): Ram, Budh, Malviya, Rana Pratap, Ashok | 8 in Phase 1 | done ✅ (cleaned from `_raw/bhawan_raw.png`, drawn 21 × 32 tiles) | 63 × 96 m |
-| `mess.png` | Ram-Budh, KG, VKB messes (later Shankar-Vyas, RP) | 3 now, 5 total | **1 : 1** | ~40 × 38 m |
+| `vkb_mess.png` | VK Bhagirath mess only | 1 | done ✅ | 39 × 36 m (13 × 12 tiles) |
+| `mess.png` | Ram-Budh, KG (later Shankar-Vyas, RP). VKB already has its own picture | 2 now, 4 later | **1 : 1** | ~40 × 38 m |
 | `nab.png` | both NAB blocks (mirrored for the second) | 2 | **1 : 6** (long, thin) | ~38 × 245 m |
-| `fd1.png` *(optional)* | FD 1 | 1 | ~1 : 1 | ~115 × 105 m |
+| `fd1.png` | FD 1 | 1 | done ✅ | ~115 × 105 m |
 | `sac.png` *(optional)* | Student Activity Centre | 1 | ~5 : 9 | ~75 × 135 m |
 
-Smaller buildings (wardens' residences, sheds) use a plain placeholder block for now. Add `small_house.png` later
+The building east of Ram-Budh mess is `warden.png`, placed, with no name on the map. Other smaller buildings (the other wardens' residences, sheds) use a plain placeholder block for now. Add `small_house.png` later
 if you want them drawn.
 
 ## Later phases
 West side (Malviya, Birla Museum), east (Library + LTC, Workshop, Gymkhana, pool), south (Shiv Ganga, Saraswati
 Temple, Meera Bhawan, Med-C, C'not), main gate. Same rules: name the file after the building, or after its type
-if it repeats.
+if it repeats. The Shiv Ganga inner circle is the garden picture. The shrub spots are a mix of round shrubs and South Park flowers. `shivganga_building.png` sits on the court, inside GOD (4455, 8409) 127×177.
 
 ## If pieces combine into one building
 Export each piece separately and add a screenshot of how they fit (like `_figma_layout.png`). Claude matches the

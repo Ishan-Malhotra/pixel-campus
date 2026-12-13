@@ -590,7 +590,7 @@ def place_marked(M):
         (4560, 7953, 331, 171),
         # temple walls L / R / S (user GOD; S extended south so a grid row+stump fits and joins the band)
         (4199, 7432, 196, 582),
-        (4674, 7436, 155, 582),
+        (4779, 7436, 50, 582),  # clipped east of temple wall (was 4674×155)
         (4398, 7956, 269, 130),  # user 67px — grown to reach foot y=8073 on the 45px grid
     ]
     KEEP_BUILDINGS = {

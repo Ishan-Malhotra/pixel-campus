@@ -2092,3 +2092,433 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Did:** `main` is `42f3036` on GitHub (`d80aadc..42f3036`).
 **Checked:** `git push origin main` succeeded. `main` matches `origin/main`.
 **Left:** Map backups, reference photos, and the art-style skill are still local only.
+
+## 2026-12-13 15:05 · Place FD 1 from the user's picture
+**Asked:** Build and place FD 1 using the attached top-down image.
+**Doing:** Cut the picture (border grass keyed off, courtyards kept), fit it to the OSM footprint at tile (347, 188) without stretching, and open the south stairs into the courts. The locked palette turns the solar-panel blue grey, so those cells keep a few blues from the picture, the same way the canal keeps its blues.
+
+## 2026-12-13 15:06 · God mode push already on main
+**Asked:** Push the God mode editor as well.
+**Did:** Nothing new to commit. `game/src/god.ts`, `WorldScene.ts`, and `style.css` match `origin/main`. The editor is commit `42f3036` (movable coordinate box and the Shape tool). The tip of `main` is `4d760cb`, which only records that push.
+**Checked:** `git status` is clean for those files. `HEAD` and `origin/main` are both `4d760cb`.
+**Left:** Map backups, reference photos, and the art-style skill are still local only.
+
+## 2026-12-13 15:15 · FD 1 is on the map
+**Asked:** Build and place FD 1 using the attached top-down image.
+**Did:** Saved the picture once as `art/pieces/fd1.png`. Keyed the border grass, dropped the flowers in the margin, and fitted the building with one nearest-neighbour scale into the OSM lot (tile 347, 188), aspect kept, south arcade on the south edge. Stamp is 563×560 at (5582, 3008). Walls, roofs, and both courtyards block. The stairs are about 120 px of roof away from the south lawn, so opening that gap would be a tunnel; the courts stay closed. Solar cells keep five blues from the picture, (138, 152, 171), (95, 110, 140), (73, 88, 120), (55, 70, 101), (41, 53, 80), because the locked palette turns them grey. The first pass treated the north kerb as roof and removed seven street trees and 25 shadows; the second pass put them back and only drops something 24 px inside the walls. Backup `phase1.backup-1505-fd1.tmj`.
+**Files:** `art/pieces/fd1.png`, `tools/v4/place_fd1.py`, `tiled/stamps/fd1.png`, `tiled/stamps/fd1_collision.png`, `tiled/tilesets/fd1.tsj`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `HANDOFF.md`, `art/pieces/README.md`.
+**Commands:** `python3 tools/v4/place_fd1.py` (twice: the second restored the north trees and closed the unfinished door). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/fd1_placed.png`. In the game at http://127.0.0.1:5179/, standing at (5864, 3288) shows the building and the banner FD 1. `canStand` is false inside the walls, true on the north path (5864, 2988) and on the grass in front of the stairs (5808, 3588).
+**Left:** Nothing committed. The courtyards are not walkable. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 15:20 · M Lawns road and the FD2 circles, starting
+**Asked:** Add a road at GOD 4903,3620 493×51. Name GOD 4902,3676 466×159 M Lawns. The circle is in the wrong place; put it at GOD 4861,3589 117×126. Two circles in front of the FD2 entrances, at GOD 5265,3609 105×87 and GOD 4916,3620 89×83. Narrow the footpath or nudge Krishna Bhawan down only if the road needs the room. Satellite photo is the reference.
+**Doing:** The east lawn in front of FD2 is still grass up to the building, and the roundabout (OSM `w418886852`) sits on that grass. Painting the road and three circles on the ground, opening the Bhagirath footpath where the road joins, and adding the M Lawns zone. Krishna stays unless the render shows it in the way.
+
+## 2026-12-13 15:40 · M Lawns, the road, and the FD2 circles
+**Asked:** Add a road at GOD 4903,3620 493×51. Name GOD 4902,3676 466×159 M Lawns. Move the circle that is in the wrong place to GOD 4861,3589 117×126. Put a circle in front of each FD 2 entrance: GOD 5265,3609 105×87 and GOD 4916,3620 89×83. Narrow the footpath, or nudge Krishna Bhawan down, only if the road needs the room. The satellite photo is the reference.
+**Did:** The lawn in front of FD 2 was grass up to the building, and the roundabout (OSM `w418886852`) sat on that grass. `tools/v4/m_lawns.py` paints the straight road on the ground, from the drive to Bhagirath Marg, with a dashed centre line, and names the lawn. The three circles are `disc` objects. A 16 px tile cannot hold a circle this size (the first pass melted the two western ones into one blob and joined the eastern one to the lawn), so `tiled_to_game.py` paints them as hard ellipses after the tile smooth: a road ring, then a grass island, with a one-pixel curb where the ring meets grass. One shrub stands in each island. The lime tree and two shrubs that stood in the east circle are gone, with that tree's crown and its shadows. Bhagirath Marg's west hedge and pavers are open on the rows the road and the east circle cross, so the roads join. The south footpath is still two tiles. Krishna Bhawan was not moved: the lawn, that path, and the hostel already stack.
+**Files:** `tools/v4/m_lawns.py`, `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, `tiled/maps/phase1.backup-1531-m-lawns.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/m_lawns.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (three exports: the blob, the thick rims, then the islands painted after the rings so a ring cannot bite an island).
+**Checked:** Crops `data/debug/mlawns_final.png`, `mlawns_final_west.png`, `mlawns_final_east.png`. Two separate round grass islands on the west circle, one in front of each FD 2 door, the road continuous from the drive to Bhagirath Marg (asphalt at y=3624 from x=5200 through x=5460). Zone M Lawns is in `main.meta.json` at (4902, 3676) 466×159.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ and walk onto the lawn to see the banner. A later `beautify.py` closes the hedge opening until `m_lawns.py` is run again.
+
+## 2026-12-13 15:33 · West-of-temple: strip footpath, small trail + forest
+**Asked:** GOD 1 4118 6863 152×361 — remove footpath from road left of temple; one small path with forest around it (match satellite).
+**Did:** Backup `phase1.backup-1533-west-path.tmj`. Cleared kerb/path/hedge decor on both shoulders in the GOD; kept asphalt. Painted a 2-tile dirt spur (gid 22) east from the road into the lawn. Removed 5 street props + 25 shadows on the old footpath. Added GOD to `place_marked`; `forest.py --marked` then export.
+**Checked:** Crop `data/debug/west_path_after.png`.
+**Left:** Reload to review path/forest balance.
+
+## 2026-12-13 15:36 · Place the VK Bhagirath mess, starting
+**Asked:** Place the attached top-down picture as the VK Bhagirath mess.
+**Doing:** `phase1.tmj` is the shared map. Two `tiled_to_game.py` exports are already running; this only replaces the VKB mess slot (tile 356, 289). The other messes stay placeholders. The picture is saved once as `art/pieces/vkb_mess.png`.
+
+## 2026-12-13 15:33 · West path follow-up plant
+**Did:** Footpaths already stripped. Lengthened dirt trail (gid 22). Planted 9 forest trees east/west of the road with temple-only mask (entrance mask was blocking the whole lawn). Sparse because the GOD is mostly asphalt and the entrance/Vyas gaps eat plantable grass.
+**Checked:** `data/debug/west_path_after.png`.
+
+## 2026-12-13 15:39 · Mixed flowers on the north of South Park
+**Asked:** Extend the flowers through GOD 4310,6138 416×238 (tiles 269,383 27×16). Include variety and make it look pretty.
+**Did:** That box was empty lawn just north of the four colour beds. It now holds five beds of the same 16×8 blooms, 670 of them. Each bed is short drifts of pink, orange, yellow, and blue, and the next bed starts on the next colour so the drifts do not stack into stripes. An 8 px grass lane separates the beds. About 30 px of lawn stays between this garden and the blue bed. The four solid beds to the south are unchanged. Flowers still do not block.
+**Files:** `tools/v4/south_park.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`. Backup `phase1.backup-1539-south-park.tmj`.
+**Commands:** `python3 tools/v4/south_park.py` (560 south beds, 670 in the garden). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/flower_garden.png`. Every bloom sits inside the box. The export has 1230 flower sprites. M Lawns and FD 1 zones are still on the map.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 15:33 · West road footpath → trail + forest (final)
+**Asked:** GOD 4118,6863 152×361 — remove footpath left of temple; one small path with forest (satellite).
+**Did:** Stripped kerb/path/hedge decor off the road shoulders; kept asphalt. Dirt trail (gid 22) spur east into the lawn. Forest planted along the strip (17 trees) with crowns allowed to overhang asphalt so the narrow grass band can take the 63px stand; temple collision kept clear; entrance footprint ignored for planting so trees can sit where the satellite shows woods. Backups `phase1.backup-1533-west-path.tmj`.
+**Checked:** `data/debug/west_path_after.png`.
+**Left:** Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 15:45 · VK Bhagirath mess is on the map
+**Asked:** Place the attached top-down picture as the VK Bhagirath mess.
+**Did:** Saved the picture once as `art/pieces/vkb_mess.png`. Keyed the border grass, dropped the corner sparkle, and took off the painted green drop shadow. Fitted the building with one nearest-neighbour scale into the VKB lot (tile 356, 289), aspect kept, south arcade on the south edge. Stamp is 208×162 at (5696, 4654). The roof, the west wing, and the tanks block. The grass around the building stays open. Ram-Budh, KG, Shankar-Vyas, Malviya, and RP stay placeholders. Backup `phase1.backup-1536-vkb-mess.tmj`. A second export after the South Park and M Lawns writes, so the game matches the live map.
+**Files:** `art/pieces/vkb_mess.png`, `tools/v4/place_vkb_mess.py`, `tiled/stamps/vkb_mess.png`, `tiled/stamps/vkb_mess_collision.png`, `tiled/tilesets/vkb_mess.tsj`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, `art/pieces/README.md`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_vkb_mess.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (twice; the second after the other map writes).
+**Checked:** Crop `data/debug/vkb_placed.png`. Stamp has no leftover grass. In the game at http://127.0.0.1:5179/, standing at (5800, 4826) shows the building and the banner VKB mess. The roof at (5800, 4740) blocks. The grass north of the roof (5800, 4620) and just west of the wing (5670, 4750) is open.
+**Left:** Nothing committed. The other messes are still the beige blocks. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 15:50 · VKB mess 1.5× larger
+**Asked:** Increase the size and clarity of the mess block by 1.5×.
+**Did:** The stamp is resampled from `art/pieces/vkb_mess.png` at 1.5× the size that fit the lot, nearest-neighbour, then snapped. It is 312×243 at (5628, 4573). The south arcade stays on the south edge of the lot. The grass between the west shed and RP mess is 304 px, so the stamp covers about 4 px of each placeholder; it does not reach Vishwakarma or Bhagirath. The name zone grew with it. Backup `phase1.backup-1546-vkb-15.tmj`.
+**Files:** `tools/v4/place_vkb_mess.py`, `tiled/stamps/vkb_mess.png`, `tiled/stamps/vkb_mess_collision.png`, `tiled/tilesets/vkb_mess.tsj`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_vkb_mess.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/vkb_15.png`. The window row, the red roof, and the six tanks read more clearly than the 208×162 stamp.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 15:50 · Seven even South Park flower beds
+**Asked:** Make the flower beds equidistant. The first beds were spaced differently from the new ones. Mix the colours in every bed, not only the new ones. Remove the uneven gap. Keep seven beds, and take the extra ones off the top.
+**Did:** One run of seven beds, each four rows of 16×8 blooms, 980 in all. The grass lane between every pair is 8 px (measured 8, 8, 8, 8, 8, 8). The wide gap between the mixed garden and the solid beds is gone. The two beds that sat furthest north are gone; the south edge stays on the original bands. Every bed is drifts of pink, orange, yellow, and blue, and the next bed starts on the next colour.
+**Files:** `tools/v4/south_park.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`. Backup `phase1.backup-1550-south-park.tmj`.
+**Commands:** `python3 tools/v4/south_park.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/flower_beds_seven.png`. Row feet show seven beds. The export has 980 flower sprites.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 15:58 · VKB mess half the 1.5× size
+**Asked:** Make the mess 0.5× smaller.
+**Did:** Halved the 1.5× stamp and resampled from the original picture. It is 156×121 at (5722, 4695), centred on the lot with the south arcade on the south edge. It no longer touches the west shed or RP mess. Backup `phase1.backup-1556-vkb-half.tmj`.
+**Files:** `tools/v4/place_vkb_mess.py`, `tiled/stamps/vkb_mess.png`, `tiled/stamps/vkb_mess_collision.png`, `tiled/tilesets/vkb_mess.tsj`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_vkb_mess.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/vkb_half.png`. The building sits in the grass between the two beige blocks, clear of both.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 15:59 · Half-size mess checked in the game
+**Checked:** At http://127.0.0.1:5179/, standing at (5800, 4824) shows the smaller building and the banner VKB mess. The roof at (5800, 4760) blocks. The grass west of it at (5680, 4760) is open.
+
+## 2026-12-13 16:02 · VKB mess sized to the measured box
+**Asked:** Resize the mess to GOD 5933,4605 226×210 (tiles 370,287 15×14).
+**Did:** Resampled the original picture to 226×210, nearest-neighbour. Stamp at (5671, 4606). South arcade stays on the south edge of the VKB lot. Centred in the grass between the west shed and RP mess, about 39 px clear of each. It does not move onto that God box; the box was the size. Backup `phase1.backup-1600-vkb-box.tmj`.
+**Files:** `tools/v4/place_vkb_mess.py`, `tiled/stamps/vkb_mess.png`, `tiled/stamps/vkb_mess_collision.png`, `tiled/tilesets/vkb_mess.tsj`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_vkb_mess.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/vkb_box.png`. The building matches the beige block to its east in size and stays on the grass between them.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 15:57 · Undo west footpath→forest; keep forest out of temple walls
+**Asked:** Undo the west-of-temple path/forest change; do not let forest enter temple walls.
+**Did:** Did not restore whole map (later VKB/south-park/m-lawns work). Restored ground/decor/above in the west GOD + plant band from `phase1.backup-1533-west-path.tmj`. Removed west-band forest we added; restored street props/shadows from that backup. Removed 11 forest props overlapping temple opaque art (right-wall column). Clipped `place_marked` right box to (4779,7436 50×582); removed west road forest box. Safety backup `phase1.backup-1557-undo-west-path.tmj`. Re-exported.
+**Checked:** GOD tiles match pre-west backup (0 diffs); 0 forest on temple opaque; crop `data/debug/west_path_undone.png`.
+
+## 2026-12-13 16:02 · Clear two buildings; keep Shishu Vihar; strip trees
+**Asked:** Remove GOD 3976,7227 216×432 and GOD 3723,7220 108×596. Keep one building for Shishu Vihar at GOD 3730,7224 298×447 (tile 233,451 19×29). Remove trees and shrubs in this area for now.
+**Did:** The two beige slots were Birla Shishu Vihar at (3968,7232) 224×432 and unnamed `w360838342` at (3728,7216) 96×592. Removed both. Placed one `Birla Shishu Vihar` slot at (3730,7224) 298×447 and moved its zone with it. Cleared 34 tree/shrub/forest props, 70 tree shadows, and 8 above canopy tiles in the union (3723,7220 469×596). Left street lamps/bins. Marked `w360838342` as `removed` in slots; updated Shishu slot to tiles 233,451 19×29. Backup `phase1.backup-1602-shishu-clear.tmj`.
+**Files:** `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/shishu_clear.png`, `HANDOFF.md`.
+**Commands:** backup copy; inline Python edit; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (first attempt hit a transient JSON read race, retry OK).
+**Checked:** One building in the box; 0 veg props left in the union; crop `data/debug/shishu_clear.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. Placeholder only — no Shishu facade art yet.
+
+## 2026-12-13 16:06 · M Lawns road narrowed, one circle each door
+**Asked:** Narrow the road just added. The left side had two circles; keep one. Leave a gap between each circle and the entrance. The clock-tower garden had spilled into the road; it should stay under the hedges. Move trees off M Lawns. Remove the garden at GOD 4813,3664 155×134, make that road smooth, do not include the south footpath, and close that footpath gently before the lawn.
+**Did:** The road is 32 px tall at (4888, 3652), so grass shows between the steps and the asphalt. One circle in front of each FD 2 door, both at y=3656 (west centred on x=4959, east on x=5311). The terrace paving (object 153) is clipped at x=4804. The marked garden is road down to y=3776, one tile above the footpath. The spur that ran north through that footpath (tiles 303–310, rows 237–242) is copied from the lawn edge to the east, so the hedge and the pavers are continuous and the road stops above them. Three trees left the lawn: (5272, 3712) to the gap in the south row at (5280, 3864), and the two at x=5352 to the open grass east of Bhagirath at (5720, 3744) and (5720, 3816). Two bushes that stood under the east tree moved with them. Krishna Bhawan was not moved. A first try at the worklog append failed because the file changed on disk; this entry covers the whole follow-up. Backups `phase1.backup-1559-m-lawns.tmj` and `phase1.backup-1605-m-lawns.tmj`.
+**Files:** `tools/v4/m_lawns.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/m_lawns.py` (twice). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (twice).
+**Checked:** Crops `data/debug/mlawns_r4.png`, `mlawns_r4_west.png`, `mlawns_r4_east.png`, `mlawns_r4_join.png`. One circle under each door with grass between the steps and the circle. The terrace stays west of the road. The south hedge runs unbroken under the new asphalt. The lawn has no trees.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:08 · Shiv Ganga inner circle from the user's picture
+**Asked:** Replace the inner block of Shiv Ganga, GOD 4268,8208 528×545 (the circle they drew), with the attached garden image.
+**Doing:** Cut the picture onto that circle, inside the canal, and leave the water ring.
+
+## 2026-12-13 16:11 · Grass apron in front of FD 2 is asphalt
+**Asked:** Remove the garden from GOD 4851,3575 547×82 (tiles 303,223 35×6). Keep the asphalt in front of the FD 2 entrances.
+**Did:** That strip was the lawn between the steps and the road. It is asphalt now, from y=3575 down to the road at y=3652, x=4851 to 5376. It stops before Bhagirath Marg's kerb. The two entrance circles, the dashed line, and the lawn south of the road are unchanged. 202 ground tiles rewritten. Backup `phase1.backup-1611-m-lawns.tmj`.
+**Files:** `tools/v4/m_lawns.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/m_lawns.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:16 · Shiv Ganga island garden is placed
+**Asked:** Replace the inner block of Shiv Ganga (GOD 4268,8208 528×545, the circle) with the attached garden picture.
+**Did:** Saved the picture once as `art/pieces/shivganga_island.png`. Keyed the mint border, dropped the corner sparkle, and fitted the circle with one nearest-neighbour scale. It sits in the canal, 532×535 at (4270, 8229), just inside the water, so the rim stays round and the old brown beds do not show around it. Their drawn circle overlapped the water on the north; centering on the canal (4536, 8496) keeps the whole circle. Paths, lawns, and the terracotta court are walkable. The rail, the round bushes, and the fountain block. Fountain blues and the small red flowers stay as drawn, because the palette turns the fountain grey and the flowers brown. The beige cottage slot is hidden. Water, bridges, and the outer walk stay. Backup `phase1.backup-1608-shiv-island.tmj`.
+**Files:** `art/pieces/shivganga_island.png`, `tools/v4/place_shivganga_island.py`, `tiled/stamps/shivganga_island.png`, `tiled/stamps/shivganga_island_collision.png`, `tiled/tilesets/shivganga_island.tsj`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_shivganga_island.py` (three times: first clipped the north rim, second sat too small and left the old beds, third centres it in the canal). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/shivganga_island_placed.png`. Court (4536, 8496) is open, the fountain (4716, 8495) and a bush block, the east path is open. In the game at http://127.0.0.1:5179/, standing on the court shows the garden and the banner Shiv Ganga. The water ring and the four bridges stay.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:18 · Mess picture on KG, Shankar Vyas, RP, and Ram-Budh
+**Asked:** Place the mess block on Krishna Gandhi mess and Shankar Vyas mess. Mirror it for Ashok RP mess and Ram-Budh mess.
+**Did:** The 226×210 VKB picture, south arcade still south, is now also KG mess at (5119, 4606) and Shankar Vyas mess at (5127, 6254). A left-right mirror is RP mess at (5935, 4606) and Ram-Budh mess at (3727, 4622). Each sits on its lot, clear of the hostels. The wing is on the west for VKB, KG, and Shankar Vyas, and on the east for the two mirrors. One tree and 14 shadows that stood on the new footprints were removed. Backup `phase1.backup-1611-messes.tmj`.
+**Files:** `tools/v4/place_vkb_mess.py`, `tiled/maps/phase1.tmj`, `tiled/tilesets/vkb_mess.tsj`, `data/phase1_slots.json`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_vkb_mess.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/mess_kg.png`, `mess_sv.png`, `mess_rp.png`, `mess_rb.png`. RP sits beside VKB as its mirror. None of the four covers a hostel or a road.
+**Left:** Nothing committed. Malviya mess is still the beige block. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:11 · Move west block off road; fix turn footpath
+**Asked:** GOD 3563,6467 546×689 — move the building left off the road; fix the road entrance so footpath and road render correctly at the turn.
+**Did:** The GOD is the unnamed block `r5372378` (was 3600,6496 512×640). Its east edge covered the west footpath of the N–S road. Moved it to (3584, 6496) 464×640 (16 px west, 48 px trimmed on the east, right edge 4048). Shifted courtyard props with it; dropped ones that landed on the road. Restored the west shoulder (hedge, pavers, kerb) and rebuilt the SE L-turn from a clean hostel corner (kerb_b + kerb_corner_se, continuous asphalt). Also nudged Birla Shishu Vihar to (3794, 7256) so its NW corner no longer sits in the same L-turn, and fixed the west T where the south spur meets the horizontal (footpath was painting over asphalt). Backup `phase1.backup-1611-bldg-west.tmj`.
+**Files:** `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/road_turn_final.png`, `HANDOFF.md`.
+**Commands:** backup; inline Python edits; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (several exports while iterating the corner).
+**Checked:** 0 road tiles under either building; east shoulder clear of the block; crop `data/debug/road_turn_final.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. Corner may still want a hand polish in God if the kerb join looks off at walking zoom.
+
+## 2026-12-13 16:17 · Tree line under the FD 2 road
+**Asked:** Keep the road strip GOD 4928,3631 461×32 (tiles 308,226 29×3). Insert a line of trees at GOD 4988,3668 287×38 (tiles 311,229 19×3).
+**Did:** That road strip was already asphalt, in front of the facade, and it is still asphalt. It was pinned in the mask so a later run does not grass it. Five street trees stand on the grass just under the strip, between the two circles, feet at y=3704. Centres 5032, 5084, 5136, 5188, 5240, alternating the round tree and the ball tree. Crowns sit on the above layer, the same way the street trees do, and each has a shadow. They do not cover the entrances. Backup `phase1.backup-1617-m-lawns.tmj`.
+**Files:** `tools/v4/m_lawns.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/m_lawns.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/mlawns_trees.png` and `mlawns_trees_tight.png`. The asphalt in front of both doors and the centre steps is still there. The five trees are a row on the near edge of the lawn, clear of both circles.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:27 · Hedge west of FD 1 removed
+**Asked:** Remove the hedge at GOD 5498,3009 70×836 (tiles 343,188 5×53).
+**Did:** That box is the west side of the FD 1 lot. The hedge was one vertical run in tile column 345, from row 188 down to a short east turn at row 239, and it ended inside the box. 55 hedge tiles (the run, the posts, the corner, and the end) were replaced with the lawn tile beside them. Pavers, kerb, street trees, lamps, bins, and the shrubs on the lawn stay. The first write was overwritten by another edit before it could be exported; backup `phase1.backup-1627-fd1-hedge.tmj` is that earlier map (nextobjectid 54110). The removal was applied again on the later map. A later `beautify.py` would grow this hedge back.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/fd1_hedge_top.png`, `data/debug/fd1_hedge_mid.png`, `data/debug/fd1_hedge_bot.png`, `HANDOFF.md`.
+**Commands:** inline Python edit (twice). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (the first export was stopped because the hedge was still there; the second succeeded).
+**Checked:** 0 hedge tiles left in the box. All 53 cells of the old column are open on `game_collision.png`. In the game at http://127.0.0.1:5179/, the lawn meets the footpath along FD 1 and the path is walkable. A few spots still block where a shrub sits just east of the old line.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:32 · Hedge block cleared, tree crowns joined
+**Asked:** Remove the hedge and footpath at GOD 4832,3730 117×171 (tiles 302,233 8×11) and make it one continuous block. The new trees were cut off.
+**Did:** That rectangle is now solid road, tiles 302–309 by 233–243. Hedge, pavers, kerb and grass decor inside it are gone, so the asphalt above runs through to the south street. The footpath and hedge east of the box stay. The five trees were cut because their feet sat 8 px off a tile, so the crown (drawn from two tiles up) stopped short of the trunk. Feet are now at y=3696, and each trunk's left edge is on a tile (5008, 5056, 5104, 5152, 5200), so the crown sits on the trunk. A first re-run also shoved three of those trees toward the old lawn-tree targets and overwrote one column-tree crown at (5720, 3744); that crown is restored (gid 158), and the mover now only takes a tree within 20 px of those three old spots. Backup `phase1.backup-1632-m-lawns.tmj`.
+**Files:** `tools/v4/m_lawns.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/m_lawns.py` (three times while fixing the tree shift). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/mlawns_block.png` and `mlawns_trees_joined.png`. The boxed corner is one grey block. Each of the five crowns meets its trunk.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:33 · Mirrored mess on Malviya
+**Asked:** Place Malviya mess as well, with the mess block mirrored.
+**Did:** The same 226×210 picture, flipped left-right, is Malviya mess at (2988, 4632). The wing is on the east. Its lot is only 288×80 and overlaps the south wall of Malviya-B, so it is not centred on that lot. It starts 2 px south of Malviya-B and ends 2 px west of the SAC. The south arcade covers the north of the unnamed placeholder at (2944, 4752) 208×256. The first run stopped because KG, Shankar Vyas, RP, and Ram-Budh are already stamps, not slots. The script now keeps a copy that is already placed and only needs a slot for a new one. Backup `phase1.backup-1626-malviya-mess.tmj`.
+**Files:** `tools/v4/place_vkb_mess.py`, `tiled/maps/phase1.tmj`, `tiled/tilesets/vkb_mess.tsj`, `data/phase1_slots.json`, game export, `data/debug/malviya_mess.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_vkb_mess.py` (first run exited before writing the map). `python3 tools/v4/place_vkb_mess.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/malviya_mess.png`. Malviya-B's south arches and the SAC stay clear. The only overlap is that unnamed placeholder. In the game at http://127.0.0.1:5179/, standing at (3220, 4700) shows the banner Malviya Mess. The roof blocks. The grass just east of the wing is open.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. The south windows sit on the unnamed beige block south of the mess. There is no gap big enough to clear both that block and Malviya-B.
+
+## 2026-12-13 16:27 · Even footpath/hedge at GOD 4041,6469
+**Asked:** Keep footpath and hedge width even; messed up at GOD 4041,6469 82×59 (tile 252,404 6×4).
+**Did:** Earlier east-shoulder restore had shifted the hedge one tile west and used 3 paver tiles instead of 2 from y=6496 down. Restored the road’s even pattern: hedge at tx 255, two pavers at 256–257, kerb at 258 (matches the stretch above the GOD). Put the two shrubs that had been dragged west with the building back on x=4065, and put back the street tree on the hedge line. Re-exported.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/footpath_even.png`, `WORKLOG.md`.
+**Checked:** 0 uneven shoulder rows from y=6464–7120; crop `data/debug/footpath_even.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:35 · Shiv Ganga building, starting
+**Asked:** Place the attached picture as the Shiv Ganga building at the exact center of the block, resized to fit.
+**Doing:** `phase1.tmj` is the shared map. Saving the picture once as `art/pieces/shivganga_building.png`. The building will sit on the terracotta court in the middle of the island, centred on the canal (4536, 8496), and will not cover the planted rings or the water.
+
+## 2026-12-13 16:41 · Clear trees/shrubs GOD 5460,3012
+**Asked:** Remove trees and shrubs from GOD 5460,3012 93×357 (tile 341,188 7×23).
+**Did:** Dropped 17 tree/shrub props, 49 shadows, and 5 above canopy tiles in the box. Left the lamp and dustbin. Backup `phase1.backup-1641-clear-veg.tmj`. Re-exported.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/clear_veg_5460.png`, `WORKLOG.md`.
+**Checked:** 0 veg props left in the GOD; crop `data/debug/clear_veg_5460.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:43 · Even east footpath GOD 4174,7001
+**Asked:** GOD 4174,7001 100×229 — footpath uneven, fix.
+**Did:** The east shoulder had been narrowed in the turn rebuild (kerb jumped from tx 263 to 262, pavers/hedge dropped). Restored the even pattern through the GOD: asphalt 259–262, kerb_l at 263, two pavers at 264–265, hedge at 266, ending cleanly at y=7120 before the corner. Backup `phase1.backup-*-footpath-east.tmj`. Re-exported.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/footpath_east_even.png`, `WORKLOG.md`.
+**Checked:** East kerb/pavers/hedge aligned for y=7008–7120; crop `data/debug/footpath_east_even.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:45 · Shiv Ganga building is on the court
+**Asked:** Place the attached picture as the Shiv Ganga building at the exact center of the block, and resize it to fit. Then: use the second picture instead.
+**Did:** The first picture was not saved. The second one is `art/pieces/shivganga_building.png`. Border grass keyed off, corner sparkle dropped. One nearest-neighbour scale fits the footprint inside the terracotta court (the garden path starts just outside radius 112). The stamp is 161×160 at (4456, 8416). The middle of that box is the canal centre (4536, 8496). The locked palette turned the teal roofs into a grey-and-lime speckle, so the roofs keep five teals from the picture, (130, 191, 176), (125, 187, 172), (99, 166, 155), (94, 162, 151), (72, 134, 128), and the tree keeps four greens. Walls and the court are snapped. The courtyard is walkable, including the west side where it meets the terracotta. Roofs, walls, and the tree block. The south steps sit on the wall line at this size, so they block; the way in is the open west side. Garden rings, fountain, bridges, and water are unchanged. A first run failed on the west-opening mask (shapes did not line up); the mask is indexed the same way as the art now. Backup `phase1.backup-1640-shiv-building.tmj`. A later vegetation clear re-exported the map; the building was still on it.
+**Files:** `art/pieces/shivganga_building.png`, `tools/v4/place_shivganga_building.py`, `tiled/stamps/shivganga_building.png`, `tiled/stamps/shivganga_building_collision.png`, `tiled/tilesets/shivganga_building.tsj`, `tiled/maps/phase1.tmj`, game export, `data/debug/shivganga_building_placed.png`, `HANDOFF.md`, `art/pieces/README.md`.
+**Commands:** `python3 tools/v4/place_shivganga_building.py` (the failed run, then the one that wrote the map). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/shivganga_building_placed.png` and `shivganga_building_tight.png`. Terracotta still rings the building; the planted beds and the fountain stay. In the game at http://127.0.0.1:5179/, standing at (4526, 8491) is on the courtyard. `canStand` is true there and on the court just west (4440, 8496), false on the east roof (4586, 8446) and on the tree (4490, 8488).
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/ on any tab that was already open. A later `blueprint.py --force` wipes the stamp; run `place_shivganga_building.py` again after.
+
+## 2026-12-13 16:46 · Narrower FD 2 road, lawn moved up, path ended
+**Asked:** GOD 4786,3788 88×131 — end the footpath there with clear boundaries. GOD 4914,3607 414×75 — add boundaries, make the road narrower, and move the lawn up.
+**Did:** The road in front of FD 2 is 32 px tall, from y=3632 to y=3664. Below that, inside x=4914–5328, the ground is lawn, so the grass starts one road-width higher than before. A kerb runs along that new edge (tile row 229, columns 307–332). The two circles stay. The west footpath stops at tile row 237: a kerb across its end, a corner, and a kerb down the side where it meets the asphalt. The hedge starts again on the next tile. Backup `phase1.backup-1646-m-lawns.tmj`.
+**Files:** `tools/v4/m_lawns.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/m_lawns.py` (twice; the first cap sat under the tree and did not read as an end). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/mlawns_lawn_up.png` and `mlawns_path_zoom.png`. The lawn meets a kerb under the tree row. The path ends on a kerb, with a kerb along its east side.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:50 · Kerb in front of the lawn removed
+**Asked:** Why is there a footpath at GOD 4897,3644 436×62 (tiles 306,227 28×5)? Remove it.
+**Did:** That strip was the kerb I had put along the new lawn edge. It is gone. Tile row 229, columns 306–333, has no kerb, paver, or hedge. The grass meets the road. The west footpath end, outside this box, is unchanged. Backup `phase1.backup-1650-m-lawns.tmj`.
+**Files:** `tools/v4/m_lawns.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/m_lawns.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** 0 kerb/paver/hedge tiles in the box. Crop `data/debug/mlawns_no_path.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:46 · FD 1 west side is parking, with cycles
+**Asked:** GOD 5516,3006 111×539 is not a garden. Make it grey asphalt, because cars park there. Place cycles at GOD 5518,3357 104×198.
+**Did:** The green between the west footpath and the FD 1 wall is the same grey asphalt as the road, tiles 345–351, rows 188–221. The footpath (column 344) and the north path (row 187) stay. The building picture stays; the asphalt runs under the clear margin on its west side so the grey meets the wall. Five shrubs on that lawn were removed, with four of their shadows. Fifteen of the existing bike racks (three across, five down) stand on the asphalt in the cycle box, clear of the wall. The street trees on the path stay. Backups `phase1.backup-1646-fd1-parking.tmj` and `phase1.backup-1650-fd1-parking-edge.tmj`. A first paint stopped a tile short of the wall and left a grass strip; the second paint closed it. A later `beautify.py` would grow the hedge back over this parking.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/fd1_parking.png`, `data/debug/fd1_parking_top.png`, `data/debug/fd1_parking_cycles.png`, `HANDOFF.md`.
+**Commands:** inline Python edit (twice). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (twice).
+**Checked:** 238 asphalt tiles in that strip, 0 grass decor, 15 racks, FD 1 still at (5582, 3568). Crops show the grey against the wall and the racks on it. The path and the trees are still there.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 16:50 · Rebuild horizontal road GOD 3598,7095
+**Asked:** Road and asphalt at GOD 3598,7095 687×215 are bad and uneven — fix.
+**Did:** Rebuilt the E–W link between the west and east N–S roads to the clean campus pattern: north kerb_b, two asphalt rows, south kerb_t, two paver rows, hedge under. Fixed both T-joins so asphalt meets flush (no grass gaps), east vertical no longer stubs into the south footpath, west vertical keeps running south. Backup `phase1.backup-*-horiz-road.tmj`. Re-exported.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/horiz_road_fixed.png`, `WORKLOG.md`.
+**Checked:** Mid-span kerbs straight; crops `horiz_road_fixed.png`, `horiz_left.png`, `horiz_right.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. Corner tiles may still want a tiny hand polish at walking zoom.
+
+## 2026-12-13 16:55 · Shiv Ganga canal restored, inner circle is the picture
+**Asked:** Can't enter Shiv Ganga on foot. The whole circle looks much worse. Only the inner circle was supposed to change; the outer canal was removed. Keep the canal. The inner circle should be the picture they gave.
+**Did:** The first placement scaled the picture down to 161×160 and then deleted the canal object, because the canal's centre sits on the picture and the prop sweep treated that point as something standing on the building. Without that object the water, the bridges, and the outer walk were never painted, so the ring was grass and there was no way across. The canal is back with the same numbers as before: centre (4536, 8496), water from radius 278 to 343, bridges 36 px, walk 32 px, north path at y=7952. The picture is one nearest-neighbour scale that fills the inner circle, 557×552 at (4254, 8213), and pixels that would fall in the water are left off. The older garden stamp is hidden so it does not cover the picture or block the court. The courtyard is walkable. A 36 px door, the width of the south bridge, runs from the south edge up into the courtyard, and the west side of the court is open onto the west bridge. Roofs, walls, and the tree block. The script no longer drops a canal object. Backup `phase1.backup-1648-shiv-canal.tmj`.
+**Files:** `tools/v4/place_shivganga_building.py`, `tiled/stamps/shivganga_building.png`, `tiled/stamps/shivganga_building_collision.png`, `tiled/maps/phase1.tmj`, game export, `data/debug/shivganga_inner_fixed.png`, `HANDOFF.md`, `art/pieces/README.md`.
+**Commands:** `python3 tools/v4/place_shivganga_building.py` (several times while the door was widened onto the south bridge). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** The water ring has about 117k blue pixels again, and the four bridges are the grey gaps in that ring. Crop `data/debug/shivganga_inner_fixed.png`. On the collision crop, the south bridge, the door, and the courtyard are open; the water and the roofs are blocked. A line from the outer walk at (4536, 8850) across the bridge (4536, 8800) and the door (4536, 8720) to the courtyard (4480, 8450) is open.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. Walk in from the south bridge.
+
+## 2026-12-13 17:00 · Even road/footpath width at turn; clear trees
+**Asked:** GOD 3640,7108 659×165 — remove trees; road:footpath width uneven at the turn, fix.
+**Did:** Cleared orphan tree canopies on the south path. Widened the E–W carriageway from 2 asphalt rows to 4 so it matches the east N–S road width, kept a 2-tile south footpath, rebuilt both joins. Nudged Birla Shishu Vihar south 48 px to (3794, 7304) so the wider footpath does not hit it. Backup `phase1.backup-*-turn-width.tmj`. Re-exported.
+**Files:** `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/turn_width_fixed.png`, `WORKLOG.md`.
+**Checked:** Horizontal asphalt height 4 rows; footpath 2 rows; crop `data/debug/turn_width_fixed.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:05 · Inner garden circle restored
+**Asked:** Expanding the building over Shiv Ganga was wrong. Put the inner circle back.
+**Did:** Removed the 557×552 building stamp that covered the island. The garden stamp is visible again, 532×535 at (4270, 8229). The canal object was left where it is, so the water, the four bridges, and the outer walk stay. Backup `phase1.backup-1701-shiv-circle.tmj`.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/shivganga_circle_back.png`, `HANDOFF.md`, `art/pieces/README.md`.
+**Commands:** inline Python edit. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/shivganga_circle_back.png` shows the garden rings, the terracotta court, the fountain, the blue canal, and the four bridges. The centre pixel is terracotta (209, 152, 133), not a roof. The water ring still has about 117k blue pixels. Do not run `place_shivganga_building.py`; it covers this circle.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. The building picture is not on the map.
+
+## 2026-12-13 17:02 · East footpath continuous through turn
+**Did:** East 2-tile footpath now runs through the join (no early end at the corner). Re-exported.
+**Checked:** `data/debug/turn_right.png`.
+
+## 2026-12-13 17:03 · Cycle racks on the upper FD 1 parking
+**Asked:** Place cycles at GOD 5521,3038 82×200 (tiles 345,189 6×14) as well.
+**Did:** That box is the asphalt just north of the racks already there, and it was empty. Fifteen more of the same bike racks, three across and five down, on the same columns (5524, 5546, 5560), feet at y=3082, 3116, 3150, 3184, 3218. They stay inside the box and clear of the wall. The lower stand is unchanged. Backup `phase1.backup-1703-fd1-cycles-n.tmj`.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/fd1_cycles_north.png`, `HANDOFF.md`.
+**Commands:** inline Python edit. The map was already being exported by another edit; that export picked up these racks.
+**Checked:** 15 racks in the box. Crop `data/debug/fd1_cycles_north.png` shows them on the grey, between the footpath and the wall.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:07 · Smooth turn + hedge borders GOD 4110,7207
+**Asked:** Smoothen the turn and place hedges at the borders — GOD 4110,7207 169×95.
+**Did:** Rebuilt the SE outer corner: kerb_corner_se on the south kerb join, footpath wrapped around the corner under the vertical end, continuous east footpath into the wrap. Hedge border: hedge_h under the south path meeting hedge_v on the east with hedge_corner_se, short stubs past the corner. Backup `phase1.backup-*-smooth-turn.tmj`. Re-exported.
+**Files:** `tiled/maps/phase1.tmj`, game export, `data/debug/smooth_turn.png`, `WORKLOG.md`.
+**Checked:** Crop `data/debug/smooth_turn.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:08 · Building in front of the messes, starting
+**Asked:** Use the attached picture as the building in front of the messes. Do not name it. Replace the building at GOD 4015,4621 86×212 (tile 250,288 7×15). Do not overflow onto the road. Remove the hedge in front of it.
+**Doing:** `phase1.tmj` is the shared map. Saving the picture once as `art/pieces/warden.png`. The beige slot east of Ram-Budh mess (4016, 4624, 80×208) is replaced. The stamp keeps the picture's shape, south windows on the south edge, east edge at the footpath. No zone. The hedge on column 255 from row 302 through 307 becomes lawn.
+
+## 2026-12-13 17:20 · Shiv Ganga inner ring cleaned
+**Asked:** The inner ring's quality has fallen a lot. Raise it.
+**Did:** The garden picture is 1024 px with about 65,000 colours. The stamp on the map had been nearest-neighbour scaled and snapped to the campus palette, which speckled the court, the paths, and the rail and wiped the red flowers. Rebuilt it as an area average fitted to the island (546×549 at (4264, 8222)), then 31 flat colours taken from the picture. Flowers and the fountain keep their own red and blues. A dark green fringe left by the mint background was taken off the rail. The canal object was not touched. Backup `phase1.backup-1715-shiv-inner.tmj`.
+**Files:** `tools/v4/place_shivganga_island.py`, `tiled/stamps/shivganga_island.png`, `tiled/stamps/shivganga_island_collision.png`, `tiled/tilesets/shivganga_island.tsj`, `tiled/maps/phase1.tmj`, game export, `data/debug/shivganga_inner_quality.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_shivganga_island.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/shivganga_inner_quality.png`. The rail has its balusters, the paths have brick courses, the court is two terracotta tones (centre pixel (217, 151, 120)), the fountain is blue, the flowers are red. The water ring still has about 117k blue pixels and the four bridges are there. Bushes did not swallow the lawn (about 15k shrub pixels). Do not run `place_shivganga_building.py`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. This stamp is not in the campus palette; snapping it again would bring the speckle back.
+
+## 2026-12-13 17:18 · Building in front of the messes is placed
+**Asked:** Use the attached picture as the building in front of the messes. Do not name it. Replace the building at GOD 4015,4621 86×212 (tile 250,288 7×15). Do not overflow onto the road. Remove the hedge in front of it.
+**Did:** The beige slot east of Ram-Budh mess (`w360846141`, 4016,4624 80×208) is the picture. Grass and the corner sparkle are off. One nearest-neighbour scale, aspect kept, palette snapped. It is 80×104 at (4016, 4728): the windows sit on the south edge of that lot, and the east edge stops at the footpath (x=4096), so it does not cover the road. The old lot was twice as tall as this picture; filling that height would have run onto the asphalt. The north of the old block is grass again. No zone, so nothing names it. The hedge in front, column 255 rows 302–307, is the lawn tile beside it. Row 308 is a hedge end, and the hedge from there south stays. Backup `phase1.backup-1708-warden.tmj`.
+**Files:** `art/pieces/warden.png`, `tools/v4/place_warden.py`, `tiled/stamps/warden.png`, `tiled/stamps/warden_collision.png`, `tiled/tilesets/warden.tsj`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/warden_placed.png`, `HANDOFF.md`, `art/pieces/README.md`.
+**Commands:** `python3 tools/v4/place_warden.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/warden_placed.png` and `warden_placed_3x.png`. The picture is east of the mess, clear of the road, and the hedge under the windows is gone. In the game at http://127.0.0.1:5179/, standing at (4032, 4872) shows no name. The roof blocks. The grass in front and the footpath are open. The road is open.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. A later `blueprint.py --force` wipes it; run `place_warden.py` again after. A later `beautify.py` would grow that hedge back.
+
+## 2026-12-13 17:26 · Larger, cleaner building in front of the messes
+**Asked:** Increase that building by 0.25× and raise the quality.
+**Doing:** Scale the stamp from 80×104 to 100×130. The east edge stays on the footpath and the south windows stay put; the extra size grows west and north. The picture is averaged onto those pixels, then snapped, so the outline and the bands stay solid.
+
+## 2026-12-13 17:25 · Shiv Ganga building placed in the drawn box
+**Asked:** The Shiv Ganga building goes at GOD (4455, 8409) 127×177, tiles (278, 525) 9×12.
+**Did:** Fitted the building picture inside that box. The picture is almost square and the box is taller, so the stamp is 127×126 and sits in the middle of the box, top-left (4455, 8434). It is on the garden court. The garden circle, the canal, the bridges, and the outer walk stay. The courtyard is walkable, the tree and the roofs block, and a south door (x 37–51 on the stamp) runs from the south edge up into the courtyard. The campus palette speckles the teal roofs, so the stamp keeps 16 colours from the picture. Backup `phase1.backup-1716-shiv-bldg.tmj`. An earlier version of this script filled the whole circle and hid the garden; it no longer does that.
+**Files:** `tools/v4/place_shivganga_building.py`, `tiled/stamps/shivganga_building.png`, `tiled/stamps/shivganga_building_collision.png`, `tiled/tilesets/shivganga_building.tsj`, `tiled/maps/phase1.tmj`, game export, `data/debug/shiv_bldg_on_garden.png`, `HANDOFF.md`, `art/pieces/README.md`.
+**Commands:** `python3 tools/v4/place_shivganga_building.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/shiv_bldg_on_garden.png` shows the building on the terracotta court, the garden rings around it, the fountain to the east, and the blue canal with four bridges. A roof pixel is teal (125, 187, 172). The water ring still has about 117k blue pixels. The garden stamp is still visible. The canal object is still at (4536, 8496).
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. Walk in from the south side of the building.
+
+## 2026-12-13 17:30 · FD 3 forecourt mirrors FD 2
+**Asked:** Mirror the FD 2 forecourt in front of FD 3, GOD 3711,3641 444×213 (tiles 231,227 29×14), and report the coordinates.
+**Did:** FD 3's two columned doors are the mirror of FD 2's, at map x 3731–3810 (centre 3770) and 4084–4163 (centre 4123). The same arrangement sits on them: a 32 px road from the steps, (3712, 3632) 456×32; two circles at y=3656, 88×76, centred on the doors; a grass island and one shrub in each; a dashed line between them; five street trees in the gap, feet at y=3696, left edges on tiles 3824, 3872, 3920, 3968, 4016. The south footpath, its trees, and the curved road to the east were not repainted. Backup `phase1.backup-1730-fd3-forecourt.tmj`.
+**Files:** `tools/v4/fd3_forecourt.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/fd3_forecourt.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/fd3_forecourt.png` and `fd3_circles.png`. Both doors have a circle, the five trees sit between them, the path along the bottom is still there.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:19 · Green out of the road, circles curve in asphalt
+**Asked:** Remove the green in front of the road at GOD 4791,3615 106×64. Fix the circles: the green should not be the curve, the asphalt should.
+**Did:** That box was a grass leaf and a small oval sitting on the asphalt, west of the west circle. Both are road now. The same grass lip ran along the top of each circle, so the lawn looked like the thing that curved. That band is solid road. Under it the lawn is a straight block, and each circle is an asphalt ring with a grass island. The footpath tile at the east circle was left alone. Backup `phase1.backup-1719-m-lawns.tmj`. A first pass turned the whole circle box into road and the rings disappeared; the lawn under the rings was put back so the asphalt is the curve again.
+**Files:** `tools/v4/m_lawns.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/m_lawns.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** 0 green pixels in the GOD box and in the road band above both circles. Crops `data/debug/mlawns_god_fix3.png`, `mlawns_west_fix3.png`, `mlawns_east_fix3.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:22 · North footpath + clear trees inside r5372378
+**Asked:** Top footpath wrong at GOD 3633,7079 624×198 (tile 227,442 40×13); whole area feels wrong. Also remove trees growing inside the building GOD 3575,6470 479×622 (tile 223,404 31×40).
+**Did:** The north side of the E–W road only had kerb_b against the building (no 2-tile path). Shrunk building `r5372378` (id 27397) from the south 640→592 (bottom 7136→7088) and rebuilt the north shoulder to match the south: hedge @7088, pavers 7104–7120, kerb_b @7136, asphalt 7152–7200 (4 rows), south kerb/path/hedge shifted up with it. Cleared 10+ interior veg props, overhanging west/east edge trees, canopies on `above`, and their shadows in that GOD. Opened the east L-join so the west shoulder (hedge/pavers) no longer cuts through the horizontal carriageway or north path. Slot `h` updated to 37. Backups `phase1.backup-*-north-path.tmj`, `*-npath2.tmj`, `*-east-open.tmj`. Re-exported.
+**Files:** `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/north_path_fix.png`, `bldg_trees_clear.png`, `north_path_east.png`, `HANDOFF.md`.
+**Commands:** inline Python edits. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (several times).
+**Checked:** Map strip mid-span is hedge / 2 paver / kerb / 4 asphalt / kerb / 2 paver / hedge. Render samples at x=3800 match. Building interior crop has no trees. East join asphalt continuous through cols 255–262.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. Transparent bottom margin of the placeholder still shows a thin grass/hedge band inside the object rect; not trees.
+
+## 2026-12-13 17:28 · Building in front of the messes is a quarter larger
+**Asked:** Increase that building by 0.25× and raise the quality.
+**Did:** The stamp is 100×130 at (3996, 4702), up from 80×104. South windows stay on the south edge of the lot. The east edge stays at the footpath (x=4096); the extra width grows west, 43 px clear of Ram-Budh mess, and the extra height grows north. The picture has thousands of edge colours, so nearest-neighbour was skipping the outline. Each game pixel is now the average of the source pixels it covers, then snapped to the palette with no dither. Roofs, bands, and window frames stay solid. No name. The hedge in front stays removed. Backup `phase1.backup-1721-warden-scale.tmj`.
+**Files:** `tools/v4/place_warden.py`, `tiled/stamps/warden.png`, `tiled/stamps/warden_collision.png`, `tiled/tilesets/warden.tsj`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/warden_bigger.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_warden.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/warden_bigger.png` and `warden_bigger_3x.png`. The outline and the terracotta bands are continuous. The building stops at the sidewalk. The road is clear. The hedge under the windows is still gone. Compared nearest, box, and majority-vote reductions; the box average was the clean one.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:29 · Ram-Budh mess off the west road
+**Asked:** The RB mess flows into the road from the left side. Fix GOD 3716,4611 239×226 (tiles 232,288 16×15).
+**Did:** The mirrored stamp was at (3727, 4622). Its left wall sat on the west footpath. It is now at (3760, 4622), on the grass past the sidewalk and the hedge line. The road, kerb, and footpath are clear. Ram stays to the north and Budh to the south. The unnamed building to the east stays at (3996, 4702); the gap between them is 10 px. `place_vkb_mess.py` keeps this position, so a later run does not put the wall back on the path. Backup `phase1.backup-1726-rb-mess.tmj`.
+**Files:** `tools/v4/place_vkb_mess.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/rb_mess_moved.png`, `HANDOFF.md`.
+**Commands:** inline Python edit. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/rb_mess_moved.png`. At y=4720 the sidewalk ends at x=3726, grass runs to x=3759, and the wall starts at x=3760. In the game at http://127.0.0.1:5179/, the footpath at (3716, 4720) is open, the lawn at (3752, 4720) is open and shows Ram-Budh mess, and the roof blocks.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:35 · New Shiv Ganga circle, flowers where the shrubs were
+**Asked:** Use the new picture as the inner circle. Where the shrubs were, place the South Park flowers.
+**Did:** Saved the new picture as `art/pieces/shivganga_island.png` (the previous one, with the shrubs, is `art/pieces/shivganga_island_shrubs.png`). Rebuilt the stamp the same size, 546×549 at (4264, 8222). The lawns are one green, (119, 206, 151), so the speckles do not turn black and white. The rail and the fountain still block; the shrubs do not, because they are gone. 83 of the old shrub centres that still land on lawn got a South Park flower: pink, orange, yellow, blue, the same 16×8 swaying sprites. Twelve shrub centres fell on a path or the court and were skipped. The building stays on top of the garden. The canal was not touched. A later `south_park.py` only replaces flowers it planted itself. Backup `phase1.backup-1731-shiv-flowers.tmj`.
+**Files:** `tools/v4/place_shivganga_island.py`, `tools/v4/south_park.py`, `art/pieces/shivganga_island.png`, `art/pieces/shivganga_island_shrubs.png`, `tiled/stamps/shivganga_island.png`, `tiled/maps/phase1.tmj`, game export, `data/debug/shiv_flowers_circle.png`, `HANDOFF.md`, `art/pieces/README.md`.
+**Commands:** `python3 tools/v4/place_shivganga_island.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/shiv_flowers_circle.png` and `shiv_flowers_zoom.png`. Flat green beds, pink yellow blue and orange blooms in the beds, the building on the court, the fountain, and the blue canal. The water ring still has about 117k blue pixels. A roof pixel is still teal.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. The flowers sway.
+
+## 2026-12-13 17:36 · Mirror of the mess building at KG and Shankar Vyas
+**Asked:** Place a mirror image in front of KG mess and Shankar Vyas mess.
+**Did:** The same 100×130 picture, flipped left-right, is west of KG mess at (4976, 4686) and west of Shankar Vyas mess at (4976, 6334). The steps face the west road. The west edge is the inner edge of the footpath, so neither copy covers the asphalt. The south windows line up with each mess. The beige slots there (Krishna Gandhi Warden's Residence and NSS) are gone. The hedge in front of each, column 311 from the south edge down to the next hostel, is lawn. The Ram-Budh copy is unchanged. No new name. Backup `phase1.backup-1735-warden-mirrors.tmj`.
+**Files:** `tools/v4/place_warden.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/warden_kg.png`, `data/debug/warden_sv.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_warden.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/warden_kg.png`, `warden_kg_2x.png`, `warden_sv.png`, `warden_sv_2x.png`. Each copy is the flip of the Ram-Budh building, on the grass between the mess and the west sidewalk. The road is clear. The hedge under the windows is gone.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. The old zone names Krishna Gandhi Warden's Residence and NSS BITS Pilani still show if you stand on those lots.
+
+## 2026-12-13 17:37 · Shed west of VKB mess removed
+**Asked:** Remove the building at GOD 5531,4613 103×172 (tiles 345,288 8×12).
+**Did:** That box was the unnamed beige shed `w360851304`, the slot at (5536, 4624) 96×160, just west of VK Bhagirath mess. The slot is gone. The ground under it was already grass, so the lawn shows. The street trees on the path to the west stay. The mess stamp stays at (5671, 4606). The slot's type is `removed`. `small_houses.py` skips that OSM id, and `blueprint.py` skips a `removed` slot, so a later rebuild does not draw the block again. Backup `phase1.backup-1737-shed.tmj`.
+**Files:** `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, `tools/v4/blueprint.py`, `tools/v4/small_houses.py`, game export, `data/debug/shed_gone.png`, `HANDOFF.md`.
+**Commands:** inline Python edit. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** No building object left in the box. The old footprint is grass (0 beige pixels). Crop `data/debug/shed_gone.png`. VKB mess is still on the right.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:40 · Shrubs and flowers mixed in the Shiv Ganga beds
+**Asked:** Mix shrubs and flowers, not flowers only.
+**Did:** Every other old shrub spot is the round shrub from the earlier picture again (43 of them). The spots between them stay South Park flowers (40: pink, orange, yellow, blue). The shrubs block. The flowers sway and do not. The lawn stays one green. The building, canal, and fountain stay. Backup `phase1.backup-1738-shiv-mix.tmj`.
+**Files:** `tools/v4/place_shivganga_island.py`, `tiled/stamps/shivganga_island.png`, `tiled/stamps/shivganga_island_collision.png`, `tiled/maps/phase1.tmj`, game export, `data/debug/shiv_mix_circle.png`, `HANDOFF.md`, `art/pieces/README.md`.
+**Commands:** `python3 tools/v4/place_shivganga_island.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crops `data/debug/shiv_mix_circle.png` and `shiv_mix_zoom.png`. Round dark shrubs and coloured blooms share the same beds. The court, building, fountain, and canal are still there.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:41 · Placeholder under Malviya mess removed
+**Asked:** Remove the building at GOD 2944,4754 237×237 (tiles 184,297 15×15).
+**Did:** That box was the unnamed beige slot `r5372456` at (2944, 4752) 208×256, under the south arcade of Malviya mess. The slot is gone. The ground under it was already grass. Malviya mess stays at (2988, 4632). The slot's type is `removed`, so a later `blueprint.py` or `small_houses.py` does not draw the block again. Backup `phase1.backup-1741-malviya-slot.tmj`.
+**Files:** `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/malviya_slot_gone.png`, `HANDOFF.md`.
+**Commands:** inline Python edit. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** No slot object at that id. The old footprint at (3000, 4900) is lawn green. The mess roof at (3000, 4700) is still there. Crop `data/debug/malviya_slot_gone.png`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:42 · Ram-Budh mess nudged back; west footpath evened
+**Asked:** Move the Ram-Budh mess a tiny bit back. The footpath beside it is uneven.
+**Did:** The wall moved from (3760, 4622) to (3752, 4622), 8 px east of the sidewalk. The missing inner paver column (tile 233, rows 290–301) is filled, so that stretch is two pavers wide like the path above and below it. The hedge still opens along the wall and starts again at the south edge. Backup `phase1.backup-1734-rb-path.tmj`.
+**Files:** `tools/v4/place_vkb_mess.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/rb_path_final.png`, `HANDOFF.md`.
+**Commands:** inline Python edit. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/rb_path_final.png`. At y=4720 the pavers run to x=3743 and the wall starts at x=3752. In the game the footpath at (3738, 4720) is open, the thin grass at (3744, 4720) is open, and the roof blocks.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/. A later `beautify.py` can open this paver column again.
+
+## 2026-12-13 17:44 · Residence east of RP mess
+**Asked:** Place the residence in place of the building at GOD 6194,4592 117×252 (tiles 387,287 8×16).
+**Did:** That box was the beige slot `w360851309` at (6208, 4608) 96×224, east of RP mess. The same 100×130 picture, steps still facing east, is at (6188, 4702). The east edge is the inner edge of the footpath (x=6288), so it does not cover the road. It is 27 px clear of RP mess. South windows sit on the south edge of the old lot. The hedge in front, column 392 rows 302–307, is lawn. Four shrubs that stood on the new footprint are gone. The street trees on the sidewalk stay. No name. Backup `phase1.backup-1742-warden-rp.tmj`.
+**Files:** `tools/v4/place_warden.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/warden_rp.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_warden.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 17:44 · Tower banner is Clock Tower
+**Asked:** Replace the name Main Building with Clock Tower.
+**Did:** The zone on the tower (4412, 3088, 245×560) is now Clock Tower. FD 3 and FD 2 are unchanged. `blueprint.py` writes the same name on a rebuild. The stamp is still the Main Building complex.
+**Files:** `tiled/maps/phase1.tmj`, `tools/v4/blueprint.py`, game export, `HANDOFF.md`. Backup `phase1.backup-1744-clock-tower.tmj`.
+**Commands:** zone rename. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** `main.meta.json` has Clock Tower at (4412, 3088) and no Main Building zone. FD 3 and FD 2 are still there.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.

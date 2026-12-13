@@ -1,0 +1,39 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "shivganga_island",
+ "tilewidth": 546,
+ "tileheight": 549,
+ "tilecount": 1,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "topleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "type": "stamp",
+   "image": "../stamps/shivganga_island.png",
+   "imagewidth": 546,
+   "imageheight": 549,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "Shiv Ganga island"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../stamps/shivganga_island_collision.png"
+    }
+   ]
+  }
+ ]
+}

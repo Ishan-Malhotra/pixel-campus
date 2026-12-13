@@ -10,10 +10,10 @@ side stay, and so do the shrubs. The east hedge stays, except the entrance.
 Adds a zone named South Park over the same rectangle, and the same name on
 the east entrance, so the banner shows as you step in. The east hedge is
 opened there (GOD 4752,5869 57×96): those hedge tiles become the lawn, and
-the hedge above and below finishes with an end piece. Four horizontal
-flower lines cross the south of the lawn (the user's bands at y 6381, 6427,
-6471 and 6518). Each band is a dense bed of small blooms, south to north
-pink, orange, yellow, and blue, with an 8 px grass lane between the beds.
+the hedge above and below finishes with an end piece. Seven flower beds cross the south of the lawn, from the marked bands up
+through GOD 4310,6138 416×238. The two beds that used to sit furthest north
+are gone. Every bed is the same height, the grass lane between each pair is
+8 px, and every bed mixes short drifts of pink, orange, yellow, and blue.
 The blooms are half the sheet size. tiled_to_game.py plays the two poses
 slowly, and the lanes stay walkable. Does not rerun blueprint, beautify, or extend. A later beautify.py plants the
 lawn trees again; run this script after it.
@@ -38,14 +38,19 @@ FLOWER_LANES = (
     (4313, 6381, 422, 22),
 )
 FLOWERS = 'south-park-flowers'
-# one colour per bed, south to north. Blooms are half the 32×16 sheet frame.
 FLOWER_KINDS = ('pink', 'orange', 'yellow', 'blue')
 FLOWER_W, FLOWER_H = 16, 8
 FLOWER_STEP_X = 12
 ROWS_PER_BED = 4
-LANE = 8                       # grass you can walk between the beds
+BEDS = 7
+LANE = 8                       # the same grass gap between every pair of beds
 # the east hedge, where the path meets the lawn. The gap is this box.
 ENTRANCE = (4752, 5869, 57, 96)
+# the lawn the flowers were extended into. The beds fill up from the south
+# bands, so the two that used to be furthest north are the ones left out.
+GARDEN = (4310, 6138, 416, 238)
+# blooms of one colour before the next. Each bed shifts, so the drifts do not stack.
+CLUMP = 5
 
 
 def inside(px, py):
@@ -189,40 +194,51 @@ def main():
     opened = open_entrance(M, layers)
 
     props = layers['props']
-    props['objects'] = [o for o in props['objects'] if o.get('name') != FLOWERS]
-    x0 = min(x for x, y, w, h in FLOWER_LANES)
-    x1 = max(x + w for x, y, w, h in FLOWER_LANES)
-    y0 = min(y for x, y, w, h in FLOWER_LANES)
-    y1 = max(y + h for x, y, w, h in FLOWER_LANES)
+    def our_flower(o):
+        if o.get('name') != FLOWERS:
+            return False
+        src = next((p.get('value') for p in o.get('properties') or [] if p.get('name') == 'source'), 'south_park.py')
+        return src == 'south_park.py'
+    props['objects'] = [o for o in props['objects'] if not our_flower(o)]
+
+    def plant(x, foot_y, kind):
+        nonlocal oid
+        props['objects'].append({
+            'id': oid, 'name': FLOWERS, 'type': 'prop',
+            'x': x, 'y': foot_y, 'width': FLOWER_W, 'height': FLOWER_H,
+            'rotation': 0, 'visible': True,
+            'properties': [
+                {'name': 'source', 'type': 'string', 'value': 'south_park.py'},
+                {'name': 'flower', 'type': 'string', 'value': kind},
+            ],
+        })
+        oid += 1
+
+    spans = FLOWER_LANES + (GARDEN,)
+    x0 = min(x for x, y, w, h in spans)
+    x1 = max(x + w for x, y, w, h in spans)
+    y_bottom = max(y + h for x, y, w, h in FLOWER_LANES)
     bed_h = ROWS_PER_BED * FLOWER_H
-    stack = len(FLOWER_KINDS) * bed_h + (len(FLOWER_KINDS) - 1) * LANE
-    y = y0 + (y1 - y0 - stack) // 2
+    stack = BEDS * bed_h + (BEDS - 1) * LANE
+    y = y_bottom - stack
     planted = 0
-    # north to south is the reverse of FLOWER_KINDS (that tuple is south to north)
-    for kind in reversed(FLOWER_KINDS):
+    for b in range(BEDS):
         for r in range(ROWS_PER_BED):
             shift = FLOWER_STEP_X // 2 if r % 2 else 0
             x = x0 + shift
+            i = 0
             while x + FLOWER_W <= x1:
-                props['objects'].append({
-                    'id': oid, 'name': FLOWERS, 'type': 'prop',
-                    'x': x, 'y': y + (r + 1) * FLOWER_H,
-                    'width': FLOWER_W, 'height': FLOWER_H,
-                    'rotation': 0, 'visible': True,
-                    'properties': [
-                        {'name': 'source', 'type': 'string', 'value': 'south_park.py'},
-                        {'name': 'flower', 'type': 'string', 'value': kind},
-                    ],
-                })
-                oid += 1
+                kind = FLOWER_KINDS[(i // CLUMP + b) % len(FLOWER_KINDS)]
+                plant(x, y + (r + 1) * FLOWER_H, kind)
                 planted += 1
+                i += 1
                 x += FLOWER_STEP_X
         y += bed_h + LANE
     M['nextobjectid'] = oid
 
     json.dump(M, open(MAP, 'w'), separators=(',', ':'))
     print(f'removed {len(removed)} lawn trees, {len(crowns)} crowns, {dropped_sh} shadows')
-    print(f'flower lines {len(FLOWER_LANES)}, clumps {planted}')
+    print(f'flower beds {BEDS}, clumps {planted}')
     for o in removed:
         print(f"  id={o['id']} ({o['x']:.0f},{o['y']:.0f}) {o['width']:.0f}x{o['height']:.0f}")
     print('crowns', crowns)

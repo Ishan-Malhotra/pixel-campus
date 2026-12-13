@@ -131,6 +131,9 @@ def is_house(s):
     # the small house the user removed, just west of that colony
     if s.get('osm') == 'w360851324':
         return False
+    # the shed west of VK Bhagirath mess
+    if s.get('osm') == 'w360851304':
+        return False
     w, h = s['w'], s['h']
     if min(w, h) < 2 or max(w, h) > 22:
         return False

@@ -1042,6 +1042,8 @@ for ty in range(MH):
 # ===================================================================== render (ground + stamps / placeholders)
 render = GROUND.copy()
 for s in sorted(slots, key=lambda s: (s.get('on_top', False), s['y'] + s['h'])):
+    if s.get('type') == 'removed':
+        continue
     st = STAMPS[s['type'][6:]] if s['type'].startswith('stamp:') else placeholder(s['name'], s['w'], s['h'], s['type'])
     x, y = s['x'] * T, s['y'] * T
     h, w = st.shape[:2]
@@ -1122,6 +1124,8 @@ TERRAIN_FIRST, BUILD_FIRST = 1, 1 + N_TERRAIN
 PROPS_FIRST = BUILD_FIRST + len(stamp_files)
 objs, oid = [], 1
 for s in sorted(slots, key=lambda s: (s.get('on_top', False), s['y'] + s['h'])):
+    if s.get('type') == 'removed':
+        continue
     props = [{'name': 'type', 'type': 'string', 'value': s['type']}, {'name': 'osm', 'type': 'string', 'value': str(s.get('osm', ''))}]
     if s['type'].startswith('stamp:'):
         a = STAMPS[s['type'][6:]]
@@ -1160,7 +1164,7 @@ for s in slots:
         zw, zh = (s['w'] + 2) * T, (s['h'] + 2) * T
         t0, t1 = tower_columns(STAMPS['main_building'])
         left, right = s['x'] * T + t0, s['x'] * T + t1 + 1
-        for name, x, w in (('FD 3', zx, left - zx), ('Main Building', left, right - left),
+        for name, x, w in (('FD 3', zx, left - zx), ('Clock Tower', left, right - left),
                            ('FD 2', right, zx + zw - right)):
             events.append({'id': oid, 'name': name, 'type': 'zone', 'x': int(x), 'y': int(zy),
                            'width': int(w), 'height': int(zh), 'rotation': 0, 'visible': True}); oid += 1

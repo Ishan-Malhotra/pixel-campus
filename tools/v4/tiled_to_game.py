@@ -179,6 +179,7 @@ canals = []                                      # circular water rings (Shiv Ga
 temple_entrances = []                            # formal Saraswati Temple north approach
 grass_rects = []                                 # [x0, y0, x1, y1]: ground that rustles underfoot (flat props marked `tallgrass`)
 flower_spots = []                                # (kind, x, y) South Park flowers, top-left, animated on the ground
+discs = []                                       # (fill, x, y, w, h) ellipses painted after the tile smooth
 for lname in ('buildings', 'props'):
     L = layers.get(lname)
     if not L:
@@ -193,6 +194,9 @@ for lname in ('buildings', 'props'):
         elif 'polyline' in o and obj_kind(o) == 'hedge':
             pts = [(o['x'] + p['x'], o['y'] + p['y']) for p in o['polyline']]
             hedges.append((pts, next((p['value'] for p in o.get('properties', []) if p['name'] == 'width'), 17)))
+        elif obj_kind(o) == 'disc':
+            fill = next((p['value'] for p in o.get('properties') or [] if p['name'] == 'fill'), 'garden')
+            discs.append((fill, float(o['x']), float(o['y']), float(o['width']), float(o['height'])))
         elif obj_kind(o) in ('paving', 'flowerbed', 'roadline') and ('polygon' in o or 'polyline' in o):
             pts = [(o['x'] + p['x'], o['y'] + p['y']) for p in o.get('polygon') or o['polyline']]
             shapes.append((obj_kind(o), pts, {p['name']: p['value'] for p in o.get('properties', [])}))
@@ -708,6 +712,47 @@ if corners or hedges or shapes or canals or temple_entrances:
 for gid, tx, ty in late_tiles:                    # painted decor (footpaths, kerbs, hedge tiles) lies on top of the terrain
     img_ = tile_rgba(gid)
     blend(base, img_, tx * T, (ty + 1) * T - img_.shape[0])
+
+
+def paint_disc(rgb, x, y, w, h, fill):
+    """a hard ellipse. The Wang grid cannot hold a circle of this size: the
+    smooth pass melts it into the lawn. No anti-aliasing; colours are already
+    in the locked palette."""
+    x0, y0 = max(0, int(np.floor(x))), max(0, int(np.floor(y)))
+    x1, y1 = min(W, int(np.ceil(x + w))), min(H, int(np.ceil(y + h)))
+    if x1 <= x0 or y1 <= y0 or w < 2 or h < 2:
+        return
+    cx, cy, rx, ry = x + w / 2, y + h / 2, w / 2, h / 2
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    r = np.sqrt(((xx + 0.5 - cx) / rx) ** 2 + ((yy + 0.5 - cy) / ry) ** 2)
+    inside = r <= 1.0
+    view = rgb[y0:y1, x0:x1]
+    rim = inside & (r >= 1.0 - 1.15 / min(rx, ry))   # one pixel, hard
+    if fill == 'road':
+        under = view.copy()
+        view[inside] = tiled_kit.ASPHALT
+        view[inside & (((xx * 7 + yy * 3) % 37) == 0)] = tiled_kit.SPECK
+        # a curb only where the circle meets grass. A ring across the asphalt
+        # would read as a line drawn on the road.
+        green = under[:, :, 1].astype(int) > under[:, :, 0].astype(int) + 20
+        view[rim & green] = tiled_kit.EDGE_DARK
+    else:
+        # the uniform part of the lawn texture. The right-hand columns are a
+        # bright seam; on a circle this small that seam looks like a cross.
+        tex = tiled_kit.GARDEN[:, :18]
+        view[inside] = tex[yy[inside] % tex.shape[0], xx[inside] % tex.shape[1]]
+        view[rim] = tiled_kit.EDGE_DARK
+
+
+if discs:
+    rgb = base[..., :3]
+    # every road ring first, then every grass island, so a later circle's
+    # ring cannot take a bite out of an island already painted
+    for want in ('road', 'garden'):
+        for fill, x, y, w, h in discs:
+            if fill == want:
+                paint_disc(rgb, x, y, w, h, fill)
+    base[..., :3] = rgb
 
 # shadows layer (tools/v4/beautify.py): ellipse objects with an `opacity` property darken the ground under them (tree
 # shadows, dappled shade, darker grass patches). Overlaps add up; every darkened pixel is snapped back to the locked
