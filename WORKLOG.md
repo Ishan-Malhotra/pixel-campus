@@ -2051,3 +2051,9 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Did:** Committing the dense beds: 560 flowers on the live map, the four sheet sprites, the sway in `tiled_to_game.py`, and the minimap and radar. God mode, the rotunda stamp, the temple paving stamp, `campus.png`, map backups, and the art-style skill stay local. The overview images also carry a few pixels of the temple paving fix, because the export was rerun after that paint.
 **Files:** `tools/v4/south_park.py`, `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, `game/public/maps/main.meta.json`, `game/public/maps/minimap.png`, `game/public/maps/radar.png`, `game/public/props/flower_*.png`, `HANDOFF.md`, `WORKLOG.md`.
 **Left:** Pushing to `origin/main`.
+
+## 2026-12-13 13:40 · South Park is on main
+**Asked:** Push the South Park update.
+**Did:** `main` is `46180a9` on GitHub (`68b21b8..46180a9`).
+**Checked:** `git push origin main` succeeded. `main` matches `origin/main`.
+**Left:** God mode, the rotunda stamp, the temple paving stamp, `campus.png`, map backups, and the art-style skill are still local only.
