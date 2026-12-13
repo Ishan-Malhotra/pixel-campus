@@ -2021,3 +2021,33 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Did:** `main` is `3750134` on GitHub (`baa26bf..3750134`).
 **Checked:** `git push origin main` succeeded. `main` matches `origin/main`.
 **Left:** God mode (`game/src/god.ts`, `WorldScene.ts`, `style.css`), the rotunda hedge stamp, the art-style skill, reference photos, and map backups are still local only.
+
+## 2026-12-13 13:10 · South Park flowers from the autotile sheets, swaying
+**Asked:** Use `Tiles/Graphics/Autotiles/Pink orange flower[10].png` and `Yellow blue small flower[10].png` for the four flower lines, and animate the flower movement.
+**Did:** Replaced the red and white clumps. Each sheet is two 32×16 poses, repeated: pink over orange, yellow over blue. South to north the lines are pink, orange, yellow, blue, 13 flowers each, centred in the four bands. The light-green field around each bloom is keyed out so they sit on the lawn. The locked palette would turn the pink brown and the blue grey, so these keep the sheet colours, the same way the canal keeps its blues. `tiled_to_game.py` plays the two poses at 4 fps on the ground (depth just above the tiles), so they sway and stay walkable. Neighbours start on different frames.
+**Files:** `tools/v4/south_park.py`, `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`. Backup `phase1.backup-1310-south-park.tmj`.
+**Commands:** `python3 tools/v4/south_park.py` (52 flowers). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/flower_lanes_sheets.png` — four coloured lines, pink at the south. In the game at http://127.0.0.1:5179/, 52 sprites (`flower_pink`, `flower_orange`, `flower_yellow`, `flower_blue`) changed frame within 400 ms. Standing at (4520, 6460) is still open ground.
+**Left:** Nothing committed. Reload to see them sway.
+
+## 2026-12-13 13:15 · Denser South Park flowers, slower sway, grass lanes
+**Asked:** Slow the blooming a little, make the flowers smaller, and pack many more of them in, with a very small walkable lane between the beds.
+**Did:** Blooms are now 16×8 (half the sheet frame, nearest-neighbour). Each of the four beds is four staggered rows, 140 flowers a bed, 560 in all. An 8 px strip of grass separates the beds (y 6415–6422, 6455–6462, 6495–6502). The sway is 3 fps instead of 4. Flowers still do not block, so the lanes and the beds can be walked.
+**Files:** `tools/v4/south_park.py`, `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, game export. Backup `phase1.backup-1315-south-park.tmj`.
+**Commands:** `python3 tools/v4/south_park.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/flower_lanes_dense.png`. A column through the beds shows three clean 8 px grass gaps. Anim meta is 16×8 at 3 fps.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 13:17 · Remove stray line on the temple paving
+**Asked:** Remove the random inconsistent line at GOD 1 4510 7328 60×16 (tile 281 458 5×1).
+**Did:** That box is the north courtyard of the Saraswati temple stamp (local 206,24). A one-pixel gold stroke, with dark specks at the ends and a warm smear under it, sat across the grey stones. Those pixels were painted back to the stone in the same column. Backup `tiled/stamps/saraswati_temple.png.backup-1317-line`. Re-exported. The wall colour at the right edge of the box was left.
+**Files:** `tiled/stamps/saraswati_temple.png`, game export, `HANDOFF.md`.
+**Commands:** stamp paint; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Before crop `data/debug/temple_line_crop_8x.png` had the gold line. After, and in `data/debug/game_render.png`, the box has 0 warm pixels. Crop `data/debug/temple_line_game_6x.png` is continuous stone.
+**Left:** Nothing committed. Reload the game. A later `place_saraswati_temple.py` rebuild would put the line back.
+
+## 2026-12-13 13:37 · Push the South Park flower beds
+**Asked:** Push the South Park update.
+**Did:** Committing the dense beds: 560 flowers on the live map, the four sheet sprites, the sway in `tiled_to_game.py`, and the minimap and radar. God mode, the rotunda stamp, the temple paving stamp, `campus.png`, map backups, and the art-style skill stay local. The overview images also carry a few pixels of the temple paving fix, because the export was rerun after that paint.
+**Files:** `tools/v4/south_park.py`, `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, `game/public/maps/main.meta.json`, `game/public/maps/minimap.png`, `game/public/maps/radar.png`, `game/public/props/flower_*.png`, `HANDOFF.md`, `WORKLOG.md`.
+**Left:** Pushing to `origin/main`.

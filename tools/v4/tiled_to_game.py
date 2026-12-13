@@ -9,6 +9,8 @@ What it reads (tiled/maps/<area>.tmj):
   buildings (objects)           building stamps (blocked where opaque); `slot` rectangles become placeholder blocks
   props (objects)               flags (wave); lamps, palms, bushes, signs (upright: the player walks behind them, their
                                 base blocks); props with the tile property `flat` (flowers, crops) lie on the ground;
+                                `south-park-flowers` objects sway: two poses from the autotile sheets, drawn on the
+                                ground so the lawn stays walkable
                                 `hedge` polylines are drawn as smooth hedges `width` px wide (solid)
                                 `paving` polygons: pale stone paving (walkable); with properties `cx`, `cy` the slabs
                                 run in rings around that point, otherwise in a square grid; `road_inset` = that many px
@@ -176,6 +178,7 @@ shapes = []                                      # (class, points, properties): 
 canals = []                                      # circular water rings (Shiv Ganga): drawn after the terrain
 temple_entrances = []                            # formal Saraswati Temple north approach
 grass_rects = []                                 # [x0, y0, x1, y1]: ground that rustles underfoot (flat props marked `tallgrass`)
+flower_spots = []                                # (kind, x, y) South Park flowers, top-left, animated on the ground
 for lname in ('buildings', 'props'):
     L = layers.get(lname)
     if not L:
@@ -193,6 +196,10 @@ for lname in ('buildings', 'props'):
         elif obj_kind(o) in ('paving', 'flowerbed', 'roadline') and ('polygon' in o or 'polyline' in o):
             pts = [(o['x'] + p['x'], o['y'] + p['y']) for p in o.get('polygon') or o['polyline']]
             shapes.append((obj_kind(o), pts, {p['name']: p['value'] for p in o.get('properties', [])}))
+        elif o.get('name') == 'south-park-flowers':
+            kind = next((p['value'] for p in o.get('properties') or [] if p['name'] == 'flower'), 'pink')
+            h = int(round(o.get('height') or 16))
+            flower_spots.append((kind, int(round(o['x'])), int(round(o['y'])) - h))
         elif 'gid' in o:
             img = tile_rgba(o['gid'])
             w, h = int(round(o.get('width') or img.shape[1])), int(round(o.get('height') or img.shape[0]))
@@ -803,6 +810,50 @@ for i, (x, y, frames) in enumerate(CANAL_ANIMS):
 for i, (img, x, y) in enumerate(anim_flags):
     save_anim(f'flag_{i}', flag_frames(img), 8)
     anim_props.append({'k': f'flag_{i}', 'x': x, 'y': y, 'depth': y + img.shape[0]})
+
+# South Park flower lanes. Each autotile sheet is two 32×16 poses, repeated:
+# pink over orange, and yellow over blue. The locked palette turns the pink
+# brown and the blue grey, so these keep the sheet colours, the same way the
+# canal keeps its blues. The light-green field around each bloom is keyed out.
+FLOWER_SHEETS = {
+    'pink': ('Tiles/Graphics/Autotiles/Pink orange flower[10].png', 0),
+    'orange': ('Tiles/Graphics/Autotiles/Pink orange flower[10].png', 1),
+    'yellow': ('Tiles/Graphics/Autotiles/Yellow blue small flower[10].png', 0),
+    'blue': ('Tiles/Graphics/Autotiles/Yellow blue small flower[10].png', 1),
+}
+_flower_cache = {}
+
+def flower_frames(kind):
+    if kind in _flower_cache:
+        return _flower_cache[kind]
+    path, row = FLOWER_SHEETS[kind]
+    sheet = np.array(Image.open(path).convert('RGBA'))
+    frames = []
+    for x0 in (0, 32):
+        fr = sheet[row * 16:(row + 1) * 16, x0:x0 + 32].copy()
+        rgb = fr[..., :3].astype(int)
+        close = np.abs(rgb - np.array([112, 192, 160])).sum(2) < 55
+        h, w = close.shape
+        bg = np.zeros((h, w), bool)
+        st = [(y, x) for y in range(h) for x in (0, w - 1)] + [(y, x) for x in range(w) for y in (0, h - 1)]
+        while st:
+            y, x = st.pop()
+            if 0 <= y < h and 0 <= x < w and not bg[y, x] and close[y, x]:
+                bg[y, x] = True
+                st += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+        fr[bg] = 0
+        # half size, hard pixels: more blooms fit in the same beds
+        fr = np.array(Image.fromarray(fr).resize((16, 8), Image.NEAREST))
+        frames.append(fr)
+    _flower_cache[kind] = frames
+    return frames
+
+if flower_spots:
+    for kind in {k for k, _, _ in flower_spots}:
+        save_anim(f'flower_{kind}', flower_frames(kind), 3)
+    for kind, x, y in flower_spots:
+        anim_props.append({'k': f'flower_{kind}', 'x': x, 'y': y, 'depth': -0.5})
+
 sprite_keys = {}                                 # upright props: one single-frame sprite per distinct image, sorted by base y
 for name, img, x, y in upright:
     key = sprite_keys.setdefault((img.shape, img.tobytes()), f'{name}_{len(sprite_keys)}')
