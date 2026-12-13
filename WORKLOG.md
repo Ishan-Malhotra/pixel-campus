@@ -2079,3 +2079,10 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Did:** `main` is `77dc037` on GitHub (`47569f5..77dc037`).
 **Checked:** `git push origin main` succeeded. `main` matches `origin/main`.
 **Left:** God mode, the rotunda hedge stamp, map backups, reference photos, and the art-style skill are still local only.
+
+## 2026-12-13 15:00 · Push God mode shapes and the rotunda hedge
+**Asked:** Push this.
+**Did:** Committing the God editor that was still local: the coordinate box can be dragged, and Shape draws a freehand outline next to Box. Also the rotunda stamp whose east hedge no longer sits in the road. Map backups, reference photos, and the art-style skill stay local.
+**Files:** `game/src/god.ts`, `game/src/scenes/WorldScene.ts`, `game/src/style.css`, `tiled/stamps/rotunda_piece.png`, `tiled/stamps/rotunda_piece_collision.png`, `HANDOFF.md`, `WORKLOG.md`.
+**Commands:** `git commit`, `git push origin main`.
+**Left:** Record the GitHub hash after the push.

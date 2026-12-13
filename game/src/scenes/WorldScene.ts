@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { Look, MapMeta, NpcRoute, Zone } from '../types';
 import { avatarPanelOpen, backToMenu, closeAllMenus, currentLook, handleMenuConfirm, menusVisible, mountLooks, openAvatar, openOptionMenu, savedLook, setMenuAct } from '../titleCard';
 import { pixelZoom } from '../view';
-import { mountGodPanel, moveRect, normalize, tileAt, type GodPanel, type Rect } from '../god';
+import { contains, draftShape, finishShape, mountGodPanel, moveRect, normalize, tileAt, type GodPanel, type Rect } from '../god';
 
 const DIRS = ['down', 'left', 'right', 'up'] as const;
 type Dir = (typeof DIRS)[number];
@@ -57,11 +57,18 @@ export class WorldScene extends Phaser.Scene {
   private look = 'red';
   /** the title card is up again, for the look menu; the world waits */
   private menuOpen = false;
-  /** coordinate picker: several rectangles, like a paint select tool */
+  /** coordinate picker: boxes, and freehand shapes */
   private godOn = false;
   private godPanel!: GodPanel;
-  private godMarks: Phaser.GameObjects.Rectangle[] = [];
-  private godDrag: { x: number; y: number; mode: 'new' | 'move'; index: number; origin: Rect } | null = null;
+  private godInk?: Phaser.GameObjects.Graphics;
+  private godDrag: {
+    x: number;
+    y: number;
+    mode: 'new' | 'move' | 'shape';
+    index: number;
+    origin: Rect;
+    points: { x: number; y: number }[];
+  } | null = null;
   /** the opening fade has finished, so Enter may bring the card back */
   private cardAway = false;
   private walkers: Walker[] = [];
@@ -266,8 +273,7 @@ export class WorldScene extends Phaser.Scene {
   private hitGod(x: number, y: number) {
     const rects = this.godPanel.rects;
     for (let i = rects.length - 1; i >= 0; i--) {
-      const r = rects[i];
-      if (x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) return i;
+      if (contains(rects[i], x, y)) return i;
     }
     return -1;
   }
@@ -277,10 +283,34 @@ export class WorldScene extends Phaser.Scene {
     const pt = this.worldPoint(p);
     const hit = this.hitGod(pt.x, pt.y);
     if (hit >= 0) {
+      const origin = this.godPanel.rects[hit];
       this.godPanel.setRects(this.godPanel.rects, hit);
-      this.godDrag = { x: pt.x, y: pt.y, mode: 'move', index: hit, origin: { ...this.godPanel.rects[hit] } };
+      this.godDrag = {
+        x: pt.x,
+        y: pt.y,
+        mode: 'move',
+        index: hit,
+        origin: { ...origin, points: origin.points?.map((q) => ({ ...q })) },
+        points: [],
+      };
+    } else if (this.godPanel.tool === 'shape') {
+      this.godDrag = {
+        x: pt.x,
+        y: pt.y,
+        mode: 'shape',
+        index: -1,
+        origin: { x: 0, y: 0, w: 0, h: 0 },
+        points: [{ x: Math.round(pt.x), y: Math.round(pt.y) }],
+      };
     } else {
-      this.godDrag = { x: pt.x, y: pt.y, mode: 'new', index: -1, origin: { x: 0, y: 0, w: 0, h: 0 } };
+      this.godDrag = {
+        x: pt.x,
+        y: pt.y,
+        mode: 'new',
+        index: -1,
+        origin: { x: 0, y: 0, w: 0, h: 0 },
+        points: [],
+      };
     }
     this.drawGod();
   }
@@ -295,6 +325,24 @@ export class WorldScene extends Phaser.Scene {
       const moved = moveRect(drag.origin, pt.x - drag.x, pt.y - drag.y, this.w.width, this.w.height);
       const rects = this.godPanel.rects.slice();
       rects[drag.index] = moved;
+      this.godPanel.setRects(rects, drag.index);
+    } else if (drag.mode === 'shape') {
+      const min = Math.max(6, 8 / this.zoom);
+      const x = Math.round(pt.x);
+      const y = Math.round(pt.y);
+      const last = drag.points[drag.points.length - 1];
+      if (!last || Math.hypot(x - last.x, y - last.y) >= min) drag.points.push({ x, y });
+      const live = drag.points.slice();
+      const tip = live[live.length - 1];
+      if (!tip || tip.x !== x || tip.y !== y) live.push({ x, y });
+      const shape = draftShape(live, this.w.width, this.w.height);
+      const rects = this.godPanel.rects.slice();
+      if (drag.index < 0) {
+        rects.push(shape);
+        drag.index = rects.length - 1;
+      } else {
+        rects[drag.index] = shape;
+      }
       this.godPanel.setRects(rects, drag.index);
     } else {
       const rect = normalize(drag.x, drag.y, pt.x, pt.y, this.w.width, this.w.height);
@@ -315,7 +363,35 @@ export class WorldScene extends Phaser.Scene {
     if (!drag) return;
     this.godDrag = null;
     const pt = this.worldPoint(p);
-    const dragged = Math.hypot((pt.x - drag.x) * this.zoom, (pt.y - drag.y) * this.zoom) > 4;
+    // A closed outline ends on its start, so the path length decides, not the gap between the ends.
+    let dragged = Math.hypot((pt.x - drag.x) * this.zoom, (pt.y - drag.y) * this.zoom) > 4;
+    if (drag.mode === 'shape' && drag.points.length > 1) dragged = true;
+    if (drag.mode === 'shape') {
+      const rects = this.godPanel.rects.slice();
+      if (!dragged) {
+        if (drag.index >= 0) rects.splice(drag.index, 1);
+        rects.push(tileAt(pt.x, pt.y, this.w.width, this.w.height));
+        this.godPanel.setRects(rects, rects.length - 1);
+      } else {
+        const end = { x: Math.round(pt.x), y: Math.round(pt.y) };
+        const last = drag.points[drag.points.length - 1];
+        if (!last || last.x !== end.x || last.y !== end.y) drag.points.push(end);
+        const done = finishShape(drag.points, this.w.width, this.w.height, Math.max(4, 6 / this.zoom));
+        if (drag.index < 0) {
+          rects.push(done ?? tileAt(pt.x, pt.y, this.w.width, this.w.height));
+          this.godPanel.setRects(rects, rects.length - 1);
+        } else if (done) {
+          rects[drag.index] = done;
+          this.godPanel.setRects(rects, drag.index);
+        } else {
+          const box = draftShape(drag.points, this.w.width, this.w.height);
+          rects[drag.index] = { x: box.x, y: box.y, w: box.w, h: box.h };
+          this.godPanel.setRects(rects, drag.index);
+        }
+      }
+      this.drawGod();
+      return;
+    }
     if (drag.mode === 'new' && !dragged) {
       const rects = this.godPanel.rects.slice();
       if (drag.index >= 0) rects.pop();
@@ -336,22 +412,34 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private drawGod() {
-    const rects = this.godOn ? this.godPanel.rects : [];
+    if (!this.godInk) this.godInk = this.add.graphics().setDepth(2_000_000);
+    const g = this.godInk;
+    g.clear();
+    if (!this.godOn) return;
+    const rects = this.godPanel.rects;
     const edge = Math.min(48, Math.max(2, (2 * (window.devicePixelRatio || 1)) / this.zoom));
+    const drawing = this.godDrag?.mode === 'shape' ? this.godDrag.index : -1;
     for (let i = 0; i < rects.length; i++) {
-      let mark = this.godMarks[i];
-      if (!mark) {
-        mark = this.add.rectangle(0, 0, 16, 16, 0xf8d030, 0.2)
-          .setOrigin(0, 0).setDepth(2_000_000);
-        this.godMarks[i] = mark;
-      }
       const r = rects[i];
       const on = i === this.godPanel.active;
-      mark.setVisible(true).setPosition(r.x, r.y).setSize(r.w, r.h);
-      mark.setFillStyle(0xf8d030, on ? 0.38 : 0.16);
-      mark.setStrokeStyle(edge, on ? 0x303048 : 0x686880);
+      const fill = on ? 0.38 : 0.16;
+      const stroke = on ? 0x303048 : 0x686880;
+      const pts = r.points;
+      if (pts && pts.length >= 2) {
+        const close = i !== drawing && pts.length >= 3;
+        if (close) {
+          g.fillStyle(0xf8d030, fill);
+          g.fillPoints(pts, true);
+        }
+        g.lineStyle(edge, stroke, 1);
+        g.strokePoints(pts, close);
+      } else {
+        g.fillStyle(0xf8d030, fill);
+        g.fillRect(r.x, r.y, r.w, r.h);
+        g.lineStyle(edge, stroke, 1);
+        g.strokeRect(r.x, r.y, r.w, r.h);
+      }
     }
-    for (let i = rects.length; i < this.godMarks.length; i++) this.godMarks[i].setVisible(false);
   }
 
   /** Centre the view on a rectangle, zooming out when the box is bigger than the screen. */

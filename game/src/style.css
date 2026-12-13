@@ -284,6 +284,7 @@ html, body {
   width: 248px;
   z-index: 5;
   pointer-events: auto;
+  touch-action: none;
   background: #f8f8f0;
   border: 3px solid #303048;
   border-radius: 6px;
@@ -291,6 +292,29 @@ html, body {
   padding: 8px 10px;
   font: bold 12px/1.35 ui-monospace, 'SF Mono', Menlo, monospace;
   color: #303048;
+}
+#god.dragging {
+  user-select: none;
+}
+#god > p {
+  cursor: grab;
+}
+#god-drag {
+  margin: -8px -10px 8px;
+  padding: 6px 10px;
+  background: #e4e4d4;
+  border-bottom: 2px solid #303048;
+  border-radius: 3px 3px 0 0;
+  cursor: grab;
+  user-select: none;
+}
+#god.dragging #god-drag,
+#god.dragging > p {
+  cursor: grabbing;
+}
+#god input {
+  cursor: text;
+  user-select: text;
 }
 #god[hidden] {
   display: none;
@@ -336,6 +360,19 @@ html, body {
 }
 #god-zoom {
   font-weight: bold;
+}
+#god-tools {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+#god-tools button {
+  flex: 1;
+  margin: 0;
+  background: #fff;
+}
+#god-tools button.on {
+  background: #f8d030;
 }
 #god-list {
   max-height: 88px;

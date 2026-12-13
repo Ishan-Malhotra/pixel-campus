@@ -1,6 +1,6 @@
 # Handoff: BITS Pilani Campus Explorer
 
-_Last updated: 2026-12-13 (South Park has an east entrance through the hedge, and the name shows when you walk in)._
+_Last updated: 2026-12-13 (God mode draws a freehand shape, and the coordinate box can be moved. South Park has an east entrance through the hedge)._
 of how it got here is in `WORKLOG.md`, which is append-only._
 
 **Read in this order:** this file (**§0 first**) → the last few entries of `WORKLOG.md` → `art/pieces/README.md` (the user's art
@@ -115,8 +115,8 @@ is Phaser 3 + TypeScript (`game/`); maps are built by Python scripts (`tools/v4/
   - While playing, the map is a cream-ringed circle at the bottom-left (`game/src/scenes/WorldScene.ts`, `game/src/style.css`). North stays up. The corner shows about 52 tiles (156 m) around the player, from `maps/minimap.png`. A gold arrow turns to face the way you are looking, and **N** is a badge at the top. Click the circle and it opens large, zoomed to about 40 tiles across, drawn from the sharper `maps/radar.png` (half the map's pixels). Drag to look around. The scroll wheel or **+** / **−** zooms between 22 and 150 tiles across. Click a spot, then **Fly**, and you land on open ground. **Close**, Escape, or a click outside puts the small map back. **M** hides the small map, or closes the big one.
   - Last checked: 0 console errors, all 8 hostel gates reachable from the porch, and `npx tsc` clean.
 - **Git:**
-  - `main` on GitHub is `77dc037`: the South Park east entrance through the hedge, and the temple courtyard line removed, on top of the flower beds.
-  - `garden-3m-scale` is still at `394b845` locally (ahead of its own remote). The God-mode coordinate box, the Shape tool, and the rotunda hedge stamp are local edits and are not in that push.
+  - `main` includes the God-mode coordinate box, the Shape tool, and the rotunda hedge pulled off the east road, on top of the South Park entrance (`d80aadc`).
+  - `garden-3m-scale` is still at `394b845` locally (ahead of its own remote). It does not have those edits.
   - Left untracked on purpose: `loading screen/` and `game/public/ui/video.gif` (raw title-card sources; the game uses `card.gif`), and `art/reference_nab/`, `art/reference_shivganga/`, and `art/reference_saraswati/` (local reference photos, not shipped).
   - The repo is public (github.com/Ishan-Malhotra/pixel-campus).
 - **Dev server:** started 2026-12-03 at http://127.0.0.1:5179 (`cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`). Check the port before starting another.
