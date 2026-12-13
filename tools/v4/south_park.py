@@ -5,10 +5,13 @@
 GOD 4269,5801 501×757 (tiles 266,362 33×48). The lawn trees whose feet stand
 in the rectangle come out, with the crown tile above each one and the
 shadows that belong to those trees. The street rows on the paths either
-side stay, and so do the hedges and the shrubs.
+side stay, and so do the shrubs. The east hedge stays, except the entrance.
 
-Adds a zone named South Park over the same rectangle, and four horizontal
-flower lines in the south of the lawn (the user's bands at y 6381, 6427,
+Adds a zone named South Park over the same rectangle, and the same name on
+the east entrance, so the banner shows as you step in. The east hedge is
+opened there (GOD 4752,5869 57×96): those hedge tiles become the lawn, and
+the hedge above and below finishes with an end piece. Four horizontal
+flower lines cross the south of the lawn (the user's bands at y 6381, 6427,
 6471 and 6518). Each band is a dense bed of small blooms, south to north
 pink, orange, yellow, and blue, with an 8 px grass lane between the beds.
 The blooms are half the sheet size. tiled_to_game.py plays the two poses
@@ -41,11 +44,58 @@ FLOWER_W, FLOWER_H = 16, 8
 FLOWER_STEP_X = 12
 ROWS_PER_BED = 4
 LANE = 8                       # grass you can walk between the beds
+# the east hedge, where the path meets the lawn. The gap is this box.
+ENTRANCE = (4752, 5869, 57, 96)
 
 
 def inside(px, py):
     x, y, w, h = BOX
     return x <= px <= x + w and y <= py <= y + h
+
+
+def open_entrance(M, layers):
+    """Replace the hedge tiles inside ENTRANCE with the lawn tile to their west.
+
+    The hedge tile just above the gap becomes an end facing down, and the one
+    just below an end facing up, so the row reads as a gateway.
+    """
+    ref = next(r for r in M['tilesets'] if r['source'].endswith('street.tsj'))
+    street = json.load(open('tiled/tilesets/street.tsj'))
+    first = ref['firstgid']
+    type_of, gid_of = {}, {}
+    for t in street['tiles']:
+        typ = t.get('type') or ''
+        type_of[first + t['id']] = typ
+        gid_of[typ] = first + t['id']
+    decor = layers['decor']
+    data = decor['data']
+    dw, dh = decor['width'], decor['height']
+    x, y, w, h = ENTRANCE
+    by_col = {}
+    for r in range(dh):
+        for c in range(dw):
+            if c * T >= x + w or (c + 1) * T <= x or r * T >= y + h or (r + 1) * T <= y:
+                continue
+            gid = data[r * dw + c] & 0x1FFFFFFF
+            if str(type_of.get(gid, '')).startswith('hedge'):
+                by_col.setdefault(c, []).append(r)
+    opened = 0
+    for c, rows in by_col.items():
+        for r in rows:
+            west = data[r * dw + (c - 1)] & 0x1FFFFFFF if c else 0
+            data[r * dw + c] = west if str(type_of.get(west, '')).startswith('grass') else gid_of['grass_0']
+            opened += 1
+        r0, r1 = min(rows), max(rows)
+        if r0 > 0:
+            north = data[(r0 - 1) * dw + c] & 0x1FFFFFFF
+            if type_of.get(north) in ('hedge_v', 'hedge_post_v'):
+                data[(r0 - 1) * dw + c] = gid_of['hedge_end_bottom']
+        if r1 + 1 < dh:
+            south = data[(r1 + 1) * dw + c] & 0x1FFFFFFF
+            if type_of.get(south) in ('hedge_v', 'hedge_post_v'):
+                data[(r1 + 1) * dw + c] = gid_of['hedge_end_top']
+    decor['data'] = data
+    return opened
 
 
 def opacity(o):
@@ -128,12 +178,15 @@ def main():
     events['objects'] = [o for o in events['objects'] if o.get('name') != NAME]
     oid = M['nextobjectid']
     x, y, w, h = BOX
-    events['objects'].append({
-        'id': oid, 'name': NAME, 'type': 'zone', 'rotation': 0, 'visible': True,
-        'x': x, 'y': y, 'width': w, 'height': h,
-        'properties': [{'name': 'source', 'type': 'string', 'value': 'south_park.py'}],
-    })
-    oid += 1
+    for zx, zy, zw, zh in (BOX, ENTRANCE):
+        events['objects'].append({
+            'id': oid, 'name': NAME, 'type': 'zone', 'rotation': 0, 'visible': True,
+            'x': zx, 'y': zy, 'width': zw, 'height': zh,
+            'properties': [{'name': 'source', 'type': 'string', 'value': 'south_park.py'}],
+        })
+        oid += 1
+
+    opened = open_entrance(M, layers)
 
     props = layers['props']
     props['objects'] = [o for o in props['objects'] if o.get('name') != FLOWERS]
@@ -173,7 +226,7 @@ def main():
     for o in removed:
         print(f"  id={o['id']} ({o['x']:.0f},{o['y']:.0f}) {o['width']:.0f}x{o['height']:.0f}")
     print('crowns', crowns)
-    print('zone', NAME, BOX)
+    print('zone', NAME, BOX, 'entrance', ENTRANCE, 'hedge tiles opened', opened)
 
 
 if __name__ == '__main__':

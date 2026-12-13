@@ -2057,3 +2057,19 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Did:** `main` is `46180a9` on GitHub (`68b21b8..46180a9`).
 **Checked:** `git push origin main` succeeded. `main` matches `origin/main`.
 **Left:** God mode, the rotunda stamp, the temple paving stamp, `campus.png`, map backups, and the art-style skill are still local only.
+
+## 2026-12-13 13:45 · South Park east entrance
+**Asked:** Clear the hedge at GOD 4752,5869 57×96 (tiles 297,366 4×7) as an entrance to South Park, and mark South Park when the player enters.
+**Did:** The hedge column in that box (tile column 299, rows 366–372) is now the lawn tile from the park side, seven tiles. The hedge just above is an end facing down, and the one just below an end facing up. Shrubs, the bin, and the street trees stay. A second zone with the same name covers the opening, so the banner says South Park as you step off the path, and again anywhere on the lawn. `south_park.py` does this, so a later `beautify.py` needs that script again or the hedge grows back.
+**Files:** `tools/v4/south_park.py`, `tools/v4/beautify.py` (comment only), `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`. Backup `phase1.backup-1345-south-park.tmj`.
+**Commands:** `python3 tools/v4/south_park.py` (7 hedge tiles opened, 560 flowers kept). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/south_park_entrance.png` shows lawn between the two hedge ends, path on the east. In the game, standing in the gap at (4792, 5910) is open and the banner reads South Park. The path just east, at (4810, 5910) and (4824, 5910), is open and has no name. The lawn at (4760, 5910) and (4500, 6100) is South Park.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 14:57 · Push the South Park entrance and the temple line
+**Asked:** Push.
+**Did:** Committing the east hedge opening into South Park and the gold line taken off the temple courtyard paving, with the game export. God mode, the rotunda stamp, map backups, reference photos, and the art-style skill stay local.
+**Files:** `tools/v4/south_park.py`, `tools/v4/beautify.py`, `tiled/maps/phase1.tmj`, `tiled/stamps/saraswati_temple.png`, game export, `HANDOFF.md`, `WORKLOG.md`.
+**Commands:** `git commit`, `git push origin main`.
+**Checked:** recorded after the push.
+**Left:** God mode and the rotunda hedge stamp stay uncommitted.

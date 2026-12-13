@@ -984,7 +984,8 @@ def layout_network(area, aname, M, prev):
 
     # ---- lawn trees: the full-size umbrella, twin and round trees on open lawns of the region
     # South Park (GOD 4269,5801 501×757) is cleared afterwards by south_park.py. Re-run that
-    # script after this one; it takes the lawn trees back out and keeps the street rows.
+    # script after this one; it takes the lawn trees back out, opens the east entrance,
+    # and keeps the street rows.
     lawn = [(c, r) for r in range(rr0, rr1 + 1) for c in range(rc0, rc1 + 1)
             if ok[r, c] and is_grass(c, r) and (c, r) not in out and dist[r, c] >= FOOTPATH + 5]
     n_lawn_max = len(lawn) // LAWN_CELLS_PER_TREE
