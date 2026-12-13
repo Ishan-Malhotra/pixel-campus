@@ -1,0 +1,39 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "saraswati_temple",
+ "tilewidth": 467,
+ "tileheight": 645,
+ "tilecount": 1,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "topleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "type": "stamp",
+   "image": "../stamps/saraswati_temple.png",
+   "imagewidth": 467,
+   "imageheight": 645,
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "Saraswati Temple"
+    },
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../stamps/saraswati_temple_collision.png"
+    }
+   ]
+  }
+ ]
+}

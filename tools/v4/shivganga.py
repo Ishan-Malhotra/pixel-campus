@@ -23,7 +23,7 @@ R_IN = int(round(R_MID - HALF))
 R_OUT = int(round(R_MID + HALF))
 WALK = 32
 BRIDGE = 36
-NORTH = 7544          # lawn just south of the Saraswati temple zone
+NORTH = 7952          # lawn just south of the Saraswati temple (after push_canal_south)
 
 
 def main():

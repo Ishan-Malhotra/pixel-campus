@@ -580,7 +580,23 @@ def place_cnot(M):
 def place_marked(M):
     """a thick stand on the marked lawns. Trees and buildings already there come out.
     The road along the edge stays, and a tree is not placed if its picture would cross it."""
-    boxes = [(6469, 4283, 574, 180), (6426, 3660, 27, 1), (6189, 3195, 278, 469)]
+    boxes = [
+        (6469, 4283, 574, 180), (6426, 3660, 27, 1), (6189, 3195, 278, 469),
+        # 2026-12-13 temple / canal gap stands (same global 63×45 grid → continuous with neighbours)
+        (4772, 7305, 322, 364),
+        (4138, 7957, 792, 163),
+        (4803, 7668, 508, 477),
+        (4878, 7878, 441, 460),
+        (4560, 7953, 331, 171),
+        # temple walls L / R / S (user GOD; S extended south so a grid row+stump fits and joins the band)
+        (4199, 7432, 196, 582),
+        (4674, 7436, 155, 582),
+        (4398, 7956, 269, 130),  # user 67px — grown to reach foot y=8073 on the 45px grid
+    ]
+    KEEP_BUILDINGS = {
+        'saraswati-temple', 'saraswati-entrance',
+        'Shiv Ganga', 'Vyas Bhawan', 'Akshay', 'Med-C', "C'not",
+    }
     g = np.array(next(L['data'] for L in M['layers'] if L['name'] == 'ground'), np.uint32).reshape(M['height'], M['width']) & 0x1FFFFFFF
     d = np.array(next(L['data'] for L in M['layers'] if L['name'] == 'decor'), np.uint32).reshape(M['height'], M['width']) & 0x1FFFFFFF
     tuft = set(range(207, 217))
@@ -604,6 +620,9 @@ def place_marked(M):
     bld = next(L for L in M['layers'] if L['name'] == 'buildings')
     kept, houses = [], 0
     for o in bld['objects']:
+        if o.get('name') in KEEP_BUILDINGS or (o.get('name') or '').startswith('saraswati'):
+            kept.append(o)
+            continue
         w, h = int(o.get('width') or 0), int(o.get('height') or 0)
         if w >= 8 and h >= 8:
             top = o['y'] - h if 'gid' in o else o['y']
@@ -619,7 +638,8 @@ def place_marked(M):
         if 'gid' in o:
             ow, oh = o.get('width') or 16, o.get('height') or 16
             treeish = o.get('name') == 'tree' or (o.get('name') == 'bty:hostels' and ow >= 40)
-            centre = in_box(o['x'] + ow / 2, o['y'])
+            # foot or mid-picture in a box (full-tree stumps often sit just past the box edge)
+            centre = in_box(o['x'] + ow / 2, o['y']) or in_box(o['x'] + ow / 2, o['y'] - oh / 2)
             if (o.get('name') == 'forest' and centre) or (treeish and hits(o['x'], o['y'], ow, oh)):
                 old += 1
                 continue
@@ -646,13 +666,51 @@ def place_marked(M):
     extra = full.shape[0] - short.shape[0]
     rects = building_rects(M)
 
+    # Saraswati temple/entrance are T-shaped stamps: the AABB would swallow the side
+    # lawns. Block only collision-solid tiles (1-tile pad) so forest can hug the walls
+    # and meet the neighbouring marked stands on the same 63×45 grid.
+    MASK_NAMES = {'saraswati-temple', 'saraswati-entrance'}
+    MASK_COLL = {
+        'saraswati-temple': 'tiled/stamps/saraswati_temple_collision.png',
+        'saraswati-entrance': 'tiled/stamps/saraswati_entrance_collision.png',
+    }
+    skip_aabb = set()
+    mask_blocked = np.zeros_like(g, bool)
+    for o in bld['objects']:
+        name = o.get('name')
+        if name not in MASK_NAMES or 'gid' not in o:
+            continue
+        ow, oh = int(o.get('width') or 0), int(o.get('height') or 0)
+        top = int(o['y'] - oh)
+        left = int(o['x'])
+        skip_aabb.add((left, top, ow, oh))
+        cpath = MASK_COLL.get(name)
+        if not cpath or not os.path.exists(cpath):
+            continue
+        cm = np.array(Image.open(cpath).convert('RGBA'))[..., 3] > 0
+        if cm.shape != (oh, ow):
+            cm = np.array(
+                Image.fromarray(cm.astype(np.uint8) * 255).resize((ow, oh), Image.NEAREST)
+            ) > 0
+        # tile-res solid map only (no dilate) so side stands can sit against the walls
+        ys, xs = np.where(cm)
+        for py, px in zip(ys, xs):
+            tx, ty = (left + int(px)) // T, (top + int(py)) // T
+            if 0 <= ty < mask_blocked.shape[0] and 0 <= tx < mask_blocked.shape[1]:
+                mask_blocked[ty, tx] = True
+    print(f'temple/entrance mask tiles blocked: {int(mask_blocked.sum())}')
+
     def on_grass(x, foot, w, h):
         top = foot - h
         for ty in range(int(top) // T, int(foot - 1) // T + 1):
             for tx in range(int(x) // T, int(x + w - 1) // T + 1):
                 if not grass(tx, ty):
                     return False
+                if mask_blocked[ty, tx]:
+                    return False
         for bx, by, bw, bh in rects:
+            if (int(bx), int(by), int(bw), int(bh)) in skip_aabb:
+                continue
             if not (x + w < bx - 2 * T or x > bx + bw + 2 * T or foot < by - 2 * T or top > by + bh + 2 * T):
                 return False
         return True

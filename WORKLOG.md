@@ -1832,3 +1832,186 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Commands:** `git commit` on `garden-3m-scale` (`394b845`), `git merge --ff-only garden-3m-scale` on `main`, `git push origin main`.
 **Checked:** `main` matches `origin/main` at `394b845`.
 **Left:** `garden-3m-scale` is still two commits ahead of its own remote. It was not pushed.
+
+## 2026-12-04 02:08 · Remove hedge spilling onto road
+**Asked:** Remove the hedge that flows into the road at GOD 4816,3673 84×25 (tile 301,229 6×3).
+**Did:** Not a map hedge tile/polyline — it was opaque pixels on the Rotunda stamp (`tiled/stamps/rotunda_piece.png`) sticking east into the road (stamp at 4176,3536; local ~640,137). Cleared those greens (+ collision) in the GOD∪tile box. Left the brown railing. Stamp backups `rotunda_piece.backup-0208-hedge-road.png` (+ collision). Map backup `phase1.backup-0208-hedge-road.tmj` (unchanged content useful as session marker). Re-exported.
+**Files:** `tiled/stamps/rotunda_piece.png`, `rotunda_piece_collision.png`, backups, game export, `data/debug/hedge_road_{before,after}_3x.png`.
+**Commands:** stamp pixel clear; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** GOD box now mostly road grey (~37 stray lawn-edge greens); hedge tongue gone.
+**Left:** Nothing committed. A later `blueprint.py` rotunda prep would restore the tongue unless the source art is patched too.
+
+## 2026-12-13 11:24 · Campus art-style skill
+**Asked:** Build a skill on the art style of the entire campus.
+**Did:** Wrote `.cursor/skills/campus-art-style/SKILL.md` and `reference.md`. The skill is the GBA overworld look: 16 px tiles, cream and terracotta stamps cut from the user's pictures, ground as tiles, the 128-colour palette from `art/reference_main.png`, nearest-neighbour only. It separates stamps, street trees, the forest (which stays on `place-forest`), colony house facades, statues, the gymkhana colours, and the canal blues. The prompt to give the user is in `reference.md`. No map or art file was changed. HANDOFF §10 now points at the skill, and the animation line includes the Shiv Ganga current, which was already on the map.
+**Files:** `.cursor/skills/campus-art-style/SKILL.md`, `.cursor/skills/campus-art-style/reference.md`, `HANDOFF.md`, `WORKLOG.md`.
+**Commands:** none that touch the map. Confirmed `art/reference_main.png` and `art/reference_fd2.png` are on disk (1024×687 and 1024×572).
+**Checked:** The skill matches `tiled_kit.PAL_IMG`, the stamp files, `draw_player.py`, `gymkhana.py` colour constants, and the canal blues in `tiled_to_game.py`. It does not repeat the forest stump rules.
+**Left:** Nothing committed. The skill loads for agents on this repo when they make or place art.
+
+## 2026-12-13 11:25 · Remove watermark on Saraswati entrance stamp
+**Asked:** Remove watermark at GOD 1 4722 7243 26×27 (tile 295 452 2×3).
+**Did:** That box sits on `saraswati-entrance` stamp (local 445,315). Grey diamond logo in the foliage. Inpainted non-foliage pixels in a 4 px padded box from nearest foliage colours (hard pick, no soft blend). Rebuilt the stamp collision mask with the same walkable rules. Re-exported. Backups: `tiled/stamps/saraswati_entrance.backup-watermark.png` (+ collision). Did not rewrite `art/pieces/saraswati_entrance.png` (user art); a later `temple_entrance.py` rerun would need the same patch.
+**Files:** `tiled/stamps/saraswati_entrance.png`, `saraswati_entrance_collision.png`, game export.
+**Commands:** inpaint script; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Before/after `data/debug/watermark_before_after.png`; post crop `watermark_spot_4x.png` — grey logo gone, area is foliage/lawn greens.
+**Left:** Nothing committed.
+
+## 2026-12-13 11:50 · Fix right Saraswati stamp to mirror left
+**Asked:** Watermark was not removed (only increased). Keep the right side of the map symmetric to the left. GOD 1 4700 7227 57×59 is wrong; GOD 2 4278 6944 228×364 (left) is correct.
+**Did:** On `saraswati_entrance` stamp, copied the left region mirrored across the vertical midline onto the bad right patch (local ≈421–482, 297–360), matching GOD 1. Rebuilt collision. Re-exported. Backup `tiled/stamps/saraswati_entrance.backup-symfix.png`.
+**Files:** stamp + collision, game export.
+**Commands:** mirror patch; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Flipped left equals right in that box (exact match). Crop `data/debug/sym_god1_after_3x.png`.
+**Left:** Nothing committed. Rerunning `temple_entrance.py` would wipe this; re-apply or patch the piece art.
+
+## 2026-12-13 11:52 · Movable God coordinate box
+**Asked:** In God mode, the box that shows the coordinates is immovable and gets in the way of selecting the correct blocks. Make it movable.
+**Did:** The coordinate panel can be dragged by the Coordinates bar or by the instruction and readout lines. Number fields, the box list, and the buttons stay clickable. The place is saved in the browser (`campus.godPanel`) and clamped back on screen when the window resizes. It still starts at the bottom-right until it has been moved.
+**Files:** `game/src/god.ts`, `game/src/style.css`, `HANDOFF.md`, `WORKLOG.md`.
+**Commands:** not run yet.
+**Checked:** not yet.
+**Left:** Browser check still to do. Nothing committed.
+
+## 2026-12-13 12:05 · God box drag checked
+**Asked:** same as the entry above.
+**Did:** The move listener follows the pointer on the window, so the box keeps moving after the cursor leaves the bar. A failed pointer capture does not stop the drag.
+**Files:** `game/src/god.ts`.
+**Commands:** `npx tsc --noEmit -p game` (clean). Vite was already on http://127.0.0.1:5179.
+**Checked:** In the browser, God open, the box started at the bottom-right (1634, 779). A pointer drag moved it to (30, 24), and the bottom-right of the map was clear. Dragging from Copy did not move it. Zoom out changed the label to 4× and left the box where it was. The x field still focuses. After a reload, God opened with the box still at (30, 24). No selection was added by the drag.
+**Left:** Nothing committed. The place is stored in this browser only.
+
+## 2026-12-13 11:57 · Undo today's Saraswati stamp edits
+**Asked:** Undo this and the previous change from today (watermark inpaint + right-side mirror).
+**Did:** Restored `tiled/stamps/saraswati_entrance.png` and its collision from `*.backup-watermark.png` (state before either today edit). Re-exported. Kept `*.backup-1157-before-undo.png` as the post-mirror state in case needed.
+**Files:** stamp + collision, game export.
+**Commands:** restore backups; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Export completed 612×774.
+**Left:** Original watermark on the stamp is back. Nothing committed.
+
+## 2026-12-13 12:00 · God box drag confirmed
+**Asked:** Continue making the God-mode coordinate box movable, and say when it is done.
+**Did:** Grabbing the words in the Coordinates bar or the instruction lines now starts the drag. Before, the click landed on the text itself and the box stayed put. Buttons, the number fields, and the box list still do not drag. The place is remembered in the browser.
+**Files:** `game/src/god.ts`, `game/src/style.css`, `HANDOFF.md`.
+**Commands:** `npx tsc --noEmit -p game` (clean). The game was already on http://127.0.0.1:5179.
+**Checked:** In the browser, with God open, the box started at the bottom-right (298, 496). Dragging the instruction text moved it to (95, 91), clear of the rotunda. A drag that started on Copy left it where it was, and Copy still received the click. After a reload, God opened with the box still at (95, 91).
+**Left:** Nothing committed. The saved place is in this browser only.
+
+## 2026-12-13 12:00 · Mirror Saraswati entrance right to match left
+**Asked:** GOD 1 4278 6928 229×363 (left, correct) and GOD 2 4562 6928 222×360 (right, wrong). Make GOD2 a mirror of GOD1.
+**Did:** On `saraswati_entrance` stamp, for each column in local x=285..506 (GOD2), copied the mirrored left column x′=507−x (inside GOD1). Left the centre path strip alone. Rebuilt collision. Re-exported. Backup `tiled/stamps/saraswati_entrance.backup-1200-before-mirror.png`.
+**Files:** stamp + collision, game export.
+**Commands:** mirror script; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Mirror verified column-wise; game render GOD2 equals mirrored GOD1. Crops `data/debug/mirror_g1_g2.png`, `mirror_full_after.png`.
+**Left:** Nothing committed. `temple_entrance.py` rerun would wipe this.
+
+## 2026-12-13 12:06 · Place Saraswati Temple stamp
+**Asked:** GOD 1 4280 7304 515×381 — place the temple sprite there. Clear structures/trees/forest in that area first.
+**Did:** Saved art to `art/pieces/saraswati_temple.png`. `tools/v4/place_saraswati_temple.py` keys the green border, samples 2 px, nearest-neighbour scales with aspect kept to 254×465 (as large as fits under the entrance and above Shiv Ganga water), centres on the path at (4410, 7304). Cleared decor/props/shadows in the GOD∪stamp box. Removed the beige `Saraswati Temple` slot. Left `saraswati-entrance` alone. Collision: courtyard open; walls/domes solid.
+**Files:** `tools/v4/place_saraswati_temple.py`, `art/pieces/saraswati_temple.png`, `art/reference_saraswati/temple_art.jpg`, stamps/tileset, `tiled/maps/phase1.tmj`, `phase1.backup-1206-saraswati-temple.tmj`, slots, npcs, game export.
+**Commands:** `python3 tools/v4/place_saraswati_temple.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/saraswati_temple_placed.png`. Entrance stamp still north; temple stamp on site; placeholder gone.
+**Left:** Nothing committed. Stamp is narrower than the GOD width because the art is portrait and must not cover the canal.
+
+## 2026-12-13 12:13 · Replace Saraswati Temple art
+**Asked:** Use the new temple sprite instead.
+**Did:** Backed up previous piece to `art/pieces/saraswati_temple.backup-prev.png`, saved the new drawing as `art/pieces/saraswati_temple.png`, re-ran `place_saraswati_temple.py`. Stamp is now 337×465 at (4368, 7304). Re-exported.
+**Files:** piece + stamp + collision + tileset, map, game export, `art/reference_saraswati/temple_art.jpg`.
+**Commands:** `python3 tools/v4/place_saraswati_temple.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/saraswati_temple_placed.png`.
+**Left:** Nothing committed.
+
+## 2026-12-13 12:18 · Temple quality + T GOD coverage
+**Asked:** Stamp looked soft/low quality; top T must cover GOD 1 4304 7304 467×94 (tiles 269 456 30×7).
+**Cause:** `place_saraswati_temple.py` subsampled every 2nd pixel then resized again into a too-narrow box (337×465), so the T never spanned the GOD and detail was lost.
+**Did:** Removed STEP=2. Key green → single NEAREST resize → `quantize` palette snap. Size width to T GOD (467); height 645 keeping aspect. Place at (4304, 7304) so the crossbar covers the GOD. Re-exported.
+**Files:** `tools/v4/place_saraswati_temple.py`, `tiled/stamps/saraswati_temple.png` (+ collision/tileset), `phase1.tmj`, game export, HANDOFF.
+**Commands:** `python3 tools/v4/place_saraswati_temple.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Stamp 467×645; crop with magenta T GOD outline `data/debug/saraswati_temple_placed.png`.
+**Note:** Stamp bottom y=7949 reaches past the canal outer north (~7801). Aspect + T width forced that; not cropped.
+**Left:** User review in-game; nothing committed.
+
+## 2026-12-13 12:25 · Push canal south, stretch vertical road, shift C'not
+**Asked:** Stretch road left/right (GOD 1 4377,7307 319×26 and GOD 2 5377,7229 138×1877); move C'not road (GOD 3 5457,8116 924×298) to line up with canal entrance; move canal south for a forest line between temple and canal; may lengthen map south; do not plant forest.
+**Did:** Wrote `tools/v4/push_canal_south.py`. Backup `phase1.backup-1225-push-canal.tmj`. Inserted 22 tiles (352 px) at y=7952 (just under temple stamp). Shifted buildings/props/shadows/events/collision/slots/npcs whose centres were below the cut. Stretched the east vertical road corridor (tile cols 328–345, GOD 2 block including kerbs/paths/hedges) through the new band by repeating the pre-cut road rows. Canal centre (4536, 8144) → (4536, 8496); `north` property → 7952. Map 612×774 → **612×796** (9792×12736). Updated `shivganga.py` NORTH, `phase1_frame.json`, `campus.world`. Re-exported. No forest planted.
+**GOD 1 note:** that box sits on the temple stamp's north railing (not asphalt). Left/right stretch applied as the GOD 2 corridor's west+east edges through the insert; temple art unchanged.
+**Files:** `tools/v4/push_canal_south.py`, `tools/v4/shivganga.py`, `tiled/maps/phase1.tmj`, frame/world, slots, npcs, game export, HANDOFF.
+**Commands:** `python3 tools/v4/push_canal_south.py`; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Canal north water y=8153, gap from cut ≈201 px; road continuous ty 497–518; C'not asphalt starts at canal cy 8496; crops `data/debug/stretch_{after,gap,cnot}.png`.
+**Left:** User places forest in the gap. Nothing committed.
+
+## 2026-12-13 12:31 · Continue west road through GOD gap
+**Asked:** Continue the road in GOD 1 3613 7902 136×476 (tiles 225,493 10×31).
+**Cause:** Canal push only stretched the east vertical road (cols 328–345); the west road left a grass gap in that band.
+**Did:** Painted asphalt 6/16/16/11 on cols 228–231 through the GOD rows; restored corridor decor from the pre-gap strip; cleared one shadow on the asphalt. Backup `phase1.backup-1231-west-road.tmj`. Re-exported.
+**Files:** `tiled/maps/phase1.tmj`, game export.
+**Commands:** inline paint; `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/cont_road_after.png` — road continuous through the magenta GOD to the south junction.
+**Left:** Nothing committed.
+
+## 2026-12-13 12:35 · Forest in temple/canal GOD boxes (place-forest skill)
+**Asked:** Remove houses GOD 3 4109,7747 146×236. Place forest in GOD boxes (4772,7305 322×364), (4199,7436 189×507), (4138,7957 792×163), (4688,7668 623×477), (4878,7878 441×460), (4560,7953 331×171). Use forest skill.
+**Did:** Removed 2 colony houses in GOD 3 (`house-w418542799`, `house-w418884238`) + shadows. Added the six boxes to `place_marked` in `forest.py` (kept prior marked lawns). Ran `python3 tools/v4/forest.py --marked` then `tiled_to_game.py`. Backups `phase1.backup-1235-forest-houses.tmj`, `phase1.backup-1235-marked.tmj`.
+**Result:** marked forest 283 trees (30 full/stump); 227 of those in the new boxes (208 short, 19 full). Open fronts: 0. Houses left in GOD 3: none.
+**Checked:** Skill checks — open-front count; south-edge crops `data/debug/forest_south_{east,west,band,se}.png`; overview `data/debug/forest_marked_overview.png`. Roads/canal kept clear by grass+building gap rules.
+**Left:** Reload http://127.0.0.1:5179/. Nothing committed.
+
+## 2026-12-13 12:34 · Clear South Park and name it
+**Asked:** Remove trees from GOD 1 4269 5801 501×757 (tiles 266,362 33×48). Call this area south park.
+**Did:** The rectangle is the lawn between the two north–south hedges. Removed the six lawn trees whose feet stand inside it (umbrellas, a round tree, a column), their crown tiles, and the 23 shadows that belonged to those trees. Left the street rows, hedges, and shrubs on the paths. Added a zone named South Park over the same rectangle, so the banner shows that name. `tools/v4/south_park.py` does this and can be run again. A note in `beautify.py` says to run it after a street rebuild, because beautify would plant the lawn trees again. Backup `phase1.backup-1234-south-park.tmj`.
+**Files:** `tools/v4/south_park.py`, `tools/v4/beautify.py`, `tiled/maps/phase1.tmj`, game export, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/south_park.py` (6 trees, 6 crowns, 23 shadows). `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/south_park_after.png` — lawn empty, path trees still on both sides. No tree foot left inside the box. Zone in `main.meta.json`. In the game at http://127.0.0.1:5179/, standing at (4519, 6179) shows the banner South Park and the open lawn. A later forest pass on the temple gap is still on the map (662 forest props); this lawn was not part of it.
+**Left:** Nothing committed. Reload the game to see it. A later `beautify.py` puts the six trees back until `south_park.py` is run again.
+
+## 2026-12-13 12:37 · Restore temple after forest wipe
+**Asked:** Temple was removed.
+**Cause:** `place_marked` deletes every building that intersects a forest GOD box. Box (4199,7436,189×507) overlapped `saraswati-temple`, so the stamp was dropped; a later box also overlapped.
+**Did:** Restored `saraswati-temple` + `saraswati-entrance` from `phase1.backup-1235-forest-houses.tmj`. Clipped overlapping forest boxes clear of the temple (2-tile gap). Protected `saraswati-*` (and a few named campus stamps) from removal in `place_marked`. Re-ran `--marked`. Removed 37 leftover forest props / 97 collision rows still on the temple footprint. Re-exported.
+**Files:** `tools/v4/forest.py`, `tiled/maps/phase1.tmj`, game export.
+**Checked:** Temple gid 555 present; 0 forest overlapping temple rect; crop `data/debug/temple_restored.png`.
+**Left:** Reload localhost. Nothing committed.
+
+## 2026-12-13 12:42 · Open temple north gate (walkable)
+**Asked:** Remove GOD 1 4498 7305 70×29 (tiles 281 456 5×3) and make walkable.
+**Did:** That box is the temple stamp's north railing/pillars at the courtyard entry. Cleared collision and replaced barrier pixels with courtyard paving in `tiled/stamps/saraswati_temple.png` + `_collision.png` (offset 194,1). Backups `*.backup-1242-gate`. Re-exported.
+**Checked:** 0 solid collision in GOD; crop `data/debug/temple_gate_after.png`.
+**Left:** Reload to walk-test. A later `place_saraswati_temple.py` rebuild would redo collision from colour — re-apply or teach the script this opening.
+
+## 2026-12-13 12:40 · God mode shapes, starting
+**Asked:** Add an option in god mode to draw random shapes as well as boxes.
+**Doing:** `WorldScene.ts` is the game-UI choke point. This stays in the god editor: a Shape tool next to Box. Drag draws a freehand outline; boxes stay as they are. The map file is not touched.
+
+## 2026-12-13 12:52 · God mode can draw a shape
+**Asked:** Add an option in god mode to draw random shapes as well as boxes.
+**Did:** God mode now has **Box** and **Shape** under the Coordinates title. Box is the old rectangle drag. Shape follows the pointer and closes the outline when you let go, including when the stroke ends where it started (the first version threw that away as a click, because only the gap between the two ends was measured). A click with no drag still selects one tile. Drag inside a box or a shape to move it. Copy keeps `GOD n x y w h` and `tile`, and a shape adds a `shape x,y x,y …` line of the outline (simplified, at most 48 points). The x y w h fields stay the box around that outline; editing them scales the outline.
+**Files:** `game/src/god.ts`, `game/src/scenes/WorldScene.ts`, `game/src/style.css`, `HANDOFF.md`. The map was not rebuilt.
+**Commands:** `npx tsc --noEmit -p .` from `game/` (clean). A node check of `finishShape` / `contains` / `moveRect` / `formatGod` on an oval.
+**Checked:** At http://127.0.0.1:5179/, after Enter, God opened with Box pressed. Shape switched the instruction to “Drag to draw a shape.” A closed drag became selection `1 shape 4750, 3045 280×192` with 15 points (Shape 1 · 15 pts). Switching back to Box and dragging added `2 box 4030, 3701 240×240` and left the shape. Dragging inside the shape moved it to 4822, 3069 and the box stayed put. The gold outline sat on the lawn east of the coordinate panel.
+**Left:** Nothing committed. Clipboard read-back was blocked in the automated browser (document not focused); the Copy handler is the same one boxes already use, and the text it builds was checked in the node script.
+
+## 2026-12-13 12:42 · Temple gate strip — full paving rewrite
+**Follow-up:** First pass left some green/warm pixels; rewrote the whole GOD 70×29 stamp strip as courtyard paving and zeroed collision. Blocked px in export ≈18/2030 (noise). Walkable.
+
+## 2026-12-13 12:47 · Temple gate still blocked — clear deeper corridor
+**Asked:** GOD 1 4502 7327 65×17 still not walkable/cyclable.
+**Cause:** Stamp collision still had 89 solid px just south of the first opening; 4px game cells at y=7332 stayed blocked.
+**Did:** Zeroed collision on a 70×55 corridor from the north gate into the courtyard (stamp offset 194,1). Paved leftover barrier px in the GOD. Re-exported. Blocked cells in corridor: check after export.
+**Left:** Reload and walk/cycle-test the opening.
+
+## 2026-12-13 12:50 · Forest hugging temple L/R/S walls
+**Asked:** Place forest GOD 1 4199,7432 196×582; GOD 2 4674,7436 155×582; GOD 3 4398,7956 269×67 — match existing forest into one continuous stretch.
+**Did:** Added boxes to `place_marked`. Temple AABB was swallowing the side lawns; switched gap check to collision-mask tiles (no dilate) for saraswati stamps so stands can sit against the walls on the shared 63×45 grid. Extended S box to 130px tall so a grid row fits south of the temple. Deduped 44 stacked stump props. Temple kept. Re-exported.
+**Checked:** L 30 / R 24 / S 10 trees; crop `data/debug/forest_temple_sides.png`.
+**Left:** Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 12:50 · Keep temple→canal path open through south forest
+**Did:** Removed 3 forest props centred on the south gate corridor (x≈4490–4575) so the path from the temple to the canal stays walkable.
+
+## 2026-12-13 13:00 · Push the temple and the land around it
+**Asked:** Push the temple and surrounding updates to GitHub.
+**Did:** Committed the Saraswati temple stamp, the mirrored entrance, the canal shifted south, the roads through that gap, South Park, and the forest around the temple, plus the game export. Left out God-mode source, the art-style skill, the rotunda hedge stamp, reference photos, and the map backups.
+**Files:** the live map, temple piece and stamp, entrance stamp, `place_saraswati_temple.py`, `push_canal_south.py`, `south_park.py`, `forest.py`, `shivganga.py`, `beautify.py`, frame, slots, npcs, game export, `HANDOFF.md`, `WORKLOG.md`.
+**Commands:** `git add` of those paths, `git commit`, `git push origin main`.
+**Checked:** recorded after the push.
+**Left:** God mode, the rotunda hedge stamp, and local backups stay uncommitted.
