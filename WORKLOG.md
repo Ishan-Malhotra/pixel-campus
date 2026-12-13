@@ -2073,3 +2073,9 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Commands:** `git commit`, `git push origin main`.
 **Checked:** recorded after the push.
 **Left:** God mode and the rotunda hedge stamp stay uncommitted.
+
+## 2026-12-13 14:58 · Entrance and temple line are on main
+**Asked:** same push.
+**Did:** `main` is `77dc037` on GitHub (`47569f5..77dc037`).
+**Checked:** `git push origin main` succeeded. `main` matches `origin/main`.
+**Left:** God mode, the rotunda hedge stamp, map backups, reference photos, and the art-style skill are still local only.
