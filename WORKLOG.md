@@ -2015,3 +2015,9 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Commands:** `git add` of those paths, `git commit`, `git push origin main`.
 **Checked:** recorded after the push.
 **Left:** God mode, the rotunda hedge stamp, and local backups stay uncommitted.
+
+## 2026-12-13 13:02 · Temple push landed
+**Asked:** same push.
+**Did:** `main` is `3750134` on GitHub (`baa26bf..3750134`).
+**Checked:** `git push origin main` succeeded. `main` matches `origin/main`.
+**Left:** God mode (`game/src/god.ts`, `WorldScene.ts`, `style.css`), the rotunda hedge stamp, the art-style skill, reference photos, and map backups are still local only.
