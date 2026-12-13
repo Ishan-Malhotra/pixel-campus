@@ -115,7 +115,7 @@ is Phaser 3 + TypeScript (`game/`); maps are built by Python scripts (`tools/v4/
   - While playing, the map is a cream-ringed circle at the bottom-left (`game/src/scenes/WorldScene.ts`, `game/src/style.css`). North stays up. The corner shows about 52 tiles (156 m) around the player, from `maps/minimap.png`. A gold arrow turns to face the way you are looking, and **N** is a badge at the top. Click the circle and it opens large, zoomed to about 40 tiles across, drawn from the sharper `maps/radar.png` (half the map's pixels). Drag to look around. The scroll wheel or **+** / **−** zooms between 22 and 150 tiles across. Click a spot, then **Fly**, and you land on open ground. **Close**, Escape, or a click outside puts the small map back. **M** hides the small map, or closes the big one.
   - Last checked: 0 console errors, all 8 hostel gates reachable from the porch, and `npx tsc` clean.
 - **Git:**
-  - `main` includes the God-mode coordinate box, the Shape tool, and the rotunda hedge pulled off the east road, on top of the South Park entrance (`d80aadc`).
+  - `main` on GitHub is `42f3036`: the God-mode coordinate box, the Shape tool, and the rotunda hedge pulled off the east road, on top of the South Park entrance (`d80aadc`).
   - `garden-3m-scale` is still at `394b845` locally (ahead of its own remote). It does not have those edits.
   - Left untracked on purpose: `loading screen/` and `game/public/ui/video.gif` (raw title-card sources; the game uses `card.gif`), and `art/reference_nab/`, `art/reference_shivganga/`, and `art/reference_saraswati/` (local reference photos, not shipped).
   - The repo is public (github.com/Ishan-Malhotra/pixel-campus).
