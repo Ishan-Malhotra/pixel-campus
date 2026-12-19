@@ -2522,3 +2522,50 @@ the Hafeez brief. `ls` counts: 13 crops, 8 raw Commons, 22 look-only stills.
 **Commands:** zone rename. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
 **Checked:** `main.meta.json` has Clock Tower at (4412, 3088) and no Main Building zone. FD 3 and FD 2 are still there.
 **Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 18:12 · Library placeholder and its trees removed
+**Asked:** Remove the trees and the building in GOD 5536,2344 625×486 (tiles 346,146 40×31).
+**Did:** That box was the beige BITS Library slot `w360851311` at (5600, 2448) 464×416, plus four trees on the lawn (feet 5672,2624; 6088,2560; 5928,2416; 5912,2672). The slot and those trees are gone, with their crowns and the shadows under them. The ground was already grass. The slot's type is `removed`, so a later `blueprint.py` does not draw the block again. The shrub row on the west edge and the trees on the south path stay. The Lecture Theatre, which only touched the east edge of the box, stays. The BITS Library name stays. Backup `phase1.backup-1812-library-clear.tmj`.
+**Files:** `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `data/debug/library_clear.png`, `HANDOFF.md`.
+**Commands:** inline Python edit. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** The old roof point (5800, 2600) is lawn green. Crop `data/debug/library_clear.png` is open grass. The west shrub row and the south path are still there.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 18:20 · Octagon paving on the library lawn
+**Asked:** Place the supplied grey-octagon and terracotta floor in GOD 5534,2339 223×493, then the larger box GOD 5528,2333 361×499 (tiles 345,145 24×32).
+**Did:** The tile box is the west strip of the cleared library lawn, (5520, 2320) 384×512. One 128 px repeat of the photo was scaled to 32 px with nearest neighbour and snapped to the locked palette (`art/tiles/octagon_pave.png`). A paving polygon named `library-pave` with `pattern=octagon` stamps that repeat. Grass and the vertical hedge on that strip were cleared so the floor shows. The south hedge's west end, which had been a corner, is now `hedge_end_left`. Six leftover shadows from the removed trees were dropped. The west shrub row and the south path stay. The footpath west of the strip stays. Backup `phase1.backup-1820-library-pave.tmj`.
+**Files:** `art/tiles/octagon_pave.png`, `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, game export, `data/debug/library_pave.png`, `HANDOFF.md`.
+**Commands:** inline Python edit. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj` (twice: once after placing, once after the shadow drop).
+**Checked:** Crop `data/debug/library_pave.png`. The floor is grey octagons with terracotta diamonds. Lawn is still north and east. The south hedge and the west footpath are still there. The stain from the old tree shadows is gone.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 18:28 · Library building placed
+**Asked:** This picture is the library. Place it somewhere on the top of GOD 5746,2414 384×298 (tiles 359,150 25×20).
+**Did:** Saved the picture once as `art/pieces/library.png`. Keyed the grass and the corner sparkle, averaged it down to the largest size that fits that box, and snapped it to the locked palette. The stamp is 358×298 at (5759, 2414): north edge on the top of the box, centred across it. The stairs stay on the left, so it is not mirrored. The solar panels snapped to grey; no new blue was added. The BITS Library name now covers the stamp. The slot stays `removed`, so a rebuild does not draw the beige block again. Nothing else on that rectangle was a building. Backup `phase1.backup-1828-library.tmj`.
+**Files:** `art/pieces/library.png`, `tiled/stamps/library.png`, `tiled/stamps/library_collision.png`, `tiled/tilesets/library.tsj`, `tools/v4/place_library.py`, `tiled/maps/phase1.tmj`, game export, `data/debug/library_placed.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_library.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** The stamp preview `data/debug/library_stamp_3x.png` is the building with the grass and the sparkle gone, and every colour in the palette. Crop `data/debug/library_placed.png` shows it on the east of the octagon floor, inside the marked box, clear of the south path and the footpath. The lecture theatre to the east is untouched.
+**Left:** The whole stamp blocks, including the stairs. Nothing committed. A later `blueprint.py --force` wipes it; run `place_library.py` again. Reload http://127.0.0.1:5179/.
+
+## 2026-12-13 18:33 · Library larger and further left
+**Asked:** Increase the size of the library and move it a bit to the left.
+**Did:** The stamp is now 1.25× the first fit, grown from the middle, then shifted 64 px left. It is 447×372 at (5651, 2377). The west edge moved from x=5759 to x=5651. It stays east of the footpath and the shrub row, north of the south hedge, and west of the lecture theatre. The name covers the new footprint. Backup `phase1.backup-1833-library.tmj`.
+**Files:** `tools/v4/place_library.py`, `tiled/stamps/library.png`, `tiled/stamps/library_collision.png`, `tiled/tilesets/library.tsj`, `tiled/maps/phase1.tmj`, game export, `data/debug/library_placed.png`, `HANDOFF.md`.
+**Commands:** `python3 tools/v4/place_library.py`. `python3 tools/v4/tiled_to_game.py tiled/maps/phase1.tmj`.
+**Checked:** Crop `data/debug/library_placed.png`. The stairs sit on the octagon floor. The footpath, the south hedge, and the lecture theatre are still clear.
+**Left:** Nothing committed. Reload http://127.0.0.1:5179/.
+
+## 2026-12-19 22:58 · Game launched on localhost
+**Asked:** Launch the game on localhost.
+**Did:** Port 5179 was free. Started Vite from `game/` with `npx vite --port 5179 --strictPort --host 127.0.0.1`.
+**Files:** `HANDOFF.md`.
+**Commands:** `npx vite --port 5179 --strictPort --host 127.0.0.1`.
+**Checked:** Vite reported ready. `http://127.0.0.1:5179/` returned 200.
+**Left:** The server is still running. Nothing committed.
+
+## 2026-12-19 23:17 · Library update committed for push
+**Asked:** Push the library update.
+**Did:** Committing the library picture, the octagon floor, the cleared placeholder, the map and the game export. Backup maps and stamp backups stay local.
+**Files:** `art/pieces/library.png`, `art/tiles/octagon_pave.png`, `tiled/stamps/library.png`, `tiled/stamps/library_collision.png`, `tiled/tilesets/library.tsj`, `tools/v4/place_library.py`, `tools/v4/tiled_to_game.py`, `tiled/maps/phase1.tmj`, `data/phase1_slots.json`, game export, `HANDOFF.md`, `WORKLOG.md`.
+**Checked:** The map has the library stamp at (5651, 2749) 447×372 (bottom-anchored) and the paving polygon at (5520, 2320) 384×512. The library slot `w360851311` is `removed`.
+**Left:** Push to `origin/main` after the commit.

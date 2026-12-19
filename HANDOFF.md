@@ -33,7 +33,7 @@ they do not ruin each other's work.
 - **Git:** `main` and `garden-3m-scale` both point at `72719e6` on GitHub.
 - **Typecheck:** `npx tsc --noEmit -p game` was clean at audit time. No merge-conflict markers in `WorldScene.ts` /
   `BootScene.ts`.
-- **Dev server:** Vite on :5179 may still be running from earlier today.
+- **Dev server:** Vite is running at http://127.0.0.1:5179 (`cd game && npx vite --port 5179 --strictPort --host 127.0.0.1`).
 
 ### Near-miss that already happened
 A south-expand run wrote a **236 × 422 blueprint with no street tiles** over `phase1.tmj` while the game still had
@@ -241,7 +241,7 @@ files are left alone because they're the user's.
    - Messes: the VKB picture is on VKB, KG, and Shankar Vyas. The mirror is on RP, Ram-Budh, and Malviya.
    - NAB: OSM wall outlines on the map; west roof section stamped at (4288,4816) and its mirror on the east wing at (4576,4816), ending at the right hedge. Rest of the interiors still open. Painter under God → **NAB paint**. Reference pack at `art/reference_nab/`.
    - Shiv Ganga: the garden circle is the latest picture, inside the canal. The old shrub spots are a mix: round shrubs and South Park flowers. The building picture sits on the court at (4455, 8434), 127×126, inside the box GOD (4455, 8409) 127×177. The canal, bridges, and outer walk stay. Look at `art/reference_shivganga/_look_only/bet_shivganga.jpg` (the Trust's photo: green roof, white bridges). Do not ship that file.
-   - Library: `library.png`, entrance on the left wall.
+   - Library: `library.png` is placed, entrance stairs on the left. The stamp is (5651, 2377) 447×372, a quarter larger than the first fit and 64 px to the left. It still clears the west footpath, the south hedge, and the lecture theatre. The beige placeholder stays gone and the slot `w360851311` stays `removed`. The west strip of the lawn, tiles (345, 145) 24×32, is the grey-octagon and terracotta floor (`library-pave`). The west shrub row and the south path stay. The BITS Library name covers the stamp. A later `blueprint.py --force` wipes the stamp; run `python3 tools/v4/place_library.py` after.
    - Optional: `sac.png`, `small_house.png`. FD 1 is placed (`art/pieces/fd1.png`).
 
    The checklist with shapes and sizes is `art/pieces/README.md`. Buildings whose door is on a side wall: draw the
@@ -334,8 +334,8 @@ Ganga / C’not). Build only after map polish; see that file for limits and chap
 ## 13. Suggested next steps
 1. When the satellite screenshots arrive: run `sat_register.py`, check `sat_overlay.png`, set VK's real lawn depth
    (`LAWNS` in `blueprint.py`), and add the lanes OSM lacks (planned as `data/phase1_corrections.json`).
-2. When `nab.png` or `library.png` arrive: add a loader like `prep_bhawan()` (clean once, size to the OSM
-   footprint, mirror by entrance side, gate path). `beautify.py` picks up their gates and paths automatically. The mess picture is already on all six messes.
+2. When `nab.png` arrives: add a loader like `prep_bhawan()` (clean once, size to the OSM footprint, mirror by
+   entrance side, gate path). The library picture is already placed (`python3 tools/v4/place_library.py`). `beautify.py` picks up gates and paths automatically. The mess picture is already on all six messes.
 3. If the user agrees: fix the roundabout bug, then extend `beautify.py` with a new `AREAS` entry for the Main
    Building side.
 4. Commit and push when the user asks (`main` is current; `garden-3m-scale` matches it until a new branch is made).

@@ -1,0 +1,34 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "name": "library",
+ "tilewidth": 447,
+ "tileheight": 372,
+ "tilecount": 1,
+ "columns": 0,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "topleft",
+ "grid": {
+  "orientation": "orthogonal",
+  "width": 1,
+  "height": 1
+ },
+ "tiles": [
+  {
+   "id": 0,
+   "type": "stamp",
+   "image": "../stamps/library.png",
+   "imagewidth": 447,
+   "imageheight": 372,
+   "properties": [
+    {
+     "name": "collision",
+     "type": "string",
+     "value": "../stamps/library_collision.png"
+    }
+   ]
+  }
+ ]
+}

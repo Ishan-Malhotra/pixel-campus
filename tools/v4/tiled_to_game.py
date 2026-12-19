@@ -14,7 +14,8 @@ What it reads (tiled/maps/<area>.tmj):
                                 `hedge` polylines are drawn as smooth hedges `width` px wide (solid)
                                 `paving` polygons: pale stone paving (walkable); with properties `cx`, `cy` the slabs
                                 run in rings around that point, otherwise in a square grid; `road_inset` = that many px
-                                along the outline are asphalt (the polygon reaches under a road; its kerb stays exact)
+                                along the outline are asphalt (the polygon reaches under a road; its kerb stays exact).
+                                `pattern` = `octagon` stamps the grey-and-terracotta floor in art/tiles/octagon_pave.png
                                 `flowerbed` polygons: a bougainvillea bed with a stone kerb (solid)
                                 `roadline` polylines: a dashed white centre line on a road (walkable)
                                 `canal` point: a circular water ring (solid). The water is the current tiles in
@@ -369,9 +370,27 @@ def hash2(a, b, k=0):
     return ((a * 73856093 ^ b * 19349663 ^ k * 83492791) & 0xFFFF) / 65535.0
 
 
+def octagon_cell():
+    """one repeat of the library floor: grey octagons, terracotta diamonds, snapped to the locked palette"""
+    global _OCTAGON
+    try:
+        return _OCTAGON
+    except NameError:
+        p = os.path.join(os.path.dirname(__file__), '..', '..', 'art', 'tiles', 'octagon_pave.png')
+        _OCTAGON = np.array(Image.open(p).convert('RGB'))
+        return _OCTAGON
+
+
 def draw_paving(rgb, pts, props, road=None):
     m, y0, x0 = poly_mask(pts)
     h, w = m.shape
+    if props.get('pattern') == 'octagon':
+        cell = octagon_cell()
+        ch, cw = cell.shape[:2]
+        yy, xx = np.mgrid[y0:y0 + h, x0:x0 + w]
+        out = rgb[y0:y0 + h, x0:x0 + w]
+        out[m] = cell[yy[m] % ch, xx[m] % cw]
+        return
     yy_, xx_ = np.mgrid[y0:y0 + h, x0:x0 + w]
     if 'cx' in props and 'cy' in props:                # slabs in rings around the Rotunda, like its own floor
         dx, dy = xx_ - props['cx'], yy_ - props['cy']
